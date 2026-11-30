@@ -70,7 +70,7 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
       <label class="select-all-control" for="select-all-rows">
         <input type="checkbox" id="select-all-rows">
         <span class="mini-check">✓</span>
-        <span>Select All Sizes</span>
+        <span>Select Visible</span>
       </label>
 
       <a href="{% url 'stock_summary_report' %}" class="btn-light">Count Report</a>
@@ -84,6 +84,25 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
       >
         Review & Confirm Selected
       </button>
+    </div>
+    <div class="stock-tools">
+      <input id="stock-search" type="search" placeholder="Search product, code, color, size..." aria-label="Search stock">
+      <select id="stock-filter" data-native-select aria-label="Filter stock">
+        <option value="all">All stock</option><option value="positive">In stock</option>
+        <option value="zero">All zero</option><option value="negative">Negative stock</option>
+        <option value="nonzero">Hide all-zero products</option>
+      </select>
+      <select id="stock-sort" data-native-select aria-label="Sort stock">
+        <option value="original">Original order</option><option value="zero-last">All-zero products last</option>
+        <option value="asc">Quantity: low to high</option><option value="desc">Quantity: high to low</option>
+      </select>
+      <select id="stock-print-scope" data-native-select aria-label="Print scope">
+        <option value="visible">Print filtered stock</option><option value="all">Print all stock</option>
+        <option value="selected">Print selected stock</option>
+      </select>
+      <button type="button" class="btn-light" id="stock-print">Print PDF</button>
+      <span id="stock-visible-count" aria-live="polite"></span>
+      <span id="stock-restore-status" role="status" hidden></span>
     </div>
   </div>
 
@@ -100,8 +119,9 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
     </div>
   </div>
 
+  <div id="stock-cloth-groups">
   {% for group in shirt_groups %}
-  <section class="stock-group" data-group-card="{{ group.group_field_key }}">
+  <section class="stock-group" data-group-card="{{ group.group_field_key }}" data-product="{{ group.item_name }}" data-code="{{ group.item_code }}" data-color="{{ group.color_name }}">
     <div class="group-head">
       <div class="cloth-visual">
         <div class="shirt-picture">
@@ -140,7 +160,7 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
           data-group="{{ group.group_field_key }}"
         >
         <span class="product-check-box">✓</span>
-        <span>Tick All Sizes</span>
+        <span>Tick Visible Sizes</span>
       </label>
     </div>
 
@@ -155,7 +175,7 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
             class="row-checkbox"
             data-group="{{ group.group_field_key }}"
             data-field="{{ row.field_key }}"
-            data-label="{{ group.item_name }} / {{ group.color_name }} / {{ row.size_name }}"
+            data-label="{{ group.item_name }} / {{ group.color_name }} / {{ row.size_name }}" data-size="{{ row.size_name }}"
           >
           <span class="row-check-box">✓</span>
         </label>
@@ -222,6 +242,8 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
   {% endfor %}
 
 
+  </div>
+
   <div class="section-heading fabric-heading">
     <div>
       <h2>Fabric Stock</h2>
@@ -255,7 +277,7 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
               value="{{ group.key }}"
               class="row-checkbox"
               data-field="{{ group.field_key }}"
-              data-label="{{ group.fabric_name }} / {{ group.color_name }} / Full rolls"
+              data-label="{{ group.fabric_name }} / {{ group.color_name }} / Full rolls" data-print-unit="rolls"
             >
             <span class="row-check-box">✓</span>
             <span class="tick-label">Tick</span>
@@ -334,7 +356,7 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
                   value="{{ row.key }}"
                   class="row-checkbox"
                   data-field="{{ row.field_key }}"
-                  data-label="{{ group.fabric_name }} / {{ group.color_name }} / {{ row.fabric_code }} / Partial"
+                  data-label="{{ group.fabric_name }} / {{ group.color_name }} / {{ row.fabric_code }} / Partial" data-print-unit="kg"
                 >
                 <span class="row-check-box">✓</span>
                 <span class="tick-label">Tick</span>
@@ -424,7 +446,7 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
             value="{{ row.key }}"
             class="row-checkbox"
             data-field="{{ row.field_key }}"
-            data-label="{{ row.item_name }} / {{ row.unit }}"
+            data-label="{{ row.item_name }} / {{ row.unit }}" data-print-unit="{{ row.unit }}"
           >
           <span class="row-check-box">✓</span>
           <span class="tick-label">Tick</span>
@@ -545,6 +567,33 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
 </div>
 
 <script>
+/* STOCK COUNT HELPERS START */
+function stockMatches(item, filter) {
+  const q = item.quantities;
+  if (filter === "zero") return q.length > 0 && q.every(n => n === 0);
+  if (filter === "negative") return q.some(n => n < 0);
+  if (filter === "positive") return q.some(n => n > 0);
+  if (filter === "nonzero") return q.some(n => n !== 0);
+  return true;
+}
+function stockCompare(a, b, sort) {
+  const total = item => item.quantities.reduce((sum, n) => sum + n, 0);
+  if (sort === "zero-last") return Number(stockMatches(a,"zero")) - Number(stockMatches(b,"zero")) || a.index-b.index;
+  if (sort === "asc") return total(a)-total(b) || a.index-b.index;
+  if (sort === "desc") return total(b)-total(a) || a.index-b.index;
+  return a.index-b.index;
+}
+function stockSizeOrder(size) {
+  const index = ["XS","S","M","L","XL","XXL","XXXL","2XL","3XL","4XL","5XL"].indexOf(size.toUpperCase());
+  return index < 0 ? 999 : index;
+}
+function stockTextMatches(text, size, query) {
+  return query.toLowerCase().trim().split(/\s+/).filter(Boolean).every(word => {
+    if (size && stockSizeOrder(word) < 999) return size.toLowerCase() === word;
+    return (text+" "+size).toLowerCase().includes(word);
+  });
+}
+/* STOCK COUNT HELPERS END */
 document.addEventListener("DOMContentLoaded", function () {
   const form = document.getElementById("stock-confirm-form");
   const submitButton = document.getElementById("confirm-selected-button");
@@ -564,8 +613,190 @@ document.addEventListener("DOMContentLoaded", function () {
   const closeReviewButtons = Array.from(document.querySelectorAll("[data-close-review]"));
 
   let confirmedForSubmission = false;
+  let submitting = false;
+  const search = document.getElementById("stock-search");
+  const filter = document.getElementById("stock-filter");
+  const sort = document.getElementById("stock-sort");
+  const printScope = document.getElementById("stock-print-scope");
+  const restoreStatus = document.getElementById("stock-restore-status");
+  const storageKey = "niron.stockCount.pending:" + location.pathname;
+  const clothCards = Array.from(form.querySelectorAll(".stock-group"));
+  const materialCards = Array.from(form.querySelectorAll(".material-grid > .material-card"));
+  const fabricCards = Array.from(form.querySelectorAll(".fabric-summary-group"));
+  const visibleCheckboxes = () => rowCheckboxes.filter(cb => !cb.closest("[hidden]"));
+  const cardRows = card => Array.from(card.querySelectorAll(".row-checkbox"));
+  const quantity = cb => Number(getInputForCheckbox(cb)?.dataset.systemQty);
+  const rowElement = cb => cb.closest(".stock-row, .material-card");
+  const sizeOf = cb => cb.dataset.size || rowElement(cb)?.querySelector(".size-box strong")?.textContent.trim() || "";
+  const cardInfo = (card,index) => ({card,index,quantities:cardRows(card).map(quantity)});
+  const clothInfo = clothCards.map(cardInfo);
+  const materialInfo = materialCards.map(cardInfo);
+  function applyStockFilters() {
+    const term = search.value;
+    const state = filter.value;
+    for (const item of clothInfo) {
+      const card = item.card;
+      const title = card.querySelector(".group-head")?.textContent || "";
+      const matchesStock = stockMatches(item,state);
+      let visible = 0;
+      for (const cb of cardRows(card)) {
+        const row = rowElement(cb);
+        row.hidden = !matchesStock || !stockTextMatches(title, sizeOf(cb), term);
+        if (!row.hidden) visible++;
+      }
+      card.hidden = !visible;
+    }
+    for (const item of materialInfo) {
+      item.card.hidden = !stockMatches(item,state) || !stockTextMatches(item.card.querySelector(".material-title")?.textContent || "", "", term);
+    }
+    for (const card of fabricCards) {
+      for (const cb of cardRows(card)) {
+        const row = rowElement(cb);
+        row.hidden = !stockMatches({quantities:[quantity(cb)]},state) || !stockTextMatches(row.querySelector(".material-title")?.textContent || "", "", term);
+      }
+      for (const wrapper of card.querySelectorAll(".partial-children")) {
+        wrapper.hidden = !cardRows(wrapper).some(cb => !rowElement(cb).hidden);
+      }
+      card.hidden = !cardRows(card).some(cb => !rowElement(cb).hidden);
+    }
+    // Reorder existing elements, never rebuild their form fields.
+    for (const items of [clothInfo,materialInfo]) {
+      const ordered = [...items].sort((a,b)=>stockCompare(a,b,sort.value));
+      if (ordered.length) {
+        const parent = ordered[0].card.parentElement;
+        ordered.forEach(item=>parent.appendChild(item.card));
+      }
+    }
+    document.getElementById("stock-visible-count").textContent = visibleCheckboxes().length + " visible";
+    refreshSelection();
+  }
+  [search,filter,sort].forEach(el=>el.addEventListener(el===search?"input":"change",applyStockFilters));
+  search.addEventListener("keydown",e=>{if(e.key==="Enter")e.preventDefault();});
+  function currentAnchor() {
+    const top = document.querySelector(".confirm-toolbar").getBoundingClientRect().bottom;
+    const candidates = visibleCheckboxes().map(cb=>({cb,rect:rowElement(cb).getBoundingClientRect()}));
+    const found = candidates.filter(item=>item.rect.bottom>top && item.rect.top<innerHeight).sort((a,b)=>a.rect.top-b.rect.top)[0];
+    return found ? {key:found.cb.value,offset:found.rect.top} : null;
+  }
+  function savePending() {
+    try {
+      const drafts = rowCheckboxes.map(cb=>{
+        const input=getInputForCheckbox(cb);
+        const note=form.elements.namedItem("note_"+cb.dataset.field);
+        return {key:cb.value,checked:cb.checked,qty:input.value,changed:input.value!==input.defaultValue,note:note?.value || ""};
+      }).filter(d=>d.checked || d.changed || d.note);
+      sessionStorage.setItem(storageKey,JSON.stringify({drafts,search:search.value,filter:filter.value,sort:sort.value,scope:printScope.value,anchor:currentAnchor(),y:scrollY,x:scrollX}));
+    } catch (err) { console.warn("Could not preserve stock count position",err); }
+  }
+  function restorePending() {
+    let saved;
+    try {saved=JSON.parse(sessionStorage.getItem(storageKey));sessionStorage.removeItem(storageKey);} catch(err) {return;}
+    if (!saved) return;
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    const success=!!document.querySelector(".result-report") && !document.querySelector(".flash-error");
+    search.value=saved.search || "";
+    filter.value=saved.filter || "all";
+    sort.value=saved.sort || "original";
+    printScope.value=saved.scope || "visible";
+    for (const draft of saved.drafts || []) {
+      if (success && draft.checked) continue;
+      const cb=rowCheckboxes.find(item=>item.value===draft.key);
+      if (!cb) continue;
+      cb.checked=draft.checked;
+      if(draft.changed || !success && draft.checked) getInputForCheckbox(cb).value=draft.qty;
+      const note=form.elements.namedItem("note_"+cb.dataset.field);
+      if(note)note.value=draft.note;
+    }
+    const flash=document.querySelector(success?".flash-success":".flash-error");
+    if(flash || success) {
+      restoreStatus.textContent=flash?.querySelector(".flash-text")?.textContent.trim() || flash?.textContent.trim() || "Stock confirmed.";
+      restoreStatus.hidden=false;
+      restoreStatus.classList.toggle("is-error",!success);
+    }
+    applyStockFilters();
+    const restoreScroll=()=>{
+      const cb=saved.anchor && rowCheckboxes.find(item=>item.value===saved.anchor.key);
+      const row=cb && rowElement(cb);
+      const y=row && !cb.closest("[hidden]") ? scrollY+row.getBoundingClientRect().top-saved.anchor.offset : saved.y;
+      window.scrollTo({left:saved.x||0,top:y||0,behavior:"instant"});
+    };
+    requestAnimationFrame(()=>{restoreScroll();requestAnimationFrame(restoreScroll);});
+    if(document.readyState!=="complete") window.addEventListener("load",restoreScroll,{once:true});
+  }
+  const topbar=document.querySelector(".topbar");
+  if(topbar) {
+    const setTop=()=>form.style.setProperty("--stock-toolbar-top",topbar.getBoundingClientRect().height+"px");
+    setTop();
+    if(typeof ResizeObserver!=="undefined") new ResizeObserver(setTop).observe(topbar);
+    else window.addEventListener("resize",setTop);
+  }
+  function printStock() {
+    const chosen=printScope.value==="all"?rowCheckboxes:printScope.value==="selected"?rowCheckboxes.filter(cb=>cb.checked):visibleCheckboxes();
+    if(!chosen.length){alert("No stock items to print.");return;}
+    const included=new Set(chosen);
+    const popup=window.open("","_blank");
+    if(!popup){alert("Allow pop-ups to print the stock sheet.");return;}
+    const doc=popup.document;
+    doc.open();
+    doc.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Niron — Stock Count</title><style>@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box}body{font:10pt Arial,sans-serif;color:#111;margin:0}h1{font-size:15pt;margin:0 0 2mm}h2{font-size:11pt;margin:3mm 0 1mm}p{margin:0 0 2mm;font-size:9pt}table{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:3mm}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}th,td{border:0.5pt solid #777;text-align:center;padding:1.1mm .65mm;height:6.4mm;overflow-wrap:anywhere}th{font-size:8pt;font-weight:bold;background:#eee}td{font-size:9pt}.product{text-align:left;width:24%}.size-start{border-left:1.5pt solid #111}.size-end{border-right:1.5pt solid #111}.actual{background:white}.handline{display:block;margin:2mm auto 0;width:85%;height:2mm;border-bottom:0.5pt solid #777}.not-applicable{color:#777}.other-name{width:58%;text-align:left}.unit{width:12%}.sign{font-size:9pt;margin-top:3mm} @media screen{body{padding:12px}table{max-width:1100px}}</style></head><body></body></html>');
+    doc.close();
+    function el(tag,text,cls,parent){
+      const e=doc.createElement(tag);if(text!==null)e.textContent=text;if(cls)e.className=cls;if(parent)parent.appendChild(e);return e;
+    }
+    el("h1","NIRON — STOCK COUNT","",doc.body);
+    el("p","Date: "+new Date().toLocaleDateString("en-GB")+"     |     Staff: ________________________","",doc.body);
+    const printable=clothCards.map(card=>({card,rows:cardRows(card).filter(cb=>included.has(cb))})).filter(item=>item.rows.length);
+    // Respect current displayed sort order.
+    printable.sort((a,b)=>a.card.compareDocumentPosition(b.card)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
+    if(printable.length){
+      el("h2","Cloth stock","",doc.body);
+      const sizes=[...new Set(printable.flatMap(item=>item.rows.map(sizeOf)))].sort((a,b)=>stockSizeOrder(a)-stockSizeOrder(b)||a.localeCompare(b));
+      const table=el("table",null,"",doc.body);
+      const head=el("thead",null,"",table), first=el("tr",null,"",head), second=el("tr",null,"",head);
+      const name=el("th","Product / Code / Color","product",first);name.rowSpan=2;
+      for(const size of sizes){
+        const th=el("th",size,"size-start size-end",first);th.colSpan=2;
+        el("th","System","size-start",second);el("th","Actual","size-end actual",second);
+      }
+      const body=el("tbody",null,"",table);
+      for(const item of printable){
+        const tr=el("tr",null,"",body);
+        const card=item.card;
+        const label=[card.dataset.code,card.dataset.product,card.dataset.color].filter(Boolean).join(" · ") || [card.querySelector(".group-title")?.textContent.trim(),card.querySelector(".color-name")?.textContent.trim()].filter(Boolean).join(" · ");
+        el("td",label,"product",tr);
+        for(const size of sizes){
+          const cb=item.rows.find(row=>sizeOf(row)===size);
+          el("td",cb?getInputForCheckbox(cb).dataset.systemQty:"—","size-start"+(cb?"":" not-applicable"),tr);
+          const actual=el("td",cb?null:"—","size-end actual"+(cb?"":" not-applicable"),tr);
+          if(cb)el("span",null,"handline",actual);
+        }
+      }
+    }
+    function printOther(title,rows){
+      if(!rows.length)return;
+      el("h2",title,"",doc.body);
+      const table=el("table",null,"",doc.body);
+      const head=el("thead",null,"",table),tr=el("tr",null,"",head);
+      el("th","Product / Color / Roll","other-name",tr);el("th","Unit","unit",tr);el("th","System","size-start",tr);el("th","Actual","size-end actual",tr);
+      const body=el("tbody",null,"",table);
+      for(const cb of rows){
+        const row=el("tr",null,"",body);
+        const label=cb.closest(".material-title")?.textContent || rowElement(cb).querySelector(".material-title")?.textContent.trim().replace(/\s+/g," ") || cb.dataset.label;
+        el("td",label,"other-name",row);el("td",cb.dataset.printUnit||"","unit",row);
+        el("td",getInputForCheckbox(cb).dataset.systemQty,"size-start",row);
+        el("span",null,"handline",el("td",null,"size-end actual",row));
+      }
+    }
+    printOther("Fabric stock",chosen.filter(cb=>cb.closest(".fabric-card")));
+    printOther("Materials",chosen.filter(cb=>cb.closest(".material-card")&&!cb.closest(".fabric-card")));
+    el("p","Checked by: ________________________    Signature: ________________________","sign",doc.body);
+    popup.focus();
+    setTimeout(()=>popup.print(),100);
+  }
+  document.getElementById("stock-print").addEventListener("click",printStock);
 
   function parseQty(value) {
+    if (String(value).trim() === "") return null;
     const parsed = Number(value);
     return Number.isFinite(parsed) ? parsed : null;
   }
@@ -650,6 +881,9 @@ document.addEventListener("DOMContentLoaded", function () {
       : "Review & Confirm Selected";
 
     submitButton.classList.toggle("has-updates", updatedCount > 0);
+    const hiddenCount = selected.filter(cb=>cb.closest("[hidden]")).length;
+    document.getElementById("stock-visible-count").textContent =
+      visibleCheckboxes().length + " visible" + (hiddenCount ? " · " + hiddenCount + " hidden selected" : "");
 
     rowCheckboxes.forEach((checkbox) => {
       const card = checkbox.closest(".stock-row, .material-card, .fabric-card");
@@ -666,7 +900,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     groupCheckboxes.forEach((groupCheckbox) => {
       const groupName = groupCheckbox.dataset.group;
-      const members = rowCheckboxes.filter(
+      const members = visibleCheckboxes().filter(
         (checkbox) => checkbox.dataset.group === groupName
       );
       const checkedCount = members.filter((checkbox) => checkbox.checked).length;
@@ -680,11 +914,10 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     });
 
-    if (rowCheckboxes.length) {
-      selectAll.checked = selected.length === rowCheckboxes.length;
-      selectAll.indeterminate =
-        selected.length > 0 && selected.length < rowCheckboxes.length;
-    }
+    const visible = visibleCheckboxes();
+    const visibleSelected = visible.filter(cb=>cb.checked).length;
+    selectAll.checked = visible.length > 0 && visibleSelected === visible.length;
+    selectAll.indeterminate = visibleSelected > 0 && visibleSelected < visible.length;
   }
 
   function closeReview() {
@@ -765,7 +998,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   selectAll.addEventListener("change", function () {
-    rowCheckboxes.forEach((checkbox) => {
+    visibleCheckboxes().forEach((checkbox) => {
       checkbox.checked = selectAll.checked;
     });
 
@@ -776,7 +1009,7 @@ document.addEventListener("DOMContentLoaded", function () {
     groupCheckbox.addEventListener("change", function () {
       const groupName = groupCheckbox.dataset.group;
 
-      rowCheckboxes.forEach((checkbox) => {
+      visibleCheckboxes().forEach((checkbox) => {
         if (checkbox.dataset.group === groupName) {
           checkbox.checked = groupCheckbox.checked;
         }
@@ -799,6 +1032,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
   form.addEventListener("submit", function (event) {
     if (confirmedForSubmission) {
+      if (submitting) { event.preventDefault(); return; }
+      submitting = true;
+      savePending();
+      // Prevent a second submit while the normal Django POST is in flight.
+      reviewConfirmButton.disabled = true;
+      submitButton.textContent = "Confirming...";
       return;
     }
 
@@ -830,7 +1069,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  refreshSelection();
+  applyStockFilters();
+  restorePending();
 });
 </script>
 
@@ -2195,5 +2435,14 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
+  #stock-confirm-form [hidden] { display: none !important; }
+  #stock-confirm-form .confirm-toolbar { top: var(--stock-toolbar-top, 78px); }
+  .stock-tools { flex-basis:100%; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .stock-tools input, .stock-tools select { min-height:36px; padding:7px 10px; border:1px solid #dfd2bd; border-radius:9px; background:#fff; color:#28333e; font-size:12px; max-width:100%; }
+  #stock-search { flex:1 1 220px; min-width:120px; }
+  #stock-visible-count { font-size:12px; color:#716551; white-space:nowrap; }
+  #stock-restore-status { flex-basis:100%; color:#087844; font-size:12px; font-weight:700; }
+  #stock-restore-status.is-error { color:#b42318; }
+  @media (max-width:760px) { .stock-tools { gap:5px; } #stock-search {flex-basis:100%;} .stock-tools select {flex:1 1 105px; min-width:0; font-size:11px; padding:4px;} .confirm-toolbar {padding:8px;gap:6px;} .confirm-toolbar .summary-pills {display:none;} .toolbar-actions {gap:5px;} .btn-confirm-all {min-height:36px;} }
 </style>
 {% endblock %}
