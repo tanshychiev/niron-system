@@ -76,6 +76,8 @@ class PhysicalRequestsTest(TestCase):
         processing=Order.objects.create(customer_name='Processing customer',deadline=self.day,status=Order.STATUS_PROCESSING,total_pcs=4)
         done=Order.objects.create(customer_name='Done customer',deadline=self.day,status=Order.STATUS_DONE,total_pcs=7)
         deleted=Order.objects.create(customer_name='Deleted customer',deadline=self.day,is_deleted=True)
+        for order in (processing,done,deleted):
+            OrderItem.objects.create(order=order,shirt_item=self.item,color=self.color,size=self.size,quantity=4,unit_price=3)
         url=reverse('physical_request_orders')
         data=self.client.get(url).json()
         self.assertEqual([o['id'] for o in data['orders']],[self.order.pk])
@@ -88,7 +90,8 @@ class PhysicalRequestsTest(TestCase):
         self.assertEqual([o['id'] for o in self.client.get(url,{'scope':'all','q':'Done customer'}).json()['orders']],[done.pk])
         self.assertEqual(self.client.get(url,{'scope':'invalid'}).status_code,400)
         for i in range(31):
-            Order.objects.create(customer_name=f'Pending {i}',deadline=self.day)
+            pending=Order.objects.create(customer_name=f'Pending {i}',deadline=self.day)
+            OrderItem.objects.create(order=pending,shirt_item=self.item,color=self.color,size=self.size,quantity=1,unit_price=3)
         first=self.client.get(url).json(); second=self.client.get(url,{'page':2}).json()
         self.assertEqual(first['total'],32); self.assertEqual(len(first['orders']),30)
         self.assertTrue(first['has_next']); self.assertEqual(len(second['orders']),2)
@@ -115,3 +118,26 @@ class PhysicalRequestsTest(TestCase):
         limited.user_permissions.add(*Permission.objects.filter(content_type__app_label='inventory',codename__in=['view_physicalstockrequest','add_physicalstockrequest']))
         self.client.force_login(limited)
         self.assertEqual(self.client.get(url).json()['orders'][0]['detail_url'],'')
+
+    def test_picker_excludes_orders_without_requestable_shirts(self):
+        empty = Order.objects.create(customer_name='Empty', deadline=self.day, total_pcs=100)
+        film = Order.objects.create(customer_name='Film only', deadline=self.day, service_type=Order.SERVICE_FILM_ONLY)
+        # Simulate an old inconsistent film order to ensure service exclusion is explicit.
+        OrderItem.objects.bulk_create([OrderItem(order=film, shirt_item=self.item, color=self.color, size=self.size, quantity=4)])
+        printing = Order.objects.create(customer_name='Print only', deadline=self.day, service_type=Order.SERVICE_PRINT_HEATPRESS, total_pcs=20)
+        zero = Order.objects.create(customer_name='Zero shirts', deadline=self.day)
+        OrderItem.objects.bulk_create([OrderItem(order=zero, shirt_item=self.item, color=self.color, size=self.size, quantity=0)])
+        tote = Order.objects.create(customer_name='Tote only', deadline=self.day)
+        bag = InventoryItem.objects.create(name='Only tote',item_type=InventoryItem.TYPE_TOTE_BAG)
+        bag_size = Size.objects.create(code='TOTE',name='Tote',product_type=InventoryItem.TYPE_TOTE_BAG)
+        OrderItem.objects.create(order=tote,shirt_item=bag,color=self.color,size=bag_size,quantity=5,unit_price=3)
+        url = reverse('physical_request_orders')
+        for scope in ('pending','all'):
+            data = self.client.get(url,{'scope':scope}).json()
+            self.assertEqual(data['total'],1)
+            self.assertEqual([o['id'] for o in data['orders']],[self.order.pk])
+        for order in (empty,film,printing,zero,tote):
+            self.assertEqual(self.client.get(url,{'scope':'all','q':order.order_no}).json()['total'],0)
+        empty.status=Order.STATUS_PROCESSING
+        empty.save(update_fields=['status'])
+        self.assertEqual(self.client.get(url,{'scope':'processing'}).json()['total'],0)

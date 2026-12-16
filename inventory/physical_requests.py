@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Q, Prefetch
+from django.db.models import Q, Prefetch, Exists, OuterRef
 from django.http import JsonResponse, HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
@@ -48,7 +48,13 @@ def orders_lookup(request):
         return JsonResponse({'error': 'Permission denied'}, status=403)
     q = request.GET.get('q', '').strip()[:100]
     scope = request.GET.get('scope', 'pending')
-    orders = order_query()
+    # Only orders with positive, requestable shirt stock lines belong in the picker.
+    # Filter before pagination so empty orders do not count toward totals.
+    shirt_lines = OrderItem.objects.filter(
+        order_id=OuterRef('pk'), shirt_item__item_type=InventoryItem.TYPE_SHIRT,
+        color__isnull=False, size__isnull=False, quantity__gt=0,
+    )
+    orders = order_query().exclude(service_type=Order.SERVICE_FILM_ONLY).filter(Exists(shirt_lines))
     if scope == 'pending':
         orders = orders.filter(status=Order.STATUS_PENDING)
     elif scope == 'processing':
@@ -59,7 +65,7 @@ def orders_lookup(request):
         orders = orders.filter(Q(order_no__icontains=q) | Q(customer_name__icontains=q))
     variant_rows = OrderItem.objects.filter(
         shirt_item__item_type__in=InventoryItem.VARIANT_TYPES,
-        color__isnull=False, size__isnull=False,
+        color__isnull=False, size__isnull=False, quantity__gt=0,
     ).select_related('shirt_item', 'color').order_by('color__name', 'shirt_item__item_type')
     orders = orders.prefetch_related(Prefetch('items', queryset=variant_rows, to_attr='picker_stock_rows'))
     page = Paginator(orders.order_by('-id'), 30).get_page(request.GET.get('page', 1))
