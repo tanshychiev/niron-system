@@ -4,16 +4,18 @@ from collections import defaultdict
 from datetime import date
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
+from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Q, Prefetch
 from django.http import JsonResponse, HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
-from orders.models import Order
+from orders.models import Order, OrderItem
 from .models import InventoryItem, Color, Size, PhysicalStockRequest as Batch, PhysicalStockRequestLine as Line
 
 VIEW = 'inventory.view_physicalstockrequest'
@@ -45,8 +47,44 @@ def orders_lookup(request):
     if not (request.user.has_perm(ADD) or request.user.has_perm(CHANGE)):
         return JsonResponse({'error': 'Permission denied'}, status=403)
     q = request.GET.get('q', '').strip()[:100]
-    orders = order_query().filter(order_no__icontains=q).order_by('-id')[:30]
-    return JsonResponse({'orders': [{'id': o.pk, 'number': o.order_no, 'status': o.get_status_display()} for o in orders]})
+    scope = request.GET.get('scope', 'pending')
+    orders = order_query()
+    if scope == 'pending':
+        orders = orders.filter(status=Order.STATUS_PENDING)
+    elif scope == 'processing':
+        orders = orders.filter(status=Order.STATUS_PROCESSING)
+    elif scope != 'all':
+        return JsonResponse({'error': 'Invalid order filter'}, status=400)
+    if q:
+        orders = orders.filter(Q(order_no__icontains=q) | Q(customer_name__icontains=q))
+    variant_rows = OrderItem.objects.filter(
+        shirt_item__item_type__in=InventoryItem.VARIANT_TYPES,
+        color__isnull=False, size__isnull=False,
+    ).select_related('shirt_item', 'color').order_by('color__name', 'shirt_item__item_type')
+    orders = orders.prefetch_related(Prefetch('items', queryset=variant_rows, to_attr='picker_stock_rows'))
+    page = Paginator(orders.order_by('-id'), 30).get_page(request.GET.get('page', 1))
+    can_view_order = request.user.has_perm('orders.view_order')
+    results = []
+    for o in page:
+        colors = defaultdict(int)
+        totals = defaultdict(int)
+        for row in o.picker_stock_rows:
+            item_type = row.shirt_item.item_type
+            qty = int(row.quantity)
+            colors[(item_type, row.color.name)] += qty
+            totals[item_type] += qty
+        results.append({
+            'id': o.pk, 'number': o.order_no, 'status': o.get_status_display(),
+            'status_code': o.status, 'customer': o.customer_name,
+            'shop': o.get_order_type_display(), 'deadline': o.deadline.isoformat() if o.deadline else '',
+            'quantity': str(o.total_pcs),
+            'shirt_quantity': totals[InventoryItem.TYPE_SHIRT],
+            'tote_quantity': totals[InventoryItem.TYPE_TOTE_BAG],
+            'colors': [{'name': name, 'quantity': qty, 'type': item_type}
+                       for (item_type, name), qty in colors.items()],
+            'detail_url': reverse('order_detail', args=[o.pk]) if can_view_order else '',
+        })
+    return JsonResponse({'orders': results, 'page': page.number, 'pages': page.paginator.num_pages, 'total': page.paginator.count, 'has_next': page.has_next(), 'has_previous': page.has_previous()})
 
 
 @login_required

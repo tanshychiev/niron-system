@@ -71,3 +71,47 @@ class PhysicalRequestsTest(TestCase):
         self.assertEqual(Batch.objects.count(),0)
         self.client.force_login(get_user_model().objects.create_user('unprivileged'))
         self.assertEqual(self.client.get(reverse('physical_request_list')).status_code,403)
+
+    def test_order_picker_filters_and_pagination(self):
+        processing=Order.objects.create(customer_name='Processing customer',deadline=self.day,status=Order.STATUS_PROCESSING,total_pcs=4)
+        done=Order.objects.create(customer_name='Done customer',deadline=self.day,status=Order.STATUS_DONE,total_pcs=7)
+        deleted=Order.objects.create(customer_name='Deleted customer',deadline=self.day,is_deleted=True)
+        url=reverse('physical_request_orders')
+        data=self.client.get(url).json()
+        self.assertEqual([o['id'] for o in data['orders']],[self.order.pk])
+        self.assertEqual(data['orders'][0]['customer'],'Test')
+        self.assertEqual(data['orders'][0]['quantity'],'30.00')
+        self.assertEqual([o['id'] for o in self.client.get(url,{'scope':'processing'}).json()['orders']],[processing.pk])
+        all_ids={o['id'] for o in self.client.get(url,{'scope':'all'}).json()['orders']}
+        self.assertEqual(all_ids,{self.order.pk,processing.pk,done.pk})
+        self.assertNotIn(deleted.pk,all_ids)
+        self.assertEqual([o['id'] for o in self.client.get(url,{'scope':'all','q':'Done customer'}).json()['orders']],[done.pk])
+        self.assertEqual(self.client.get(url,{'scope':'invalid'}).status_code,400)
+        for i in range(31):
+            Order.objects.create(customer_name=f'Pending {i}',deadline=self.day)
+        first=self.client.get(url).json(); second=self.client.get(url,{'page':2}).json()
+        self.assertEqual(first['total'],32); self.assertEqual(len(first['orders']),30)
+        self.assertTrue(first['has_next']); self.assertEqual(len(second['orders']),2)
+        self.assertFalse(second['has_next']); self.assertTrue(second['has_previous'])
+        self.assertContains(self.client.get(reverse('physical_request_create')),'id="pr-picker"')
+        self.client.force_login(get_user_model().objects.create_user('picker-unprivileged'))
+        self.assertEqual(self.client.get(url).status_code,403)
+
+    def test_order_picker_color_counts_and_links(self):
+        white = Color.objects.create(code='WHT', name='White')
+        OrderItem.objects.create(order=self.order, shirt_item=self.item, color=white, size=self.size, quantity=5, unit_price=3)
+        bag=InventoryItem.objects.create(name='Tote test',item_type=InventoryItem.TYPE_TOTE_BAG)
+        bag_size=Size.objects.create(code='BAG',name='Bag',product_type=InventoryItem.TYPE_TOTE_BAG)
+        OrderItem.objects.create(order=self.order,shirt_item=bag,color=self.color,size=bag_size,quantity=4,unit_price=3)
+        url=reverse('physical_request_orders')
+        row=self.client.get(url).json()['orders'][0]
+        self.assertEqual(row['shirt_quantity'],35)
+        self.assertEqual(row['tote_quantity'],4)
+        self.assertEqual({(c['type'],c['name']):c['quantity'] for c in row['colors']},{('SHIRT','Black'):30,('SHIRT','White'):5,('TOTE_BAG','Black'):4})
+        self.assertEqual(row['detail_url'],reverse('order_detail',args=[self.order.pk]))
+        self.assertContains(self.client.get(reverse('physical_request_create')), 'target="_blank"')
+        from django.contrib.auth.models import Permission
+        limited=get_user_model().objects.create_user('picker-limited')
+        limited.user_permissions.add(*Permission.objects.filter(content_type__app_label='inventory',codename__in=['view_physicalstockrequest','add_physicalstockrequest']))
+        self.client.force_login(limited)
+        self.assertEqual(self.client.get(url).json()['orders'][0]['detail_url'],'')
