@@ -1,3 +1,4 @@
+from . import physical_requests as physical
 from .material_history import material_history
 from django.urls import path
 
@@ -39,6 +40,14 @@ from .views import (
 )
 
 urlpatterns = [
+    path("requests/", physical.request_list, name="physical_request_list"),
+    path("requests/new/", physical.request_create, name="physical_request_create"),
+    path("requests/orders/", physical.orders_lookup, name="physical_request_orders"),
+    path("requests/orders/<int:pk>/", physical.order_lines, name="physical_request_order_lines"),
+    path("requests/excel/", physical.request_excel, name="physical_request_excel"),
+    path("requests/<int:pk>/", physical.request_detail, name="physical_request_detail"),
+    path("requests/<int:pk>/edit/", physical.request_edit, name="physical_request_edit"),
+    path("requests/<int:pk>/cancel/", physical.request_cancel, name="physical_request_cancel"),
     path("ledger/materials/", material_history, name="inventory_material_history"),
     # Dashboard
     path("", inventory_list, name="inventory_list"),

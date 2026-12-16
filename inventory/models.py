@@ -618,3 +618,76 @@ class StockLedger(models.Model):
         if self.qty_out and self.qty_out > 0:
             return "OUT"
         return "NO CHANGE"
+
+class PhysicalStockRequest(models.Model):
+    """Independent physical movement record; never updates stock or orders."""
+    class Kind(models.TextChoices):
+        NORMAL = "NORMAL", "Normal order request"
+        EXTRA = "EXTRA", "Additional request"
+        SAMPLE = "SAMPLE", "Sample"
+        MARKETING = "MARKETING", "Marketing"
+        OTHER = "OTHER", "Other internal usage"
+        CUSTOMER_RETURN = "CUSTOMER_RETURN", "Customer return"
+        UNUSED_RETURN = "UNUSED_RETURN", "Unused stock return"
+
+    movement_date = models.DateField(default=timezone.localdate, db_index=True)
+    kind = models.CharField(max_length=20, choices=Kind.choices)
+    order = models.ForeignKey("orders.Order", null=True, blank=True, on_delete=models.SET_NULL, related_name="physical_stock_requests")
+    order_no = models.CharField(max_length=50, blank=True)
+    note = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="physical_stock_requests")
+    staff_name = models.CharField(max_length=150)
+    cancelled = models.BooleanField(default=False)
+    audit = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        ordering = ["-movement_date", "-id"]
+
+    @property
+    def batch_no(self):
+        return f"REQ-{self.pk:06d}" if self.pk else "New request"
+
+    @property
+    def is_return(self):
+        return self.kind in (self.Kind.CUSTOMER_RETURN, self.Kind.UNUSED_RETURN)
+
+    def __str__(self):
+        return self.batch_no
+
+
+class PhysicalStockRequestLine(models.Model):
+    class Reason(models.TextChoices):
+        WRONG_COLOR = "WRONG_COLOR", "Wrong color requested"
+        WRONG_SIZE = "WRONG_SIZE", "Wrong size requested"
+        CHANGE_COLOR = "CHANGE_COLOR", "Customer changed color"
+        CHANGE_SIZE = "CHANGE_SIZE", "Customer changed size"
+        PRINT = "PRINT", "Wrong printing"
+        HEAT = "HEAT", "Heat press damage"
+        NATURAL = "NATURAL", "Natural fabric damage / defect"
+        SEWING = "SEWING", "Sewing defect"
+        MISSING = "MISSING", "Missing quantity"
+        OTHER = "OTHER", "Other"
+
+    class Condition(models.TextChoices):
+        USABLE = "USABLE", "Usable"
+        DAMAGED = "DAMAGED", "Damaged"
+
+    batch = models.ForeignKey(PhysicalStockRequest, on_delete=models.CASCADE, related_name="lines")
+    item = models.ForeignKey(InventoryItem, null=True, on_delete=models.SET_NULL)
+    color = models.ForeignKey(Color, null=True, on_delete=models.SET_NULL)
+    size = models.ForeignKey(Size, null=True, on_delete=models.SET_NULL)
+    item_name = models.CharField(max_length=200)
+    item_type = models.CharField(max_length=20)
+    style = models.CharField(max_length=60, blank=True)
+    color_name = models.CharField(max_length=50)
+    size_name = models.CharField(max_length=50)
+    order_qty = models.PositiveBigIntegerField(null=True, blank=True)
+    quantity = models.PositiveBigIntegerField(validators=[MinValueValidator(1)])
+    reason = models.CharField(max_length=20, choices=Reason.choices, blank=True)
+    explanation = models.TextField(blank=True)
+    condition = models.CharField(max_length=10, choices=Condition.choices, blank=True)
+
+    class Meta:
+        ordering = ["id"]
+        constraints = [models.CheckConstraint(condition=models.Q(quantity__gt=0), name="physical_request_qty_positive")]

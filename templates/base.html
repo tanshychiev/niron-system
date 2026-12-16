@@ -1518,7 +1518,7 @@
                 </div>
                 {% endif %}
 
-{% if perms.inventory.view_inventorybatch or perms.production.view_fabricroll or perms.production.add_fabricreceipt %}
+{% if perms.inventory.view_inventorybatch or perms.production.view_fabricroll or perms.production.add_fabricreceipt or perms.inventory.view_physicalstockrequest %}
                 <div class="nav-group">
                     <button class="nav-toggle" type="button" data-target="menu-inventory" aria-expanded="false">
                         <span class="nav-main-icon icon-inventory" aria-hidden="true">
@@ -1561,6 +1561,13 @@
                         <a class="nav-link" href="{% url 'material_usage' %}">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><path d="M12 3s5 5.2 5 10a5 5 0 0 1-10 0c0-4.8 5-10 5-10Z"/><path d="M10 15c.6.8 1.2 1.2 2 1.2"/></svg></span>
                             <span>Material Usage</span>
+                        </a>
+                        {% endif %}
+
+                        {% if perms.inventory.view_physicalstockrequest %}
+                        <a class="nav-link" href="{% url 'physical_request_list' %}">
+                            <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6zM9 8h6M9 12h6M9 16h6"/></svg></span>
+                            <span>Request Inventory</span>
                         </a>
                         {% endif %}
 
