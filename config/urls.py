@@ -14,6 +14,7 @@ def unknown_page(request, unmatched_path=None):
 
 
 urlpatterns = [
+    path("i18n/", include("django.conf.urls.i18n")),
     path("admin/", admin.site.urls),
 
     # Niron main page

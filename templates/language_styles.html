@@ -1,0 +1,28 @@
+{% load static %}
+<style>
+@font-face{font-family:"Noto Sans Khmer";src:local("Noto Sans Khmer Regular"),url("{% khmer_font 'Regular' print_mode %}") format("truetype");font-weight:100 500;font-display:swap}
+@font-face{font-family:"Noto Sans Khmer";src:local("Noto Sans Khmer Bold"),url("{% khmer_font 'Bold' print_mode %}") format("truetype");font-weight:600 1000;font-display:swap}
+.niron-language { display:inline-flex; margin:0; flex:none; }
+.niron-language button {
+    font:600 14px/1.65 "Noto Sans Khmer","Khmer OS Battambang","Khmer Sangam MN",sans-serif;
+    padding:5px 12px; border:1px solid #dbc29d; background:#fff9ed; color:#694426;
+    cursor:pointer; border-radius:10px; white-space:nowrap;
+}
+.niron-language button:hover { background:#f4edc5; }
+.niron-language button:focus-visible { outline:3px solid #9e7957; outline-offset:2px; }
+.login-panel > .niron-language {display:flex; justify-content:flex-end; margin-bottom:12px}
+html:lang(km) body, html:lang(km) body :where(button, input, select, textarea, a, label, span, p, div, h1, h2, h3, h4, td, th, strong, small) {
+    font-family:"Noto Sans Khmer","Khmer OS Battambang","Khmer Sangam MN","Leelawadee UI",sans-serif!important;
+    letter-spacing:normal!important;
+}
+html:lang(km) :is(.nav-link,.nav-toggle,.hero-title,.topbar-title,button,label,th,td) {line-height:1.65}
+html:lang(km) .nav-link {white-space:normal; height:auto}
+html:lang(km) .mobile-nav-item {font-size:10px; line-height:1.55}
+@media(max-width:720px){
+    .topbar-left {min-width:0}
+    .topbar-right {flex-shrink:0}
+    .niron-language button {font-size:13px; padding:5px 9px}
+    html:lang(km) .topbar-title {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media print { .niron-language {display:none!important} }
+</style>

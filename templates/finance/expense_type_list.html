@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 
-{% block title %}{{ page_title_text }}{% endblock %}
-{% block page_title %}{{ page_title_text }}{% endblock %}
-{% block page_subtitle %}{{ page_subtitle_text }}{% endblock %}
-{% block topbar_title %}Finance{% endblock %}
-{% block topbar_subtitle %}Expense records{% endblock %}
+{% block title %}{{ page_title_text|ui }}{% endblock %}
+{% block page_title %}{{ page_title_text|ui }}{% endblock %}
+{% block page_subtitle %}{{ page_subtitle_text|ui }}{% endblock %}
+{% block topbar_title %}{% ui "Finance" %}{% endblock %}
+{% block topbar_subtitle %}{% ui "Expense records" %}{% endblock %}
 
 {% block content %}
 <style>
@@ -120,30 +120,30 @@
 
 <div class="summary-grid">
     <div class="stat-card">
-        <div class="stat-label">Total Expense</div>
+        <div class="stat-label">{% ui "Total Expense" %}</div>
         <div class="stat-value">${{ total_expense|floatformat:2 }}</div>
     </div>
 
     <div class="filter-card">
         <form method="get" class="filter-grid">
             <div>
-                <label class="field-label">Date From</label>
+                <label class="field-label">{% ui "Date From" %}</label>
                 {{ form.date_from }}
             </div>
             <div>
-                <label class="field-label">Date To</label>
+                <label class="field-label">{% ui "Date To" %}</label>
                 {{ form.date_to }}
             </div>
             <div>
-                <label class="field-label">Record By</label>
+                <label class="field-label">{% ui "Record By" %}</label>
                 {{ form.created_by }}
             </div>
             <div>
-                <label class="field-label">Keyword</label>
+                <label class="field-label">{% ui "Keyword" %}</label>
                 {{ form.keyword }}
             </div>
             <div>
-                <button type="submit" class="btn-primary" style="width:100%;">Search</button>
+                <button type="submit" class="btn-primary" style="width:100%;">{% ui "Search" %}</button>
             </div>
         </form>
     </div>
@@ -152,13 +152,13 @@
 <div class="table-card">
     <div class="expense-toolbar">
         <div>
-            <h3>{{ page_title_text }} List</h3>
-            <div class="sub-text">{{ page_subtitle_text }}</div>
+            <h3>{{ page_title_text|ui }} {% ui "List" %}</h3>
+            <div class="sub-text">{{ page_subtitle_text|ui }}</div>
         </div>
 
         <div>
             {% if can_create %}
-            <a href="{% url create_url_name %}" class="btn-primary">{{ create_label }}</a>
+            <a href="{% url create_url_name %}" class="btn-primary">{{ create_label|ui }}</a>
             {% endif %}
         </div>
     </div>
@@ -167,11 +167,11 @@
         <table class="app-table">
             <thead>
                 <tr>
-                    <th>Date</th>
-                    <th>Title</th>
-                    <th>Amount</th>
-                    <th>Record By</th>
-                    <th>Note</th>
+                    <th>{% ui "Date" %}</th>
+                    <th>{% ui "Title" %}</th>
+                    <th>{% ui "Amount" %}</th>
+                    <th>{% ui "Record By" %}</th>
+                    <th>{% ui "Note" %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -179,16 +179,16 @@
                 <tr>
                     <td><strong>{{ row.expense_date|date:"d M Y" }}</strong>
                         <div class="sub-text">
-                            Entered {{ row.created_at|date:"d M Y H:i" }}
+                            {% ui "Entered" %} {{ row.created_at|date:"d M Y H:i" }}
                         </div></td>
                     <td>
                         <div style="font-weight:800;">
                             {% if row.expense_type == "BATCH" and row.batch %}
                                 {{ row.batch }}
                             {% elif row.expense_type == "OPERATING" %}
-                                {{ row.get_category_display }}
+                                {{ row.get_category_display|ui }}
                             {% else %}
-                                Other Expense
+                                {% ui "Other Expense" %}
                             {% endif %}
                         </div>
                     </td>
@@ -199,7 +199,7 @@
                 {% empty %}
                 <tr>
                     <td colspan="5" style="text-align:center; color:var(--muted); padding:36px 12px;">
-                        No record found.
+                        {% ui "No record found." %}
                     </td>
                 </tr>
                 {% endfor %}

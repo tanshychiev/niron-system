@@ -1,31 +1,31 @@
 {% extends "base.html" %}
 
-{% block title %}Permission List{% endblock %}
-{% block page_title %}Permission List{% endblock %}
-{% block page_subtitle %}All available system permissions{% endblock %}
+{% block title %}{% ui "Permission List" %}{% endblock %}
+{% block page_title %}{% ui "Permission List" %}{% endblock %}
+{% block page_subtitle %}{% ui "All available system permissions" %}{% endblock %}
 
 {% block content %}
 <div class="table-card">
   <table class="app-table">
     <thead>
       <tr>
-        <th>App</th>
-        <th>Model</th>
-        <th>Permission Name</th>
-        <th>Codename</th>
+        <th>{% ui "App" %}</th>
+        <th>{% ui "Model" %}</th>
+        <th>{% ui "Permission Name" %}</th>
+        <th>{% ui "Codename" %}</th>
       </tr>
     </thead>
     <tbody>
       {% for perm in permissions %}
         <tr>
-          <td>{{ perm.content_type.app_label }}</td>
+          <td>{{ perm.content_type.app_label|ui }}</td>
           <td>{{ perm.content_type.model }}</td>
-          <td>{{ perm.name }}</td>
+          <td>{{ perm|permission_label }}</td>
           <td>{{ perm.codename }}</td>
         </tr>
       {% empty %}
         <tr>
-          <td colspan="4">No permissions found.</td>
+          <td colspan="4">{% ui "No permissions found." %}</td>
         </tr>
       {% endfor %}
     </tbody>

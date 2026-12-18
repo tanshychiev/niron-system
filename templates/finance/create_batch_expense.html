@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 
-{% block title %}Create Stock In Expense{% endblock %}
-{% block page_title %}Create Stock In Expense{% endblock %}
-{% block page_subtitle %}Select batch, check cloth detail, edit fees, and save total{% endblock %}
-{% block topbar_title %}Finance{% endblock %}
-{% block topbar_subtitle %}Create stock in expense record{% endblock %}
+{% block title %}{% ui "Create Stock In Expense" %}{% endblock %}
+{% block page_title %}{% ui "Create Stock In Expense" %}{% endblock %}
+{% block page_subtitle %}{% ui "Select batch, check cloth detail, edit fees, and save total" %}{% endblock %}
+{% block topbar_title %}{% ui "Finance" %}{% endblock %}
+{% block topbar_subtitle %}{% ui "Create stock in expense record" %}{% endblock %}
 
 {% block content %}
 <style>
@@ -221,10 +221,10 @@
     <div class="expense-form-card">
         <div class="form-head">
             <div>
-                <h3>Create Stock In Expense</h3>
-                <p style="margin:8px 0 0; color:var(--muted);">Select batch, check cloth detail, edit fees, and save total.</p>
+                <h3>{% ui "Create Stock In Expense" %}</h3>
+                <p style="margin:8px 0 0; color:var(--muted);">{% ui "Select batch, check cloth detail, edit fees, and save total." %}</p>
             </div>
-            <a href="{% url back_url %}" class="btn">Back</a>
+            <a href="{% url back_url %}" class="btn">{% ui "Back" %}</a>
         </div>
 
         <form method="post">
@@ -238,43 +238,43 @@
             <div class="detail-box">
                 <div class="detail-grid">
                     <div class="detail-item">
-                        <div class="detail-title">Batch Date</div>
+                        <div class="detail-title">{% ui "Batch Date" %}</div>
                         <div class="detail-value" id="preview-created-at">-</div>
                     </div>
 
                     <div class="detail-item">
-                        <div class="detail-title">Total Cloth Received</div>
+                        <div class="detail-title">{% ui "Total Cloth Received" %}</div>
                         <div class="detail-value" id="preview-total-cloth">0</div>
                     </div>
 
                     <div class="detail-item">
-                        <div class="detail-title">Selected Batch</div>
+                        <div class="detail-title">{% ui "Selected Batch" %}</div>
                         <div class="detail-value" id="preview-batch-name">-</div>
                     </div>
 
                     <div class="detail-item">
-                        <div class="detail-title">Color Count</div>
+                        <div class="detail-title">{% ui "Color Count" %}</div>
                         <div class="detail-value" id="preview-color-count">0</div>
                     </div>
                 </div>
 
                 <div class="edit-grid">
                     <div>
-                        <label class="field-label">Cost</label>
+                        <label class="field-label">{% ui "Cost" %}</label>
                         <input type="number" step="0.01" min="0" name="batch_cost_manual" id="input-cost" class="money-input" value="0.00">
                     </div>
                     <div>
-                        <label class="field-label">Delivery Fee</label>
+                        <label class="field-label">{% ui "Delivery Fee" %}</label>
                         <input type="number" step="0.01" min="0" name="batch_delivery_fee_manual" id="input-delivery-fee" class="money-input" value="0.00">
                     </div>
                     <div>
-                        <label class="field-label">Other Fee</label>
+                        <label class="field-label">{% ui "Other Fee" %}</label>
                         <input type="number" step="0.01" min="0" name="batch_other_fee_manual" id="input-other-fee" class="money-input" value="0.00">
                     </div>
                 </div>
 
                 <div class="detail-total">
-                    <div class="detail-total-label">Auto Total Amount</div>
+                    <div class="detail-total-label">{% ui "Auto Total Amount" %}</div>
                     <div class="detail-total-value" id="preview-amount">$0.00</div>
                 </div>
 
@@ -282,23 +282,23 @@
             </div>
 
             <div class="table-card">
-                <div class="table-card-title">Batch Row Detail</div>
-                <div class="table-card-subtitle">How much cloth received, color, size, and quantity</div>
+                <div class="table-card-title">{% ui "Batch Row Detail" %}</div>
+                <div class="table-card-subtitle">{% ui "How much cloth received, color, size, and quantity" %}</div>
 
                 <div class="table-wrap">
                     <table class="detail-table">
                         <thead>
                             <tr>
-                                <th>Item Code</th>
-                                <th>Item Name</th>
-                                <th>Color</th>
-                                <th>Size</th>
-                                <th>Qty Received</th>
+                                <th>{% ui "Item Code" %}</th>
+                                <th>{% ui "Item Name" %}</th>
+                                <th>{% ui "Color" %}</th>
+                                <th>{% ui "Size" %}</th>
+                                <th>{% ui "Qty Received" %}</th>
                             </tr>
                         </thead>
                         <tbody id="preview-rows-body">
                             <tr>
-                                <td colspan="5" style="text-align:center; color:var(--muted);">Loading...</td>
+                                <td colspan="5" style="text-align:center; color:var(--muted);">{% ui "Loading..." %}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -306,11 +306,11 @@
             </div>
 
             <div class="table-card">
-                <div class="table-card-title">Color Summary</div>
-                <div class="table-card-subtitle">How much cloth by color</div>
+                <div class="table-card-title">{% ui "Color Summary" %}</div>
+                <div class="table-card-subtitle">{% ui "How much cloth by color" %}</div>
                 <div class="color-summary-grid" id="preview-color-summary">
                     <div class="color-box">
-                        <div class="color-box-name">Loading</div>
+                        <div class="color-box-name">{% ui "Loading" %}</div>
                         <div class="color-box-value">...</div>
                     </div>
                 </div>
@@ -322,8 +322,8 @@
             </div>
 
             <div class="submit-row">
-                <a href="{% url back_url %}" class="btn">Cancel</a>
-                <button type="submit" class="btn-primary">Save Expense</button>
+                <a href="{% url back_url %}" class="btn">{% ui "Cancel" %}</a>
+                <button type="submit" class="btn-primary">{% ui "Save Expense" %}</button>
             </div>
         </form>
     </div>
@@ -431,7 +431,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td colspan="5" style="text-align:center; color:var(--muted);">Loading batch detail...</td>
             </tr>
         `;
-        debugEl.textContent = "Loading...";
+        debugEl.textContent = "{% ui_js "Loading..." %}";
 
         try {
             const response = await fetch(`/expenses/batch-preview/?batch_id=${batchId}`, {

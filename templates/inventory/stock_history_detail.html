@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 
-{% block title %}Count History Detail | Niron{% endblock %}
-{% block page_title %}Count History Detail{% endblock %}
+{% block title %}{% ui "Count History Detail | Niron" %}{% endblock %}
+{% block page_title %}{% ui "Count History Detail" %}{% endblock %}
 {% block page_subtitle %}
-{{ report_date|date:"d F Y" }} — review correct and wrong stock checks for this date.
+{{ report_date|date:"d F Y" }} {% ui "— review correct and wrong stock checks for this date." %}
 {% endblock %}
 
 {% block content %}
@@ -12,87 +12,87 @@
     href="{% url 'stock_history' %}?date_from={{ report_date|date:'Y-m-d' }}&date_to={{ report_date|date:'Y-m-d' }}"
     class="btn-light"
   >
-    ← Back to Count History
+    {% ui "← Back to Count History" %}
   </a>
 
-  <a href="{% url 'stock_confirm' %}" class="btn-primary">Stock Count</a>
+  <a href="{% url 'stock_confirm' %}" class="btn-primary">{% ui "Stock Count" %}</a>
 </div>
 
 <div class="date-banner">
   <div>
-    <span>Stock Count Date</span>
+    <span>{% ui "Stock Count Date" %}</span>
     <h2>{{ report_date|date:"d F Y" }}</h2>
     <p>{{ report_date|date:"l" }}</p>
   </div>
 
   <div class="visible-count">
-    Showing <strong>{{ visible_count }}</strong> record{{ visible_count|pluralize }}
+    {% ui "Showing" %} <strong>{{ visible_count }}</strong> {% ui "record" %}{{ visible_count|pluralize }}
   </div>
 </div>
 
 <div class="detail-summary">
   <div class="summary-card">
-    <span>Total Types</span>
+    <span>{% ui "Total Types" %}</span>
     <strong>{{ total_count }}</strong>
   </div>
 
   <div class="summary-card cloth-card">
-    <span>Cloth Types</span>
+    <span>{% ui "Cloth Types" %}</span>
     <strong>{{ cloth_count }}</strong>
   </div>
 
   <div class="summary-card material-card">
-    <span>Material Types</span>
+    <span>{% ui "Material Types" %}</span>
     <strong>{{ material_count }}</strong>
   </div>
 
   <div class="summary-card correct-card">
-    <span>Correct</span>
+    <span>{% ui "Correct" %}</span>
     <strong>{{ correct_count }}</strong>
   </div>
 
   <div class="summary-card wrong-card">
-    <span>Wrong</span>
+    <span>{% ui "Wrong" %}</span>
     <strong>{{ wrong_count }}</strong>
   </div>
 
   <div class="summary-card added-card">
-    <span>Stock Added</span>
+    <span>{% ui "Stock Added" %}</span>
     <strong>+{{ total_added_text }}</strong>
   </div>
 
   <div class="summary-card removed-card">
-    <span>Stock Removed</span>
+    <span>{% ui "Stock Removed" %}</span>
     <strong>-{{ total_removed_text }}</strong>
   </div>
 </div>
 
 <form method="get" class="detail-filter">
   <div class="search-field">
-    <label>Search Detail</label>
+    <label>{% ui "Search Detail" %}</label>
     <input
       type="text"
       name="q"
       value="{{ keyword }}"
-      placeholder="Item, color, size, staff or note"
+      placeholder="{% ui "Item, color, size, staff or note" %}"
     >
   </div>
 
   <div>
-    <label>Result</label>
+    <label>{% ui "Result" %}</label>
     <select name="result">
-      <option value="ALL" {% if result_filter == "ALL" %}selected{% endif %}>All</option>
-      <option value="CORRECT" {% if result_filter == "CORRECT" %}selected{% endif %}>Correct only</option>
-      <option value="WRONG" {% if result_filter == "WRONG" %}selected{% endif %}>Wrong only</option>
+      <option value="ALL" {% if result_filter == "ALL" %}selected{% endif %}>{% ui "All" %}</option>
+      <option value="CORRECT" {% if result_filter == "CORRECT" %}selected{% endif %}>{% ui "Correct only" %}</option>
+      <option value="WRONG" {% if result_filter == "WRONG" %}selected{% endif %}>{% ui "Wrong only" %}</option>
     </select>
   </div>
 
-  <button type="submit" class="btn-primary">Filter</button>
+  <button type="submit" class="btn-primary">{% ui "Filter" %}</button>
   <a
     href="{% url 'stock_history_detail' report_date.year report_date.month report_date.day %}"
     class="btn-light"
   >
-    Reset
+    {% ui "Reset" %}
   </a>
 </form>
 
@@ -101,18 +101,18 @@
     <table class="detail-table">
       <thead>
         <tr>
-          <th>Time</th>
-          <th>Type</th>
-          <th>Item</th>
-          <th>Color</th>
-          <th>Size / Unit</th>
-          <th>Result</th>
-          <th class="number">System Before</th>
-          <th class="number">Real Count</th>
-          <th class="number">Change</th>
-          <th class="number">Difference</th>
-          <th>Note</th>
-          <th>Recorded By</th>
+          <th>{% ui "Time" %}</th>
+          <th>{% ui "Type" %}</th>
+          <th>{% ui "Item" %}</th>
+          <th>{% ui "Color" %}</th>
+          <th>{% ui "Size / Unit" %}</th>
+          <th>{% ui "Result" %}</th>
+          <th class="number">{% ui "System Before" %}</th>
+          <th class="number">{% ui "Real Count" %}</th>
+          <th class="number">{% ui "Change" %}</th>
+          <th class="number">{% ui "Difference" %}</th>
+          <th>{% ui "Note" %}</th>
+          <th>{% ui "Recorded By" %}</th>
         </tr>
       </thead>
 
@@ -123,9 +123,9 @@
 
           <td>
             {% if row.is_material %}
-              <span class="type-pill material">{{ row.type_label }}</span>
+              <span class="type-pill material">{{ row.type_label|ui }}</span>
             {% else %}
-              <span class="type-pill cloth">Cloth</span>
+              <span class="type-pill cloth">{% ui "Cloth" %}</span>
             {% endif %}
           </td>
 
@@ -139,9 +139,9 @@
 
           <td>
             {% if row.is_wrong_count %}
-              <span class="result-pill wrong-result">Wrong</span>
+              <span class="result-pill wrong-result">{% ui "Wrong" %}</span>
             {% else %}
-              <span class="result-pill correct-result">Correct</span>
+              <span class="result-pill correct-result">{% ui "Correct" %}</span>
             {% endif %}
           </td>
 
@@ -154,7 +154,7 @@
                 {{ row.before_text }} → {{ row.after_text }}
               </span>
             {% else %}
-              <span class="change-pill same-change">No change</span>
+              <span class="change-pill same-change">{% ui "No change" %}</span>
             {% endif %}
           </td>
 
@@ -180,7 +180,7 @@
         </tr>
         {% empty %}
         <tr>
-          <td colspan="12" class="empty-row">No records match this filter.</td>
+          <td colspan="12" class="empty-row">{% ui "No records match this filter." %}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -189,8 +189,8 @@
 </div>
 
 <div class="result-rule">
-  <strong>Correct:</strong> system quantity equals real count.
-  <strong>Wrong:</strong> quantity changed, and the report shows before → real count.
+  <strong>{% ui "Correct:" %}</strong> {% ui "system quantity equals real count." %}
+  <strong>{% ui "Wrong:" %}</strong> {% ui "quantity changed, and the report shows before → real count." %}
 </div>
 
 <style>

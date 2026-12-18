@@ -1,23 +1,23 @@
 {% extends "base.html" %}
 
-{% block page_title %}Size List{% endblock %}
-{% block page_subtitle %}Manage sizes{% endblock %}
+{% block page_title %}{% ui "Size List" %}{% endblock %}
+{% block page_subtitle %}{% ui "Manage sizes" %}{% endblock %}
 
 {% block content %}
 <div class="top-actions">
-  <a href="{% url 'size_create' %}" class="btn-primary">+ Create Size</a>
+  <a href="{% url 'size_create' %}" class="btn-primary">{% ui "+ Create Size" %}</a>
 </div>
 
 <div class="table-card">
   <table class="app-table">
     <thead>
       <tr>
-        <th>Code</th>
-        <th>Name</th>
-        <th>Product Type</th>
-        <th>Sort Order</th>
-        <th>Active</th>
-        <th>Edit</th>
+        <th>{% ui "Code" %}</th>
+        <th>{% ui "Name" %}</th>
+        <th>{% ui "Product Type" %}</th>
+        <th>{% ui "Sort Order" %}</th>
+        <th>{% ui "Active" %}</th>
+        <th>{% ui "Edit" %}</th>
       </tr>
     </thead>
     <tbody>
@@ -25,16 +25,16 @@
         <tr>
           <td>{{ size.code }}</td>
           <td>{{ size.name }}</td>
-          <td>{{ size.get_product_type_display }}</td>
+          <td>{{ size.get_product_type_display|ui }}</td>
           <td>{{ size.sort_order }}</td>
-          <td>{% if size.is_active %}Yes{% else %}No{% endif %}</td>
+          <td>{% if size.is_active %}{% ui "Yes" %}{% else %}{% ui "No" %}{% endif %}</td>
           <td>
-            <a href="{% url 'size_edit' size.id %}" class="btn-light">Edit</a>
+            <a href="{% url 'size_edit' size.id %}" class="btn-light">{% ui "Edit" %}</a>
           </td>
         </tr>
       {% empty %}
         <tr>
-          <td colspan="6">No sizes found.</td>
+          <td colspan="6">{% ui "No sizes found." %}</td>
         </tr>
       {% endfor %}
     </tbody>

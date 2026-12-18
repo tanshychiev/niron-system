@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 
-{% block title %}Stock In List{% endblock %}
-{% block page_title %}Stock In List{% endblock %}
-{% block page_subtitle %}Waiting Purchase, Purchased Stock In and Production Stock are separated so staff always know what needs action.{% endblock %}
+{% block title %}{% ui "Stock In List" %}{% endblock %}
+{% block page_title %}{% ui "Stock In List" %}{% endblock %}
+{% block page_subtitle %}{% ui "Waiting Purchase, Purchased Stock In and Production Stock are separated so staff always know what needs action." %}{% endblock %}
 
 {% block content %}
 <style>
@@ -66,86 +66,86 @@
 
 <div class="stock-shell">
   <div class="stock-top-actions">
-    <a class="btn-stock btn-dark-stock btn-top-stock" href="{% url 'inventory_batch_create' %}">+ Stock In</a>
+    <a class="btn-stock btn-dark-stock btn-top-stock" href="{% url 'inventory_batch_create' %}">{% ui "+ Stock In" %}</a>
   </div>
 
   <div class="stock-filter">
     <form method="get">
       <div class="stock-filter-grid">
         <div class="search-field">
-          <label>Search</label>
-          <input type="text" name="q" value="{{ q }}" placeholder="Batch, supplier, item, roll code...">
+          <label>{% ui "Search" %}</label>
+          <input type="text" name="q" value="{{ q }}" placeholder="{% ui "Batch, supplier, item, roll code..." %}">
         </div>
         <div>
-          <label>From Date</label>
+          <label>{% ui "From Date" %}</label>
           <input type="date" name="from_date" value="{{ from_date }}">
         </div>
         <div>
-          <label>To Date</label>
+          <label>{% ui "To Date" %}</label>
           <input type="date" name="to_date" value="{{ to_date }}">
         </div>
         <div>
-          <label>Material Type</label>
+          <label>{% ui "Material Type" %}</label>
           <select name="material_type">
-            <option value="all" {% if material_type == "all" %}selected{% endif %}>All Types</option>
-            <option value="cloth" {% if material_type == "cloth" %}selected{% endif %}>Cloth</option>
-            <option value="printing" {% if material_type == "printing" %}selected{% endif %}>Printing Material</option>
-            <option value="fabric" {% if material_type == "fabric" %}selected{% endif %}>Fabric</option>
+            <option value="all" {% if material_type == "all" %}selected{% endif %}>{% ui "All Types" %}</option>
+            <option value="cloth" {% if material_type == "cloth" %}selected{% endif %}>{% ui "Cloth" %}</option>
+            <option value="printing" {% if material_type == "printing" %}selected{% endif %}>{% ui "Printing Material" %}</option>
+            <option value="fabric" {% if material_type == "fabric" %}selected{% endif %}>{% ui "Fabric" %}</option>
           </select>
         </div>
         <div>
-          <label>Stock In Type</label>
+          <label>{% ui "Stock In Type" %}</label>
           <select name="list_type">
-            <option value="waiting" {% if stock_list_type == "waiting" %}selected{% endif %}>Waiting Purchase Stock</option>
-            <option value="purchased" {% if stock_list_type == "purchased" %}selected{% endif %}>Purchase Stock In</option>
-            <option value="production" {% if stock_list_type == "production" %}selected{% endif %}>Production Stock</option>
-            <option value="all" {% if stock_list_type == "all" %}selected{% endif %}>All Stock In</option>
+            <option value="waiting" {% if stock_list_type == "waiting" %}selected{% endif %}>{% ui "Waiting Purchase Stock" %}</option>
+            <option value="purchased" {% if stock_list_type == "purchased" %}selected{% endif %}>{% ui "Purchase Stock In" %}</option>
+            <option value="production" {% if stock_list_type == "production" %}selected{% endif %}>{% ui "Production Stock" %}</option>
+            <option value="all" {% if stock_list_type == "all" %}selected{% endif %}>{% ui "All Stock In" %}</option>
           </select>
         </div>
         <div>
-          <label>Cost</label>
+          <label>{% ui "Cost" %}</label>
           <select name="cost_status">
-            <option value="all" {% if cost_status == "all" %}selected{% endif %}>All Cost</option>
-            <option value="missing" {% if cost_status == "missing" %}selected{% endif %}>Cost Missing</option>
-            <option value="added" {% if cost_status == "added" %}selected{% endif %}>Cost Added</option>
+            <option value="all" {% if cost_status == "all" %}selected{% endif %}>{% ui "All Cost" %}</option>
+            <option value="missing" {% if cost_status == "missing" %}selected{% endif %}>{% ui "Cost Missing" %}</option>
+            <option value="added" {% if cost_status == "added" %}selected{% endif %}>{% ui "Cost Added" %}</option>
           </select>
         </div>
-        <button class="btn-stock btn-primary-stock" type="submit">Search</button>
-        <a class="btn-stock btn-light-stock btn-reset-stock" href="{% url 'inventory_stock_in_list' %}">Reset</a>
+        <button class="btn-stock btn-primary-stock" type="submit">{% ui "Search" %}</button>
+        <a class="btn-stock btn-light-stock btn-reset-stock" href="{% url 'inventory_stock_in_list' %}">{% ui "Reset" %}</a>
       </div>
     </form>
   </div>
 
-  {% if can_view_stock_cost %}<div class="delivery-toolbar" id="deliveryToolbar"><strong><span id="selectedFabricCount">0</span> fabric batch(es) selected</strong><button type="button" class="btn-stock btn-primary-stock" id="openDeliveryModal">+ Add Delivery Cost</button></div>{% endif %}
+  {% if can_view_stock_cost %}<div class="delivery-toolbar" id="deliveryToolbar"><strong><span id="selectedFabricCount">0</span> {% ui "fabric batch(es) selected" %}</strong><button type="button" class="btn-stock btn-primary-stock" id="openDeliveryModal">{% ui "+ Add Delivery Cost" %}</button></div>{% endif %}
 
 {% if show_waiting %}
 <section class="stock-card waiting-card">
   <div class="stock-card-head">
     <div>
-      <h2>Waiting Purchase Stock</h2>
-      <p>All purchases still waiting to be received — Cloth, Printing Material and Fabric in one list.</p>
+      <h2>{% ui "Waiting Purchase Stock" %}</h2>
+      <p>{% ui "All purchases still waiting to be received — Cloth, Printing Material and Fabric in one list." %}</p>
     </div>
-    <span class="source-badge">Action Required</span>
+    <span class="source-badge">{% ui "Action Required" %}</span>
   </div>
 
   <div class="table-wrap">
     <table class="stock-table">
       <thead>
         <tr>
-          {% if can_view_stock_cost %}<th>Select</th>{% endif %}
-          <th>Reference</th>
-          <th>Expected Date</th>
-          <th>Supplier</th>
-          <th>Type</th>
-          <th>Item</th>
-          <th>Ordered</th>
-          <th>Arrived</th>
-          <th>Still Waiting</th>
-          <th>KG</th>
-          <th>Status</th>
-          {% if can_view_stock_cost %}<th>Cost</th>{% endif %}
-          <th>Created By</th>
-          <th>Action</th>
+          {% if can_view_stock_cost %}<th>{% ui "Select" %}</th>{% endif %}
+          <th>{% ui "Reference" %}</th>
+          <th>{% ui "Expected Date" %}</th>
+          <th>{% ui "Supplier" %}</th>
+          <th>{% ui "Type" %}</th>
+          <th>{% ui "Item" %}</th>
+          <th>{% ui "Ordered" %}</th>
+          <th>{% ui "Arrived" %}</th>
+          <th>{% ui "Still Waiting" %}</th>
+          <th>{% ui "KG" %}</th>
+          <th>{% ui "Status" %}</th>
+          {% if can_view_stock_cost %}<th>{% ui "Cost" %}</th>{% endif %}
+          <th>{% ui "Created By" %}</th>
+          <th>{% ui "Action" %}</th>
         </tr>
       </thead>
       <tbody>
@@ -156,7 +156,7 @@
             {% if row.kind == "batch" %}
               <a class="ref-link" href="{% url 'inventory_batch_detail' row.obj.pk %}">{{ row.ref }}</a>
             {% elif row.kind == "fabric_group" %}
-              <strong class="ref-link">{{ row.ref }} <span class="fabric-child-count">{{ row.child_count }} children</span></strong>
+              <strong class="ref-link">{{ row.ref }} <span class="fabric-child-count">{{ row.child_count }} {% ui "children" %}</span></strong>
             {% else %}
               <strong>{{ row.ref }}</strong>
             {% endif %}
@@ -171,17 +171,17 @@
           <td>{% if row.qty_label %}<strong>{{ row.qty_label }}</strong>{% else %}-{% endif %}</td>
           <td>
             {% if row.status == "partial" %}
-              <span class="badge badge-partial">Partially Received</span>
+              <span class="badge badge-partial">{% ui "Partially Received" %}</span>
             {% else %}
-              <span class="badge badge-coming">Waiting to Receive</span>
+              <span class="badge badge-coming">{% ui "Waiting to Receive" %}</span>
             {% endif %}
           </td>
           {% if can_view_stock_cost %}<td>
             {% if row.kind == "batch" %}
               {% if row.cost_added %}
-                <span class="badge badge-cost-ok">Cost Added</span>
+                <span class="badge badge-cost-ok">{% ui "Cost Added" %}</span>
               {% else %}
-                <span class="badge badge-cost-missing">Cost Missing</span>
+                <span class="badge badge-cost-missing">{% ui "Cost Missing" %}</span>
               {% endif %}
             {% else %}
               <span class="badge {% if row.cost_added %}badge-cost-ok{% else %}badge-cost-missing{% endif %}">
@@ -193,14 +193,14 @@
           <td>
             <div class="action-cell">
               {% if row.kind == "batch" %}
-                <a class="action-link" href="{% url 'inventory_batch_confirm_received' row.obj.pk %}">✓ Confirm Received</a>
-                <a class="action-link action-light" href="{% url 'inventory_batch_detail' row.obj.pk %}">Detail</a>
+                <a class="action-link" href="{% url 'inventory_batch_confirm_received' row.obj.pk %}">{% ui "✓ Confirm Received" %}</a>
+                <a class="action-link action-light" href="{% url 'inventory_batch_detail' row.obj.pk %}">{% ui "Detail" %}</a>
 
                 {% if can_view_stock_cost %}
                 <button type="button"
         class="action-link action-light js-open-cost"
         data-cost-modal="costModal{{ row.obj.pk }}">
-  {% if row.obj.cost_is_added %}Cost{% else %}+ Cost{% endif %}
+  {% if row.obj.cost_is_added %}{% ui "Cost" %}{% else %}{% ui "+ Cost" %}{% endif %}
 </button>
 
 <div class="cost-modal" id="costModal{{ row.obj.pk }}" aria-hidden="true">
@@ -208,7 +208,7 @@
   <div class="cost-modal-card">
     <div class="cost-modal-head">
       <div>
-        <h3>{% if row.obj.cost_is_added %}Edit Purchase Cost{% else %}Add Purchase Cost{% endif %}</h3>
+        <h3>{% if row.obj.cost_is_added %}{% ui "Edit Purchase Cost" %}{% else %}{% ui "Add Purchase Cost" %}{% endif %}</h3>
         <p>{{ row.ref }} · {{ row.supplier }}</p>
       </div>
       <button type="button" class="cost-modal-close" data-close-cost>×</button>
@@ -221,39 +221,39 @@
 
       <div class="clean-cost-grid">
         <label>
-          <span>Goods Cost</span>
+          <span>{% ui "Goods Cost" %}</span>
           <div class="money-input"><b>$</b><input class="js-cost-number" type="number" step="0.01" min="0" name="total_goods_cost" value="{% if can_view_stock_cost %}{{ row.obj.total_goods_cost }}{% else %}0{% endif %}" required></div>
         </label>
         <label>
-          <span>Delivery Fee</span>
+          <span>{% ui "Delivery Fee" %}</span>
           <div class="money-input"><b>$</b><input class="js-cost-number" type="number" step="0.01" min="0" name="shipping_cost" value="{% if can_view_stock_cost %}{{ row.obj.shipping_cost }}{% else %}0{% endif %}"></div>
         </label>
         <label>
-          <span>Extra Cost</span>
+          <span>{% ui "Extra Cost" %}</span>
           <div class="money-input"><b>$</b><input class="js-cost-number" type="number" step="0.01" min="0" name="extra_cost" value="{% if can_view_stock_cost %}{{ row.obj.extra_cost }}{% else %}0{% endif %}"></div>
         </label>
       </div>
 
       <div class="clean-cost-total">
-        <span>Total Purchase Cost</span>
+        <span>{% ui "Total Purchase Cost" %}</span>
         <strong>$<span data-cost-total>0.00</span></strong>
       </div>
 
       <div class="clean-cost-actions">
-        <button type="button" class="btn-cost-cancel" data-close-cost>Cancel</button>
-        <button type="submit" class="btn-cost-save">Save Cost</button>
+        <button type="button" class="btn-cost-cancel" data-close-cost>{% ui "Cancel" %}</button>
+        <button type="submit" class="btn-cost-save">{% ui "Save Cost" %}</button>
       </div>
     </form>
   </div>
 </div>
                 {% endif %}
               {% elif row.kind == "fabric_group" %}
-                <a class="action-link" href="{% url 'inventory_fabric_confirm_received' row.obj.pk %}">✓ Confirm Batch</a>
-                <a class="action-link action-light" href="{% url 'production_fabric_receipt_detail' row.obj.pk %}">Detail</a>
-                {% if perms.production.change_fabricreceipt %}<a class="action-link action-light" href="{% url 'production_fabric_receipt_edit' row.obj.pk %}">Edit</a>{% endif %}
-                <a class="action-link action-light action-print" target="_blank" href="{% url 'inventory_fabric_print_labels' row.obj.pk %}">🖨 Print Labels</a>
+                <a class="action-link" href="{% url 'inventory_fabric_confirm_received' row.obj.pk %}">{% ui "✓ Confirm Batch" %}</a>
+                <a class="action-link action-light" href="{% url 'production_fabric_receipt_detail' row.obj.pk %}">{% ui "Detail" %}</a>
+                {% if perms.production.change_fabricreceipt %}<a class="action-link action-light" href="{% url 'production_fabric_receipt_edit' row.obj.pk %}">{% ui "Edit" %}</a>{% endif %}
+                <a class="action-link action-light action-print" target="_blank" href="{% url 'inventory_fabric_print_labels' row.obj.pk %}">{% ui "🖨 Print Labels" %}</a>
               {% else %}
-                <a class="action-link" href="{% url 'inventory_fabric_confirm_received' row.obj.pk %}">✓ Confirm Received</a>
+                <a class="action-link" href="{% url 'inventory_fabric_confirm_received' row.obj.pk %}">{% ui "✓ Confirm Received" %}</a>
               {% endif %}
             </div>
           </td>
@@ -263,11 +263,11 @@
           <tr class="fabric-child-row">
             {% if can_view_stock_cost %}<td></td>{% endif %}
             <td class="fabric-child-indent">↳ {{ child.ref }}</td>
-            <td></td><td></td><td><span class="badge type-badge">Child</span></td>
+            <td></td><td></td><td><span class="badge type-badge">{% ui "Child" %}</span></td>
             <td><span class="fabric-swatch" style="background:{{ child.color_hex }}"></span>{{ child.fabric }} / {{ child.color }}</td>
             <td>{{ child.rolls|floatformat:"-2" }}</td><td>0</td><td>{{ child.rolls|floatformat:"-2" }}</td>
-            <td><strong>{{ child.kg|floatformat:2 }} KG</strong></td>
-            <td><span class="badge badge-coming">Waiting</span></td>
+            <td><strong>{{ child.kg|floatformat:2 }} {% ui "KG" %}</strong></td>
+            <td><span class="badge badge-coming">{% ui "Waiting" %}</span></td>
             {% if can_view_stock_cost %}<td>${{ child.cost|floatformat:2 }}</td>{% endif %}
             <td></td><td></td>
           </tr>
@@ -275,7 +275,7 @@
         {% endif %}
         {% empty %}
         <tr>
-          <td colspan="13" class="empty-row">No waiting purchases.</td>
+          <td colspan="13" class="empty-row">{% ui "No waiting purchases." %}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -283,7 +283,7 @@
   </div>
 
   <div class="help-strip">
-    Cloth, Printing Material and Fabric are combined here so staff only checks one waiting list.
+    {% ui "Cloth, Printing Material and Fabric are combined here so staff only checks one waiting list." %}
   </div>
 </section>
 {% endif %}
@@ -293,28 +293,28 @@
 <section class="stock-card">
   <div class="stock-card-head">
     <div>
-      <h2>Purchase Stock In</h2>
-      <p>All supplier purchases already received — Cloth, Printing Material and Fabric in one list.</p>
+      <h2>{% ui "Purchase Stock In" %}</h2>
+      <p>{% ui "All supplier purchases already received — Cloth, Printing Material and Fabric in one list." %}</p>
     </div>
-    <span class="source-badge received">Received Purchase</span>
+    <span class="source-badge received">{% ui "Received Purchase" %}</span>
   </div>
 
   <div class="table-wrap">
     <table class="stock-table">
       <thead>
         <tr>
-          {% if can_view_stock_cost %}<th>Select</th>{% endif %}
-          <th>Reference</th>
-          <th>Received Date</th>
-          <th>Supplier</th>
-          <th>Type</th>
-          <th>Item</th>
-          <th>Qty / Rolls</th>
-          <th>KG</th>
-          <th>Status</th>
-          {% if can_view_stock_cost %}<th>Cost</th>{% endif %}
-          <th>Created By</th>
-          <th>Action</th>
+          {% if can_view_stock_cost %}<th>{% ui "Select" %}</th>{% endif %}
+          <th>{% ui "Reference" %}</th>
+          <th>{% ui "Received Date" %}</th>
+          <th>{% ui "Supplier" %}</th>
+          <th>{% ui "Type" %}</th>
+          <th>{% ui "Item" %}</th>
+          <th>{% ui "Qty / Rolls" %}</th>
+          <th>{% ui "KG" %}</th>
+          <th>{% ui "Status" %}</th>
+          {% if can_view_stock_cost %}<th>{% ui "Cost" %}</th>{% endif %}
+          <th>{% ui "Created By" %}</th>
+          <th>{% ui "Action" %}</th>
         </tr>
       </thead>
       <tbody>
@@ -325,7 +325,7 @@
             {% if row.kind == "batch" %}
               <a class="ref-link" href="{% url 'inventory_batch_detail' row.obj.pk %}">{{ row.ref }}</a>
             {% elif row.kind == "fabric_group" %}
-              <strong class="ref-link">{{ row.ref }} <span class="fabric-child-count">{{ row.child_count }} children</span></strong>
+              <strong class="ref-link">{{ row.ref }} <span class="fabric-child-count">{{ row.child_count }} {% ui "children" %}</span></strong>
             {% else %}
               <strong>{{ row.ref }}</strong>
             {% endif %}
@@ -336,13 +336,13 @@
           <td class="item-summary" title="{{ row.item }}">{{ row.item }}</td>
           <td><strong>{{ row.qty|floatformat:"-2" }}</strong></td>
           <td>{% if row.qty_label %}<strong>{{ row.qty_label }}</strong>{% else %}-{% endif %}</td>
-          <td><span class="badge badge-received">Received</span></td>
+          <td><span class="badge badge-received">{% ui "Received" %}</span></td>
           {% if can_view_stock_cost %}<td>
             {% if row.kind == "batch" %}
               {% if row.cost_added %}
-                <span class="badge badge-cost-ok">Cost Added</span>
+                <span class="badge badge-cost-ok">{% ui "Cost Added" %}</span>
               {% else %}
-                <span class="badge badge-cost-missing">Old Record: Cost Missing</span>
+                <span class="badge badge-cost-missing">{% ui "Old Record: Cost Missing" %}</span>
               {% endif %}
             {% else %}
               <span class="badge {% if row.cost_added %}badge-cost-ok{% else %}badge-cost-missing{% endif %}">
@@ -354,12 +354,12 @@
           <td>
             <div class="action-cell">
               {% if row.kind == "batch" %}
-                <a class="action-link action-light" href="{% url 'inventory_batch_detail' row.obj.pk %}">Detail</a>
+                <a class="action-link action-light" href="{% url 'inventory_batch_detail' row.obj.pk %}">{% ui "Detail" %}</a>
                 {% if can_view_stock_cost %}
                 <button type="button"
         class="action-link action-light js-open-cost"
         data-cost-modal="costModal{{ row.obj.pk }}">
-  {% if row.obj.cost_is_added %}Cost{% else %}+ Cost{% endif %}
+  {% if row.obj.cost_is_added %}{% ui "Cost" %}{% else %}{% ui "+ Cost" %}{% endif %}
 </button>
 
 <div class="cost-modal" id="costModal{{ row.obj.pk }}" aria-hidden="true">
@@ -367,7 +367,7 @@
   <div class="cost-modal-card">
     <div class="cost-modal-head">
       <div>
-        <h3>{% if row.obj.cost_is_added %}Edit Purchase Cost{% else %}Add Purchase Cost{% endif %}</h3>
+        <h3>{% if row.obj.cost_is_added %}{% ui "Edit Purchase Cost" %}{% else %}{% ui "Add Purchase Cost" %}{% endif %}</h3>
         <p>{{ row.ref }} · {{ row.supplier }}</p>
       </div>
       <button type="button" class="cost-modal-close" data-close-cost>×</button>
@@ -380,41 +380,41 @@
 
       <div class="clean-cost-grid">
         <label>
-          <span>Goods Cost</span>
+          <span>{% ui "Goods Cost" %}</span>
           <div class="money-input"><b>$</b><input class="js-cost-number" type="number" step="0.01" min="0" name="total_goods_cost" value="{% if can_view_stock_cost %}{{ row.obj.total_goods_cost }}{% else %}0{% endif %}" required></div>
         </label>
         <label>
-          <span>Delivery Fee</span>
+          <span>{% ui "Delivery Fee" %}</span>
           <div class="money-input"><b>$</b><input class="js-cost-number" type="number" step="0.01" min="0" name="shipping_cost" value="{% if can_view_stock_cost %}{{ row.obj.shipping_cost }}{% else %}0{% endif %}"></div>
         </label>
         <label>
-          <span>Extra Cost</span>
+          <span>{% ui "Extra Cost" %}</span>
           <div class="money-input"><b>$</b><input class="js-cost-number" type="number" step="0.01" min="0" name="extra_cost" value="{% if can_view_stock_cost %}{{ row.obj.extra_cost }}{% else %}0{% endif %}"></div>
         </label>
       </div>
 
       <div class="clean-cost-total">
-        <span>Total Purchase Cost</span>
+        <span>{% ui "Total Purchase Cost" %}</span>
         <strong>$<span data-cost-total>0.00</span></strong>
       </div>
 
       <div class="clean-cost-actions">
-        <button type="button" class="btn-cost-cancel" data-close-cost>Cancel</button>
-        <button type="submit" class="btn-cost-save">Save Cost</button>
+        <button type="button" class="btn-cost-cancel" data-close-cost>{% ui "Cancel" %}</button>
+        <button type="submit" class="btn-cost-save">{% ui "Save Cost" %}</button>
       </div>
     </form>
   </div>
 </div>
                 {% endif %}
               {% elif row.kind == "fabric_group" %}
-                <a class="action-link action-light" href="{% url 'production_fabric_receipt_detail' row.obj.pk %}">Detail</a>
-                {% if perms.production.change_fabricreceipt %}<a class="action-link action-light" href="{% url 'production_fabric_receipt_edit' row.obj.pk %}">Edit</a>{% endif %}
-                <a class="action-link action-print" target="_blank" href="{% url 'inventory_fabric_print_labels' row.obj.pk %}">🖨 Print Labels</a>
+                <a class="action-link action-light" href="{% url 'production_fabric_receipt_detail' row.obj.pk %}">{% ui "Detail" %}</a>
+                {% if perms.production.change_fabricreceipt %}<a class="action-link action-light" href="{% url 'production_fabric_receipt_edit' row.obj.pk %}">{% ui "Edit" %}</a>{% endif %}
+                <a class="action-link action-print" target="_blank" href="{% url 'inventory_fabric_print_labels' row.obj.pk %}">{% ui "🖨 Print Labels" %}</a>
               {% else %}
                 {% if perms.production.change_fabricreceipt %}
-                  <a class="action-link action-light" href="{% url 'production_fabric_receipt_edit' row.obj.pk %}">Detail</a>
+                  <a class="action-link action-light" href="{% url 'production_fabric_receipt_edit' row.obj.pk %}">{% ui "Detail" %}</a>
                 {% endif %}
-                <a class="action-link action-print" target="_blank" href="/production/materials/roll-labels/?receipt_ids={{ row.obj.pk }}">🖨 Printing</a>
+                <a class="action-link action-print" target="_blank" href="/production/materials/roll-labels/?receipt_ids={{ row.obj.pk }}">{% ui "🖨 Printing" %}</a>
               {% endif %}
             </div>
           </td>
@@ -424,11 +424,11 @@
           <tr class="fabric-child-row">
             {% if can_view_stock_cost %}<td></td>{% endif %}
             <td class="fabric-child-indent">↳ {{ child.ref }}</td>
-            <td></td><td></td><td><span class="badge type-badge">Child</span></td>
+            <td></td><td></td><td><span class="badge type-badge">{% ui "Child" %}</span></td>
             <td><span class="fabric-swatch" style="background:{{ child.color_hex }}"></span>{{ child.fabric }} / {{ child.color }}</td>
             <td><strong>{{ child.rolls|floatformat:"-2" }}</strong></td>
-            <td><strong>{{ child.kg|floatformat:2 }} KG</strong></td>
-            <td><span class="badge badge-received">Received</span></td>
+            <td><strong>{{ child.kg|floatformat:2 }} {% ui "KG" %}</strong></td>
+            <td><span class="badge badge-received">{% ui "Received" %}</span></td>
             {% if can_view_stock_cost %}<td>${{ child.cost|floatformat:2 }}</td>{% endif %}
             <td></td><td></td>
           </tr>
@@ -436,7 +436,7 @@
         {% endif %}
         {% empty %}
         <tr>
-          <td colspan="11" class="empty-row">No received purchases.</td>
+          <td colspan="11" class="empty-row">{% ui "No received purchases." %}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -444,29 +444,29 @@
   </div>
 
   <div class="help-strip">
-    Purchase Stock In now combines Cloth, Printing Material and Fabric in one table.
+    {% ui "Purchase Stock In now combines Cloth, Printing Material and Fabric in one table." %}
   </div>
 </section>
 {% endif %}
 
 {% if can_view_stock_cost %}
-<div class="cost-modal" id="fabricSharedCostModal" aria-hidden="true"><div class="cost-modal-backdrop" data-close-cost></div><div class="cost-modal-card"><div class="cost-modal-head"><div><h3>Edit Fabric Batch Cost</h3><p id="fabricCostModalSub">Fabric batch</p></div><button type="button" class="cost-modal-close" data-close-cost>×</button></div><form method="post" class="clean-cost-form" id="fabricSharedCostForm">{% csrf_token %}<input type="hidden" name="next" value="{% url 'inventory_stock_in_list' %}?list_type={{ stock_list_type }}&material_type={{ material_type }}"><div class="clean-cost-grid" style="grid-template-columns:1fr 1fr"><label><span>Fabric Purchase Cost</span><div class="money-input"><b>$</b><input class="js-cost-number" id="fabricSharedGoods" type="number" step="0.01" min="0" name="total_goods_cost" required></div></label><label><span>Extra Cost</span><div class="money-input"><b>$</b><input class="js-cost-number" id="fabricSharedExtra" type="number" step="0.01" min="0" name="extra_cost"></div></label></div><div style="margin-top:10px;padding:10px;border:1px solid #dbe5ef;border-radius:10px;background:#f8fbff;font-size:11px"><strong>Delivery Cost:</strong> $<span id="fabricSharedShipping">0.00</span> — add delivery cost by ticking batches in the list.</div><div class="clean-cost-total"><span>Fabric + Extra</span><strong>$<span data-cost-total>0.00</span></strong></div><div class="clean-cost-actions"><button type="button" class="btn-cost-cancel" data-close-cost>Cancel</button><button type="submit" class="btn-cost-save">Save Cost</button></div></form></div></div>
+<div class="cost-modal" id="fabricSharedCostModal" aria-hidden="true"><div class="cost-modal-backdrop" data-close-cost></div><div class="cost-modal-card"><div class="cost-modal-head"><div><h3>{% ui "Edit Fabric Batch Cost" %}</h3><p id="fabricCostModalSub">{% ui "Fabric batch" %}</p></div><button type="button" class="cost-modal-close" data-close-cost>×</button></div><form method="post" class="clean-cost-form" id="fabricSharedCostForm">{% csrf_token %}<input type="hidden" name="next" value="{% url 'inventory_stock_in_list' %}?list_type={{ stock_list_type }}&material_type={{ material_type }}"><div class="clean-cost-grid" style="grid-template-columns:1fr 1fr"><label><span>{% ui "Fabric Purchase Cost" %}</span><div class="money-input"><b>$</b><input class="js-cost-number" id="fabricSharedGoods" type="number" step="0.01" min="0" name="total_goods_cost" required></div></label><label><span>{% ui "Extra Cost" %}</span><div class="money-input"><b>$</b><input class="js-cost-number" id="fabricSharedExtra" type="number" step="0.01" min="0" name="extra_cost"></div></label></div><div style="margin-top:10px;padding:10px;border:1px solid #dbe5ef;border-radius:10px;background:#f8fbff;font-size:11px"><strong>{% ui "Delivery Cost:" %}</strong> $<span id="fabricSharedShipping">0.00</span> {% ui "— add delivery cost by ticking batches in the list." %}</div><div class="clean-cost-total"><span>{% ui "Fabric + Extra" %}</span><strong>$<span data-cost-total>0.00</span></strong></div><div class="clean-cost-actions"><button type="button" class="btn-cost-cancel" data-close-cost>{% ui "Cancel" %}</button><button type="submit" class="btn-cost-save">{% ui "Save Cost" %}</button></div></form></div></div>
 
-<div class="cost-modal" id="deliveryCostModal" aria-hidden="true"><div class="cost-modal-backdrop" data-close-cost></div><div class="cost-modal-card"><div class="cost-modal-head"><div><h3>Add Delivery Cost</h3><p>Select Fabric batches from the Stock In list and allocate one delivery fee.</p></div><button type="button" class="cost-modal-close" data-close-cost>×</button></div><form method="post" class="clean-cost-form" action="{% url 'inventory_fabric_add_delivery_cost' %}" id="deliveryCostForm">{% csrf_token %}<div id="deliveryHiddenIds"></div><div class="delivery-selected" id="deliverySelectedList"></div><div class="delivery-modal-grid"><label><span>Delivery Cost</span><input type="number" step="0.01" min="0.01" name="delivery_amount" required></label><label><span>Date</span><input type="date" name="charge_date" value="{% now 'Y-m-d' %}"></label><label><span>Allocate By</span><select name="allocation_method" id="deliveryMethod"><option value="KG">By KG</option><option value="ROLLS">By Rolls</option><option value="EQUAL">Equal</option><option value="MANUAL">Manual</option></select></label><label><span>Delivery Company</span><input name="delivery_company" placeholder="Optional"></label><label style="grid-column:1/-1"><span>Note</span><textarea name="delivery_note" placeholder="Optional note"></textarea></label></div><div class="clean-cost-actions"><button type="button" class="btn-cost-cancel" data-close-cost>Cancel</button><button type="submit" class="btn-cost-save">Save Delivery Cost</button></div></form></div></div>
+<div class="cost-modal" id="deliveryCostModal" aria-hidden="true"><div class="cost-modal-backdrop" data-close-cost></div><div class="cost-modal-card"><div class="cost-modal-head"><div><h3>{% ui "Add Delivery Cost" %}</h3><p>{% ui "Select Fabric batches from the Stock In list and allocate one delivery fee." %}</p></div><button type="button" class="cost-modal-close" data-close-cost>×</button></div><form method="post" class="clean-cost-form" action="{% url 'inventory_fabric_add_delivery_cost' %}" id="deliveryCostForm">{% csrf_token %}<div id="deliveryHiddenIds"></div><div class="delivery-selected" id="deliverySelectedList"></div><div class="delivery-modal-grid"><label><span>{% ui "Delivery Cost" %}</span><input type="number" step="0.01" min="0.01" name="delivery_amount" required></label><label><span>{% ui "Date" %}</span><input type="date" name="charge_date" value="{% now 'Y-m-d' %}"></label><label><span>{% ui "Allocate By" %}</span><select name="allocation_method" id="deliveryMethod"><option value="KG">{% ui "By KG" %}</option><option value="ROLLS">{% ui "By Rolls" %}</option><option value="EQUAL">{% ui "Equal" %}</option><option value="MANUAL">{% ui "Manual" %}</option></select></label><label><span>{% ui "Delivery Company" %}</span><input name="delivery_company" placeholder="{% ui "Optional" %}"></label><label style="grid-column:1/-1"><span>{% ui "Note" %}</span><textarea name="delivery_note" placeholder="{% ui "Optional note" %}"></textarea></label></div><div class="clean-cost-actions"><button type="button" class="btn-cost-cancel" data-close-cost>{% ui "Cancel" %}</button><button type="submit" class="btn-cost-save">{% ui "Save Delivery Cost" %}</button></div></form></div></div>
 {% endif %}
 
   {% if show_production %}
   <section class="stock-card production-card">
     <div class="stock-card-head">
       <div>
-        <h2>Production Stock</h2>
-        <p>Finished stock automatically added after Production/Sewing is completed. No extra purchase cost is added here.</p>
+        <h2>{% ui "Production Stock" %}</h2>
+        <p>{% ui "Finished stock automatically added after Production/Sewing is completed. No extra purchase cost is added here." %}</p>
       </div>
-      <span class="source-badge production">Automatic Production</span>
+      <span class="source-badge production">{% ui "Automatic Production" %}</span>
     </div>
     <div class="table-wrap">
       <table class="stock-table">
-        <thead><tr><th>Batch</th><th>Date</th><th>Production</th><th>Color</th><th>Items</th><th>Qty Added</th><th>Created By</th><th>Action</th></tr></thead>
+        <thead><tr><th>{% ui "Batch" %}</th><th>{% ui "Date" %}</th><th>{% ui "Production" %}</th><th>{% ui "Color" %}</th><th>{% ui "Items" %}</th><th>{% ui "Qty Added" %}</th><th>{% ui "Created By" %}</th><th>{% ui "Action" %}</th></tr></thead>
         <tbody>
           {% for batch in production_batches %}
           <tr>
@@ -477,13 +477,13 @@
             <td class="item-summary">{{ batch.stock_item_summary }}</td>
             <td><strong>{{ batch.stock_total_qty|floatformat:"-2" }}</strong></td>
             <td>{{ batch.created_by.username|default:"System" }}</td>
-            <td><a class="action-link action-light" href="{% url 'inventory_batch_detail' batch.pk %}">Detail</a></td>
+            <td><a class="action-link action-light" href="{% url 'inventory_batch_detail' batch.pk %}">{% ui "Detail" %}</a></td>
           </tr>
-          {% empty %}<tr><td colspan="8" class="empty-row">No Production Stock records found.</td></tr>{% endfor %}
+          {% empty %}<tr><td colspan="8" class="empty-row">{% ui "No Production Stock records found." %}</td></tr>{% endfor %}
         </tbody>
       </table>
     </div>
-    <div class="help-strip"><strong>No Add Cost here.</strong> Fabric purchase and sewing/production cost are already recorded elsewhere.</div>
+    <div class="help-strip"><strong>{% ui "No Add Cost here." %}</strong> {% ui "Fabric purchase and sewing/production cost are already recorded elsewhere." %}</div>
   </section>
   {% endif %}
 </div>
@@ -725,7 +725,7 @@ body.cost-modal-open{overflow:hidden}
     const form=document.getElementById('fabricSharedCostForm');
     if(!fm || !form) return;
     form.action=btn.dataset.action;
-    document.getElementById('fabricCostModalSub').textContent=(btn.dataset.ref||'Fabric batch')+' · '+(btn.dataset.supplier||'');
+    document.getElementById('fabricCostModalSub').textContent=(btn.dataset.ref||'{% ui_js "Fabric batch" %}')+' · '+(btn.dataset.supplier||'');
     document.getElementById('fabricSharedGoods').value=btn.dataset.goods||'0.00';
     document.getElementById('fabricSharedExtra').value=btn.dataset.extra||'0.00';
     document.getElementById('fabricSharedShipping').textContent=btn.dataset.shipping||'0.00';

@@ -1,11 +1,12 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+{% get_current_language as niron_lang %}
+<html lang="{{ niron_lang }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#141311">
-    <title>Niron System Login</title>
+    <title>{% ui "Niron System Login" %}</title>
 
     <style>
         :root {
@@ -1067,6 +1068,7 @@
             }
         }
     </style>
+{% include 'language_styles.html' %}
 </head>
 <body>
     <img
@@ -1078,7 +1080,7 @@
     <div class="page-background-overlay" aria-hidden="true"></div>
 
     <main class="login-page">
-        <section class="login-shell" aria-label="Niron system login">
+        <section class="login-shell" aria-label="{% ui "Niron system login" %}">
             <aside class="dark-pane">
                 <div class="brand">
                     <div class="brand-logo-wrap">
@@ -1090,14 +1092,14 @@
                     </div>
                     <div>
                         <h1 class="brand-name">NIRON</h1>
-                        <div class="brand-subtitle">System</div>
+                        <div class="brand-subtitle">{% ui "System" %}</div>
                     </div>
                 </div>
 
                 <div class="welcome-block">
-                    <h2 class="welcome-title">Welcome <em>back!</em></h2>
+                    <h2 class="welcome-title">{% ui "Welcome" %} <em>{% ui "back!" %}</em></h2>
                     <p class="welcome-copy">
-                        Sign in to continue to your Niron management system.
+                        {% ui "Sign in to continue to your Niron management system." %}
                     </p>
                     <div class="gold-line"></div>
                 </div>
@@ -1112,8 +1114,8 @@
                             </svg>
                         </div>
                         <div>
-                            <h3 class="feature-title">Inventory Control</h3>
-                            <p class="feature-copy">Track stock, sizes and materials in real time.</p>
+                            <h3 class="feature-title">{% ui "Inventory Control" %}</h3>
+                            <p class="feature-copy">{% ui "Track stock, sizes and materials in real time." %}</p>
                         </div>
                     </div>
 
@@ -1124,8 +1126,8 @@
                             </svg>
                         </div>
                         <div>
-                            <h3 class="feature-title">Production Flow</h3>
-                            <p class="feature-copy">Manage printing, cutting and daily jobs clearly.</p>
+                            <h3 class="feature-title">{% ui "Production Flow" %}</h3>
+                            <p class="feature-copy">{% ui "Manage printing, cutting and daily jobs clearly." %}</p>
                         </div>
                     </div>
 
@@ -1139,17 +1141,18 @@
                             </svg>
                         </div>
                         <div>
-                            <h3 class="feature-title">Smart Reports</h3>
-                            <p class="feature-copy">Monitor expense, productivity and performance.</p>
+                            <h3 class="feature-title">{% ui "Smart Reports" %}</h3>
+                            <p class="feature-copy">{% ui "Monitor expense, productivity and performance." %}</p>
                         </div>
                     </div>
                 </div>
 
-                <div class="left-footer">Secure internal staff access</div>
+                <div class="left-footer">{% ui "Secure internal staff access" %}</div>
             </aside>
 
             <div class="cream-pane">
                 <div class="login-panel">
+                    {% include 'language_switch.html' %}
                     <div class="hello-row">
                         <div class="user-badge" aria-hidden="true">
                             <svg viewBox="0 0 24 24">
@@ -1158,8 +1161,8 @@
                             </svg>
                         </div>
                         <div>
-                            <h2 class="hello-title">Hello again!</h2>
-                            <p class="hello-copy">Let’s get things done.</p>
+                            <h2 class="hello-title">{% ui "Hello again!" %}</h2>
+                            <p class="hello-copy">{% ui "Let’s get things done." %}</p>
                         </div>
                     </div>
 
@@ -1173,7 +1176,7 @@
                         {% endif %}
 
                         <div class="field">
-                            <label class="field-label" for="{{ form.username.id_for_label }}">Username</label>
+                            <label class="field-label" for="{{ form.username.id_for_label }}">{% ui "Username" %}</label>
                             <div class="input-wrap">
                                 <span class="input-icon" aria-hidden="true">
                                     <svg viewBox="0 0 24 24">
@@ -1184,12 +1187,12 @@
                                 {{ form.username }}
                             </div>
                             {% for error in form.username.errors %}
-                                <div class="field-error">{{ error }}</div>
+                                <div class="field-error">{{ error|ui }}</div>
                             {% endfor %}
                         </div>
 
                         <div class="field">
-                            <label class="field-label" for="{{ form.password.id_for_label }}">Password</label>
+                            <label class="field-label" for="{{ form.password.id_for_label }}">{% ui "Password" %}</label>
                             <div class="input-wrap">
                                 <span class="input-icon" aria-hidden="true">
                                     <svg viewBox="0 0 24 24">
@@ -1202,7 +1205,7 @@
                                     class="password-toggle"
                                     id="passwordToggle"
                                     type="button"
-                                    aria-label="Show password"
+                                    aria-label="{% ui "Show password" %}"
                                     aria-pressed="false"
                                 >
                                     <svg id="eyeIcon" viewBox="0 0 24 24" aria-hidden="true">
@@ -1212,20 +1215,20 @@
                                 </button>
                             </div>
                             {% for error in form.password.errors %}
-                                <div class="field-error">{{ error }}</div>
+                                <div class="field-error">{{ error|ui }}</div>
                             {% endfor %}
                         </div>
 
                         <div class="form-meta">
                             <label class="remember">
                                 <input type="checkbox" name="remember_me" {% if request.POST.remember_me %}checked{% endif %}>
-                                <span>Remember me</span>
+                                <span>{% ui "Remember me" %}</span>
                             </label>
-                            <a class="forgot" href="#" onclick="return false;">Forgot password?</a>
+                            <a class="forgot" href="#" onclick="return false;">{% ui "Forgot password?" %}</a>
                         </div>
 
                         <button class="login-button" type="submit">
-                            <span>Sign In</span>
+                            <span>{% ui "Sign In" %}</span>
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M5 12h14"></path>
                                 <path d="m14 7 5 5-5 5"></path>
@@ -1233,7 +1236,7 @@
                         </button>
                     </form>
 
-                    <div class="secure-divider">Secure internal login</div>
+                    <div class="secure-divider">{% ui "Secure internal login" %}</div>
 
                     <div class="security-row">
                         <span class="security-icon" aria-hidden="true">
@@ -1242,13 +1245,13 @@
                                 <path d="m9 12 2 2 4-4"></path>
                             </svg>
                         </span>
-                        <span>Protected access for Niron staff</span>
+                        <span>{% ui "Protected access for Niron staff" %}</span>
                     </div>
 
                     <div class="panel-footer">
-                        <span>Niron System</span>
+                        <span>{% ui "Niron System" %}</span>
                         <span>•</span>
-                        <strong>Smarter Printing Workflow</strong>
+                        <strong>{% ui "Smarter Printing Workflow" %}</strong>
                     </div>
                 </div>
             </div>
@@ -1267,7 +1270,7 @@
                 const showing = passwordInput.type === "text";
                 passwordInput.type = showing ? "password" : "text";
                 toggle.setAttribute("aria-pressed", String(!showing));
-                toggle.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+                toggle.setAttribute("aria-label", showing ? "{% ui_js "Show password" %}" : "{% ui_js "Hide password" %}");
 
                 eyeIcon.innerHTML = showing
                     ? '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path><circle cx="12" cy="12" r="2.5"></circle>'

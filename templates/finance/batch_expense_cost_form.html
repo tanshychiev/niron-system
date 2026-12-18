@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block page_title %}Add Stock In Cost{% endblock %}
-{% block page_subtitle %}Review the received items and enter the total purchase expense{% endblock %}
+{% block page_title %}{% ui "Add Stock In Cost" %}{% endblock %}
+{% block page_subtitle %}{% ui "Review the received items and enter the total purchase expense" %}{% endblock %}
 
 {% block content %}
 <style>
@@ -234,7 +234,7 @@
   <div class="source-card">
     <div class="source-grid">
       <div class="source-item">
-        <span>Reference</span>
+        <span>{% ui "Reference" %}</span>
         <strong>
           {% if expense.source_reference %}
             {{ expense.source_reference }}
@@ -247,7 +247,7 @@
       </div>
 
       <div class="source-item">
-        <span>Supplier</span>
+        <span>{% ui "Supplier" %}</span>
         <strong>
           {% if expense.supplier_name %}
             {{ expense.supplier_name }}
@@ -260,17 +260,17 @@
       </div>
 
       <div class="source-item">
-        <span>Stock Type</span>
-        <strong>{{ expense.get_stock_source_type_display|default:"Inventory Batch" }}</strong>
+        <span>{% ui "Stock Type" %}</span>
+        <strong>{{ expense.get_stock_source_type_display|default:"Inventory Batch"|ui }}</strong>
       </div>
 
       <div class="source-item">
-        <span>Received Date</span>
+        <span>{% ui "Received Date" %}</span>
         <strong>{{ expense.received_date|default:expense.created_at|date:"d M Y" }}</strong>
       </div>
 
       <div class="source-item">
-        <span>Stock Recorded By</span>
+        <span>{% ui "Stock Recorded By" %}</span>
         <strong>
           {% if stock_recorded_by %}
             {{ stock_recorded_by.get_full_name|default:stock_recorded_by.username }}
@@ -281,12 +281,12 @@
       </div>
 
       <div class="source-item">
-        <span>Cost Recorded By</span>
+        <span>{% ui "Cost Recorded By" %}</span>
         <strong>
           {% if cost_recorded_by %}
             {{ cost_recorded_by.get_full_name|default:cost_recorded_by.username }}
           {% else %}
-            Not recorded yet
+            {% ui "Not recorded yet" %}
           {% endif %}
         </strong>
       </div>
@@ -296,7 +296,7 @@
   <div class="items-card">
     <div class="items-head">
       <div>
-        <h3>Received Item Summary</h3>
+        <h3>{% ui "Received Item Summary" %}</h3>
         <span class="summary-type-pill">{{ summary_type }}</span>
       </div>
       <strong>
@@ -309,11 +309,11 @@
       <table class="item-table">
         <thead>
           <tr>
-            <th>Item</th>
-            <th>Code / Receipt</th>
-            <th>Color</th>
-            <th>Size</th>
-            <th class="qty">Quantity</th>
+            <th>{% ui "Item" %}</th>
+            <th>{% ui "Code / Receipt" %}</th>
+            <th>{% ui "Color" %}</th>
+            <th>{% ui "Size" %}</th>
+            <th class="qty">{% ui "Quantity" %}</th>
           </tr>
         </thead>
 
@@ -347,13 +347,13 @@
               <td>{{ row.size_name }}</td>
               <td class="qty">
                 {{ row.quantity|floatformat:-2 }}
-                {{ row.unit_label }}
+                {{ row.unit_label|ui }}
               </td>
             </tr>
           {% empty %}
             <tr>
               <td colspan="5" style="padding:24px;text-align:center;color:var(--muted)">
-                No item summary found for this Stock In record.
+                {% ui "No item summary found for this Stock In record." %}
               </td>
             </tr>
           {% endfor %}
@@ -363,7 +363,7 @@
 
     <div class="summary-grid">
       <div class="summary-box">
-        <span>Total {{ summary_type }}</span>
+        <span>{% ui "Total" %} {{ summary_type }}</span>
         <strong>
           {{ total_received_qty|floatformat:-2 }}
           {{ summary_unit }}
@@ -371,7 +371,7 @@
       </div>
 
       <div class="summary-box average">
-        <span>Current Average Cost Per Item</span>
+        <span>{% ui "Current Average Cost Per Item" %}</span>
         <strong>${{ average_cost|floatformat:4 }}</strong>
       </div>
     </div>
@@ -401,7 +401,7 @@
         </div>
 
         <div class="field full">
-          <label>Finance Note</label>
+          <label>{% ui "Finance Note" %}</label>
           {{ form.note }}
           {{ form.note.errors }}
         </div>
@@ -409,19 +409,19 @@
 
       <div class="total-preview">
         <div class="total-box">
-          <strong>Total Expense</strong>
+          <strong>{% ui "Total Expense" %}</strong>
           <strong id="expenseTotal" style="font-size:22px">$0.00</strong>
         </div>
 
         <div class="total-box average">
-          <strong>Estimated Average Cost Per Item</strong>
+          <strong>{% ui "Estimated Average Cost Per Item" %}</strong>
           <strong id="liveAverage" style="font-size:22px">$0.0000</strong>
         </div>
       </div>
 
       <div class="actions">
-        <a class="btn-light" href="{% url 'batch_expense_list' %}">Cancel</a>
-        <button class="btn-primary">Save Stock In Cost</button>
+        <a class="btn-light" href="{% url 'batch_expense_list' %}">{% ui "Cancel" %}</a>
+        <button class="btn-primary">{% ui "Save Stock In Cost" %}</button>
       </div>
     </form>
   </div>

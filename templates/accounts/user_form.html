@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 
-{% block title %}{{ page_title }} | Niron System{% endblock %}
-{% block page_title %}{{ page_title }}{% endblock %}
-{% block page_subtitle %}Manage account details, staff information, role and signature{% endblock %}
+{% block title %}{{ page_title|ui }} {% ui "| Niron System" %}{% endblock %}
+{% block page_title %}{{ page_title|ui }}{% endblock %}
+{% block page_subtitle %}{% ui "Manage account details, staff information, role and signature" %}{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -335,194 +335,194 @@
 
     {% if form_error_messages %}
     <div class="error-summary" id="errorSummary">
-        <strong>Could not save. Please fix:</strong>
+        <strong>{% ui "Could not save. Please fix:" %}</strong>
         {% for error in form_error_messages %}
-            <div>• {{ error }}</div>
+            <div>• {{ error|ui }}</div>
         {% endfor %}
     </div>
     {% endif %}
 
     <section class="user-section">
-        <h2 class="user-section-title">Basic Information</h2>
-        <p class="user-section-subtitle">User account details</p>
+        <h2 class="user-section-title">{% ui "Basic Information" %}</h2>
+        <p class="user-section-subtitle">{% ui "User account details" %}</p>
 
         <div class="field-grid">
             <div>
-                <label class="field-label" for="{{ form.username.id_for_label }}">Username</label>
+                <label class="field-label" for="{{ form.username.id_for_label }}">{% ui "Username" %}</label>
                 {{ form.username }}
-                {% for error in form.username.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                {% for error in form.username.errors %}<div class="field-error">{{ error|ui }}</div>{% endfor %}
             </div>
 
             <div>
-                <label class="field-label" for="{{ form.email.id_for_label }}">Email</label>
+                <label class="field-label" for="{{ form.email.id_for_label }}">{% ui "Email" %}</label>
                 {{ form.email }}
-                {% for error in form.email.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                {% for error in form.email.errors %}<div class="field-error">{{ error|ui }}</div>{% endfor %}
             </div>
 
             <div>
-                <label class="field-label" for="{{ form.first_name.id_for_label }}">First Name</label>
+                <label class="field-label" for="{{ form.first_name.id_for_label }}">{% ui "First Name" %}</label>
                 {{ form.first_name }}
-                {% for error in form.first_name.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                {% for error in form.first_name.errors %}<div class="field-error">{{ error|ui }}</div>{% endfor %}
             </div>
 
             <div>
-                <label class="field-label" for="{{ form.last_name.id_for_label }}">Last Name</label>
+                <label class="field-label" for="{{ form.last_name.id_for_label }}">{% ui "Last Name" %}</label>
                 {{ form.last_name }}
-                {% for error in form.last_name.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                {% for error in form.last_name.errors %}<div class="field-error">{{ error|ui }}</div>{% endfor %}
             </div>
         </div>
     </section>
 
 
     <section class="user-section">
-        <h2 class="user-section-title">Staff Information</h2>
-        <p class="user-section-subtitle">Employee information used for monthly salary and payroll.</p>
+        <h2 class="user-section-title">{% ui "Staff Information" %}</h2>
+        <p class="user-section-subtitle">{% ui "Employee information used for monthly salary and payroll." %}</p>
 
         <div class="staff-toggle">
             <label class="active-row" for="{{ profile_form.is_staff_employee.id_for_label }}">
                 {{ profile_form.is_staff_employee }}
                 <span class="active-copy">
-                    <strong>Include in Staff Payroll</strong>
-                    <span>Enable monthly salary management for this user.</span>
+                    <strong>{% ui "Include in Staff Payroll" %}</strong>
+                    <span>{% ui "Enable monthly salary management for this user." %}</span>
                 </span>
             </label>
             {% for error in profile_form.is_staff_employee.errors %}
-                <div class="field-error">{{ error }}</div>
+                <div class="field-error">{{ error|ui }}</div>
             {% endfor %}
         </div>
 
         <div class="field-grid staff-fields" id="staffPayrollFields">
             <div>
-                <label class="field-label" for="{{ profile_form.join_date.id_for_label }}">Join Date</label>
+                <label class="field-label" for="{{ profile_form.join_date.id_for_label }}">{% ui "Join Date" %}</label>
                 {{ profile_form.join_date }}
-                <div class="field-help">Date this staff member started working in the office.</div>
+                <div class="field-help">{% ui "Date this staff member started working in the office." %}</div>
                 {% for error in profile_form.join_date.errors %}
-                    <div class="field-error">{{ error }}</div>
+                    <div class="field-error">{{ error|ui }}</div>
                 {% endfor %}
             </div>
 
             <div>
-                <label class="field-label" for="{{ profile_form.left_date.id_for_label }}">Left Date</label>
+                <label class="field-label" for="{{ profile_form.left_date.id_for_label }}">{% ui "Left Date" %}</label>
                 {{ profile_form.left_date }}
-                <div class="field-help">Leave empty while this staff member is still working.</div>
+                <div class="field-help">{% ui "Leave empty while this staff member is still working." %}</div>
                 {% for error in profile_form.left_date.errors %}
-                    <div class="field-error">{{ error }}</div>
+                    <div class="field-error">{{ error|ui }}</div>
                 {% endfor %}
             </div>
 
             <div class="field-full">
-                <label class="field-label" for="{{ profile_form.staff_note.id_for_label }}">Staff Note</label>
+                <label class="field-label" for="{{ profile_form.staff_note.id_for_label }}">{% ui "Staff Note" %}</label>
                 {{ profile_form.staff_note }}
-                <div class="field-help">Optional internal note about this employee.</div>
+                <div class="field-help">{% ui "Optional internal note about this employee." %}</div>
                 {% for error in profile_form.staff_note.errors %}
-                    <div class="field-error">{{ error }}</div>
+                    <div class="field-error">{{ error|ui }}</div>
                 {% endfor %}
             </div>
         </div>
 
         <div class="staff-info-banner">
-            <strong>Salary is managed from Staff Salary &amp; Commission.</strong>
-            Salary upgrades are kept as history and do not overwrite old payroll.
+            <strong>{% ui "Salary is managed from Staff Salary & Commission." %}</strong>
+            {% ui "Salary upgrades are kept as history and do not overwrite old payroll." %}
         </div>
     </section>
 
     <section class="user-section">
-        <h2 class="user-section-title">Security</h2>
-        <p class="user-section-subtitle">{% if user_obj %}Leave blank to keep the current password{% else %}Set a password for the new user{% endif %}</p>
+        <h2 class="user-section-title">{% ui "Security" %}</h2>
+        <p class="user-section-subtitle">{% if user_obj %}{% ui "Leave blank to keep the current password" %}{% else %}{% ui "Set a password for the new user" %}{% endif %}</p>
 
         <div class="field-grid">
             {% if user_obj %}
                 <div>
-                    <label class="field-label" for="{{ form.new_password.id_for_label }}">New Password</label>
+                    <label class="field-label" for="{{ form.new_password.id_for_label }}">{% ui "New Password" %}</label>
                     {{ form.new_password }}
-                    {% for error in form.new_password.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                    {% for error in form.new_password.errors %}<div class="field-error">{{ error|ui }}</div>{% endfor %}
                 </div>
                 <div>
-                    <label class="field-label" for="{{ form.confirm_password.id_for_label }}">Confirm New Password</label>
+                    <label class="field-label" for="{{ form.confirm_password.id_for_label }}">{% ui "Confirm New Password" %}</label>
                     {{ form.confirm_password }}
-                    {% for error in form.confirm_password.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                    {% for error in form.confirm_password.errors %}<div class="field-error">{{ error|ui }}</div>{% endfor %}
                 </div>
             {% else %}
                 <div>
-                    <label class="field-label" for="{{ form.password.id_for_label }}">Password</label>
+                    <label class="field-label" for="{{ form.password.id_for_label }}">{% ui "Password" %}</label>
                     {{ form.password }}
-                    {% for error in form.password.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                    {% for error in form.password.errors %}<div class="field-error">{{ error|ui }}</div>{% endfor %}
                 </div>
                 <div>
-                    <label class="field-label" for="{{ form.confirm_password.id_for_label }}">Confirm Password</label>
+                    <label class="field-label" for="{{ form.confirm_password.id_for_label }}">{% ui "Confirm Password" %}</label>
                     {{ form.confirm_password }}
-                    {% for error in form.confirm_password.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                    {% for error in form.confirm_password.errors %}<div class="field-error">{{ error|ui }}</div>{% endfor %}
                 </div>
             {% endif %}
         </div>
     </section>
 
     <section class="user-section">
-        <h2 class="user-section-title">Signature</h2>
-        <p class="user-section-subtitle">Drag an image here, choose a file, or paste with Ctrl+V. The preview is saved with the user.</p>
+        <h2 class="user-section-title">{% ui "Signature" %}</h2>
+        <p class="user-section-subtitle">{% ui "Drag an image here, choose a file, or paste with Ctrl+V. The preview is saved with the user." %}</p>
 
         {{ profile_form.signature_data }}
         {{ profile_form.signature }}
         <input type="hidden" name="remove_signature" id="removeSignature" value="0">
 
-        <div class="signature-zone" id="signatureZone" tabindex="0" aria-label="Signature upload area">
+        <div class="signature-zone" id="signatureZone" tabindex="0" aria-label="{% ui "Signature upload area" %}">
             <div class="signature-actions">
-                <strong>Drop or paste signature</strong>
-                <p>PNG, JPG or WEBP. You can drag from your desktop, paste a copied image with <b>Ctrl+V</b>, or choose a file.</p>
+                <strong>{% ui "Drop or paste signature" %}</strong>
+                <p>{% ui "PNG, JPG or WEBP. You can drag from your desktop, paste a copied image with" %} <b>Ctrl+V</b>{% ui ", or choose a file." %}</p>
 
                 <div class="signature-button-row">
-                    <button class="sig-btn sig-btn-primary" type="button" id="chooseSignatureBtn">Choose Image</button>
-                    <button class="sig-btn" type="button" id="pasteSignatureBtn">Paste Image</button>
-                    <button class="sig-btn" type="button" id="copySignatureBtn">Copy Image</button>
-                    <a class="sig-btn" id="saveSignatureBtn" href="#" download="signature.png">Save Image</a>
+                    <button class="sig-btn sig-btn-primary" type="button" id="chooseSignatureBtn">{% ui "Choose Image" %}</button>
+                    <button class="sig-btn" type="button" id="pasteSignatureBtn">{% ui "Paste Image" %}</button>
+                    <button class="sig-btn" type="button" id="copySignatureBtn">{% ui "Copy Image" %}</button>
+                    <a class="sig-btn" id="saveSignatureBtn" href="#" download="signature.png">{% ui "Save Image" %}</a>
                 </div>
 
-                <p id="signatureStatus">Click this area then press Ctrl+V to paste.</p>
-                {% for error in profile_form.signature.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
-                {% for error in profile_form.signature_data.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                <p id="signatureStatus">{% ui "Click this area then press Ctrl+V to paste." %}</p>
+                {% for error in profile_form.signature.errors %}<div class="field-error">{{ error|ui }}</div>{% endfor %}
+                {% for error in profile_form.signature_data.errors %}<div class="field-error">{{ error|ui }}</div>{% endfor %}
             </div>
 
             <div class="signature-preview-wrap">
-                <img id="signaturePreview" class="signature-preview" alt="Signature preview">
-                <div class="signature-empty" id="signatureEmpty">No signature image yet</div>
-                <button type="button" class="signature-remove" id="removeSignatureBtn" aria-label="Remove signature" title="Remove signature">×</button>
+                <img id="signaturePreview" class="signature-preview" alt="{% ui "Signature preview" %}">
+                <div class="signature-empty" id="signatureEmpty">{% ui "No signature image yet" %}</div>
+                <button type="button" class="signature-remove" id="removeSignatureBtn" aria-label="{% ui "Remove signature" %}" title="{% ui "Remove signature" %}">×</button>
             </div>
         </div>
     </section>
 
     <section class="user-section">
-        <h2 class="user-section-title">Role</h2>
-        <p class="user-section-subtitle">The current role stays selected when you edit this user.</p>
+        <h2 class="user-section-title">{% ui "Role" %}</h2>
+        <p class="user-section-subtitle">{% ui "The current role stays selected when you edit this user." %}</p>
 
         {% if user_obj and user_obj.groups.first %}
-        <div class="role-current">Current role: {{ user_obj.groups.first.name }}</div>
+        <div class="role-current">{% ui "Current role:" %} {{ user_obj.groups.first.name }}</div>
         {% endif %}
 
-        <label class="field-label" for="{{ form.role.id_for_label }}">Role</label>
+        <label class="field-label" for="{{ form.role.id_for_label }}">{% ui "Role" %}</label>
         {{ form.role }}
-        {% for error in form.role.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+        {% for error in form.role.errors %}<div class="field-error">{{ error|ui }}</div>{% endfor %}
     </section>
 
     <section class="user-section">
-        <h2 class="user-section-title">Status</h2>
-        <p class="user-section-subtitle">Control whether this account can sign in.</p>
+        <h2 class="user-section-title">{% ui "Status" %}</h2>
+        <p class="user-section-subtitle">{% ui "Control whether this account can sign in." %}</p>
 
         <label class="active-row" for="{{ form.is_active.id_for_label }}">
             {{ form.is_active }}
             <span class="active-copy">
-                <strong>Active user</strong>
-                <span>User can login and access the system</span>
+                <strong>{% ui "Active user" %}</strong>
+                <span>{% ui "User can login and access the system" %}</span>
             </span>
         </label>
-        {% for error in form.is_active.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+        {% for error in form.is_active.errors %}<div class="field-error">{{ error|ui }}</div>{% endfor %}
     </section>
 
-    {% for error in form.non_field_errors %}<div class="field-error">{{ error }}</div>{% endfor %}
-    {% for error in profile_form.non_field_errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+    {% for error in form.non_field_errors %}<div class="field-error">{{ error|ui }}</div>{% endfor %}
+    {% for error in profile_form.non_field_errors %}<div class="field-error">{{ error|ui }}</div>{% endfor %}
 
     <div class="form-actions-sticky">
-        <a href="{% url 'user_list' %}" class="btn-light">Back to List</a>
-        <button type="submit" class="btn-primary" id="saveUserBtn">{{ submit_label }}</button>
+        <a href="{% url 'user_list' %}" class="btn-light">{% ui "Back to List" %}</a>
+        <button type="submit" class="btn-primary" id="saveUserBtn">{{ submit_label|ui }}</button>
     </div>
 </form>
 
@@ -624,13 +624,13 @@
 
         if (!/^image\/(png|jpeg|webp)$/i.test(file.type || "")) {
             setStatus("Only PNG, JPG/JPEG or WEBP images are allowed.", true);
-            window.alert("Signature error: Only PNG, JPG/JPEG or WEBP images are allowed.");
+            window.alert("{% ui_js "Signature error: Only PNG, JPG/JPEG or WEBP images are allowed." %}");
             return;
         }
 
         if (file.size > 8 * 1024 * 1024) {
             setStatus("Image is too large. Choose an image under 8 MB.", true);
-            window.alert("Signature error: Image is too large. Choose an image under 8 MB.");
+            window.alert("{% ui_js "Signature error: Image is too large. Choose an image under 8 MB." %}");
             return;
         }
 
@@ -665,7 +665,7 @@
 
                 if (dataUrlSize(output) > 4.8 * 1024 * 1024) {
                     setStatus("Signature is still too large after resizing.", true);
-                    window.alert("Signature error: Image is too large after resizing.");
+                    window.alert("{% ui_js "Signature error: Image is too large after resizing." %}");
                     return;
                 }
 
@@ -676,7 +676,7 @@
 
             image.onerror = function () {
                 setStatus("Could not read this image.", true);
-                window.alert("Signature error: Could not read this image.");
+                window.alert("{% ui_js "Signature error: Could not read this image." %}");
             };
 
             image.src = original;
@@ -684,7 +684,7 @@
 
         reader.onerror = function () {
             setStatus("Could not read this file.", true);
-            window.alert("Signature error: Could not read this file.");
+            window.alert("{% ui_js "Signature error: Could not read this file." %}");
         };
 
         reader.readAsDataURL(file);
@@ -780,7 +780,7 @@
 
     copyBtn.addEventListener("click", async function () {
         if (!currentDataUrl) {
-            window.alert("No signature image to copy.");
+            window.alert("{% ui_js "No signature image to copy." %}");
             return;
         }
 
@@ -796,7 +796,7 @@
 
     form.addEventListener("submit", function () {
         saveUserBtn.disabled = true;
-        saveUserBtn.textContent = "Saving...";
+        saveUserBtn.textContent = "{% ui_js "Saving..." %}";
     });
 
     // Prefer the posted hidden image after a validation error, otherwise show

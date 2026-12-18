@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
-{% block page_title %}Stock Damage{% endblock %}
-{% block page_subtitle %}Record damaged or lost stock, then review monthly damage totals{% endblock %}
+{% block page_title %}{% ui "Stock Damage" %}{% endblock %}
+{% block page_subtitle %}{% ui "Record damaged or lost stock, then review monthly damage totals" %}{% endblock %}
 
 {% block content %}
 <style>
@@ -29,17 +29,17 @@
 
 <div class="form-card">
   <div class="section-head">
-    <h2>Record Stock Damage</h2>
-    <p class="section-sub">Choose the exact product, color and size. Saving deducts the stock automatically.</p>
+    <h2>{% ui "Record Stock Damage" %}</h2>
+    <p class="section-sub">{% ui "Choose the exact product, color and size. Saving deducts the stock automatically." %}</p>
   </div>
 
   <form method="post">
     {% csrf_token %}
     <div class="damage-grid">
       <div class="field">
-        <label for="damage-item">Product</label>
+        <label for="damage-item">{% ui "Product" %}</label>
         <select class="form-select" id="damage-item" name="item" required>
-          <option value="">Choose product</option>
+          <option value="">{% ui "Choose product" %}</option>
           {% for item in items %}
             <option value="{{ item.id }}" data-product-type="{{ item.item_type }}" {% if selected_item and selected_item.id == item.id %}selected{% endif %}>{{ item.code }} - {{ item.name }}</option>
           {% endfor %}
@@ -47,18 +47,18 @@
       </div>
 
       <div class="field">
-        <label>Color</label>
+        <label>{% ui "Color" %}</label>
         <input type="hidden" id="damage-color" name="color" value="{% if selected_color %}{{ selected_color.id }}{% endif %}" required>
         <button type="button" class="color-picker-button" id="open-color-picker">
-          <span id="selected-color-label">{% if selected_color %}{{ selected_color.name }}{% else %}Choose color{% endif %}</span>
+          <span id="selected-color-label">{% if selected_color %}{{ selected_color.name }}{% else %}{% ui "Choose color" %}{% endif %}</span>
           <span>⌄</span>
         </button>
       </div>
 
       <div class="field">
-        <label for="damage-size">Size</label>
+        <label for="damage-size">{% ui "Size" %}</label>
         <select class="form-select" id="damage-size" name="size" required>
-          <option value="">Choose size</option>
+          <option value="">{% ui "Choose size" %}</option>
           {% for size in sizes %}
             <option value="{{ size.id }}" data-product-type="{{ size.product_type }}" {% if selected_size and selected_size.id == size.id %}selected{% endif %}>{{ size.name }}</option>
           {% endfor %}
@@ -68,30 +68,30 @@
 
     {% if selected_item %}
     <div class="damage-kpi" style="margin:14px 0;display:flex;gap:18px;align-items:center;flex-wrap:wrap;">
-      <div><div class="damage-help">Current Stock</div><div class="damage-stock">{{ current_stock|floatformat:-2 }}</div></div>
+      <div><div class="damage-help">{% ui "Current Stock" %}</div><div class="damage-stock">{{ current_stock|floatformat:-2 }}</div></div>
       <div class="damage-help">{{ selected_item.name }} / {{ selected_color.name|default:"-" }} / {{ selected_size.name|default:"-" }}</div>
     </div>
     {% endif %}
 
     <div class="damage-grid">
       <div class="field">
-        <label for="damage-type">Damage Type</label>
+        <label for="damage-type">{% ui "Damage Type" %}</label>
         <select class="form-select" id="damage-type" name="damage_type" required>
-          {% for value,label in damage_types %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+          {% for value,label in damage_types %}<option value="{{ value }}">{{ label|ui }}</option>{% endfor %}
         </select>
       </div>
       <div class="field">
-        <label for="damage-qty">Quantity</label>
+        <label for="damage-qty">{% ui "Quantity" %}</label>
         <input class="form-control" id="damage-qty" type="number" min="0.01" step="0.01" name="qty" required placeholder="0">
       </div>
       <div class="field">
-        <label for="damage-reason">Reason / Note</label>
-        <input class="form-control" id="damage-reason" type="text" name="reason" required placeholder="e.g. Wrong print, stain, torn">
+        <label for="damage-reason">{% ui "Reason / Note" %}</label>
+        <input class="form-control" id="damage-reason" type="text" name="reason" required placeholder="{% ui "e.g. Wrong print, stain, torn" %}">
       </div>
     </div>
 
     <div class="actions" style="justify-content:flex-start;">
-      <button type="submit" class="btn-primary">Record Damage & Deduct Stock</button>
+      <button type="submit" class="btn-primary">{% ui "Record Damage & Deduct Stock" %}</button>
     </div>
   </form>
 </div>
@@ -99,10 +99,10 @@
 <div class="damage-modal" id="color-modal" hidden aria-hidden="true">
   <div class="damage-modal-card" role="dialog" aria-modal="true" aria-labelledby="color-modal-title">
     <div class="breakdown-bar">
-      <div><strong id="color-modal-title">Choose Color</strong><div class="damage-help">Search and select a color.</div></div>
-      <button type="button" class="btn-secondary" id="close-color-picker">Close</button>
+      <div><strong id="color-modal-title">{% ui "Choose Color" %}</strong><div class="damage-help">{% ui "Search and select a color." %}</div></div>
+      <button type="button" class="btn-secondary" id="close-color-picker">{% ui "Close" %}</button>
     </div>
-    <input class="form-control" type="search" id="color-search" placeholder="Search color..." autocomplete="off">
+    <input class="form-control" type="search" id="color-search" placeholder="{% ui "Search color..." %}" autocomplete="off">
     <div class="color-list" id="color-list">
       {% for color in colors %}
       <button type="button" class="color-option" data-id="{{ color.id }}" data-name="{{ color.name|lower }}" data-label="{{ color.name }}">
@@ -116,39 +116,39 @@
 
 <div class="table-card">
   <div class="section-head">
-    <h2>Damage History</h2>
-    <p class="section-sub">Search by month, product, color, size, reason, or who recorded it.</p>
+    <h2>{% ui "Damage History" %}</h2>
+    <p class="section-sub">{% ui "Search by month, product, color, size, reason, or who recorded it." %}</p>
   </div>
 
   <form method="get" class="filter-row" style="margin-bottom:16px;">
     <div class="field">
-      <label for="damage-month">Month</label>
+      <label for="damage-month">{% ui "Month" %}</label>
       <input class="form-control" type="month" id="damage-month" name="month" value="{{ month_value }}">
     </div>
     <div class="field">
-      <label for="damage-search">Search</label>
-      <input class="form-control" type="search" id="damage-search" name="q" value="{{ search_value }}" placeholder="Product, color, size, reason, staff...">
+      <label for="damage-search">{% ui "Search" %}</label>
+      <input class="form-control" type="search" id="damage-search" name="q" value="{{ search_value }}" placeholder="{% ui "Product, color, size, reason, staff..." %}">
     </div>
     <div class="actions" style="margin:0;">
-      <button type="submit" class="btn-primary">Search</button>
-      <a class="btn-secondary" href="{% url 'stock_damage' %}">Current Month</a>
+      <button type="submit" class="btn-primary">{% ui "Search" %}</button>
+      <a class="btn-secondary" href="{% url 'stock_damage' %}">{% ui "Current Month" %}</a>
     </div>
   </form>
 
   <div class="damage-summary">
-    <div class="damage-kpi"><div class="label">Damage Records</div><div class="value">{{ summary.records }}</div></div>
-    <div class="damage-kpi"><div class="label">Total Qty Damaged</div><div class="value">{{ summary.total_qty|floatformat:-2 }}</div></div>
-    <div class="damage-kpi"><div class="label">Affected Variants</div><div class="value">{{ summary.variants }}</div></div>
-    <div class="damage-kpi"><div class="label">Estimated Stock Loss</div><div class="value">${{ summary.total_loss_cost|floatformat:2 }}</div></div>
+    <div class="damage-kpi"><div class="label">{% ui "Damage Records" %}</div><div class="value">{{ summary.records }}</div></div>
+    <div class="damage-kpi"><div class="label">{% ui "Total Qty Damaged" %}</div><div class="value">{{ summary.total_qty|floatformat:-2 }}</div></div>
+    <div class="damage-kpi"><div class="label">{% ui "Affected Variants" %}</div><div class="value">{{ summary.variants }}</div></div>
+    <div class="damage-kpi"><div class="label">{% ui "Estimated Stock Loss" %}</div><div class="value">${{ summary.total_loss_cost|floatformat:2 }}</div></div>
   </div>
 
   <div class="section-head" style="margin-top:18px;">
-    <h3>Damage Summary by Product / Color / Size</h3>
-    <p class="section-sub">Example: 100 total damaged can be broken down into 10 Boxy / M / Blue, etc.</p>
+    <h3>{% ui "Damage Summary by Product / Color / Size" %}</h3>
+    <p class="section-sub">{% ui "Example: 100 total damaged can be broken down into 10 Boxy / M / Blue, etc." %}</p>
   </div>
   <div class="damage-history-wrap" style="margin-bottom:22px;">
     <table class="app-table">
-      <thead><tr><th>Product</th><th>Color</th><th>Size</th><th>Total Damage Qty</th><th>Records</th><th>Loss Cost</th></tr></thead>
+      <thead><tr><th>{% ui "Product" %}</th><th>{% ui "Color" %}</th><th>{% ui "Size" %}</th><th>{% ui "Total Damage Qty" %}</th><th>{% ui "Records" %}</th><th>{% ui "Loss Cost" %}</th></tr></thead>
       <tbody>
         {% for row in breakdown %}
         <tr>
@@ -160,18 +160,18 @@
           <td>${{ row.loss_cost|floatformat:2 }}</td>
         </tr>
         {% empty %}
-        <tr><td colspan="6">No damage found for this month/search.</td></tr>
+        <tr><td colspan="6">{% ui "No damage found for this month/search." %}</td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 
   <div class="section-head">
-    <h3>Detailed Records</h3>
+    <h3>{% ui "Detailed Records" %}</h3>
   </div>
   <div class="damage-history-wrap">
     <table class="app-table">
-      <thead><tr><th>Date</th><th>Product</th><th>Color</th><th>Size</th><th>Type / Reason</th><th>Qty</th><th>Before</th><th>After</th><th>Unit Cost</th><th>Loss Cost</th><th>Recorded By</th></tr></thead>
+      <thead><tr><th>{% ui "Date" %}</th><th>{% ui "Product" %}</th><th>{% ui "Color" %}</th><th>{% ui "Size" %}</th><th>{% ui "Type / Reason" %}</th><th>{% ui "Qty" %}</th><th>{% ui "Before" %}</th><th>{% ui "After" %}</th><th>{% ui "Unit Cost" %}</th><th>{% ui "Loss Cost" %}</th><th>{% ui "Recorded By" %}</th></tr></thead>
       <tbody>
         {% for row in history %}
         <tr>
@@ -179,7 +179,7 @@
           <td>{{ row.batch_item.item.name }}</td>
           <td>{{ row.batch_item.color.name|default:"-" }}</td>
           <td>{{ row.batch_item.size.name|default:"-" }}</td>
-          <td><span class="damage-badge">{{ row.get_adjustment_type_display }}</span><div class="damage-help">{{ row.reason|default:"-" }}</div></td>
+          <td><span class="damage-badge">{{ row.get_adjustment_type_display|ui }}</span><div class="damage-help">{{ row.reason|default:"-" }}</div></td>
           <td>{{ row.qty|floatformat:-2 }}</td>
           <td>{{ row.qty_before|floatformat:-2 }}</td>
           <td>{{ row.qty_after|floatformat:-2 }}</td>
@@ -188,7 +188,7 @@
           <td>{% if row.created_by %}{{ row.created_by.get_full_name|default:row.created_by.username }}{% else %}-{% endif %}</td>
         </tr>
         {% empty %}
-        <tr><td colspan="11">No stock damage found for this month/search.</td></tr>
+        <tr><td colspan="11">{% ui "No stock damage found for this month/search." %}</td></tr>
         {% endfor %}
       </tbody>
     </table>

@@ -1,63 +1,63 @@
 {% extends "base.html" %}
 
-{% block title %}Count History | Niron{% endblock %}
-{% block page_title %}Count History{% endblock %}
+{% block title %}{% ui "Count History | Niron" %}{% endblock %}
+{% block page_title %}{% ui "Count History" %}{% endblock %}
 {% block page_subtitle %}
-Daily stock-count list. Every count represents a product variety or material type, not the number of pieces.
+{% ui "Daily stock-count list. Every count represents a product variety or material type, not the number of pieces." %}
 {% endblock %}
 
 {% block content %}
 <div class="history-actions">
-  <a href="{% url 'stock_confirm' %}" class="btn-primary">← Stock Count</a>
-  <a href="{% url 'stock_summary_report' %}" class="btn-light">Count Report</a>
+  <a href="{% url 'stock_confirm' %}" class="btn-primary">{% ui "← Stock Count" %}</a>
+  <a href="{% url 'stock_summary_report' %}" class="btn-light">{% ui "Count Report" %}</a>
 </div>
 
 <form method="get" class="date-filter-card">
   <div>
-    <label>From Date</label>
+    <label>{% ui "From Date" %}</label>
     <input type="date" name="date_from" value="{{ date_from|date:'Y-m-d' }}">
   </div>
 
   <div>
-    <label>To Date</label>
+    <label>{% ui "To Date" %}</label>
     <input type="date" name="date_to" value="{{ date_to|date:'Y-m-d' }}">
   </div>
 
-  <button type="submit" class="btn-primary">Search Date</button>
-  <a href="{% url 'stock_history' %}" class="btn-light">Reset</a>
+  <button type="submit" class="btn-primary">{% ui "Search Date" %}</button>
+  <a href="{% url 'stock_history' %}" class="btn-light">{% ui "Reset" %}</a>
 </form>
 
 <div class="period-heading">
   <div>
-    <span>Selected Period</span>
+    <span>{% ui "Selected Period" %}</span>
     <h2>{{ date_from|date:"d M Y" }} – {{ date_to|date:"d M Y" }}</h2>
   </div>
-  <p>{{ day_count }} stock-count day{{ day_count|pluralize }}</p>
+  <p>{{ day_count }} {% ui "stock-count day" %}{{ day_count|pluralize }}</p>
 </div>
 
 <div class="range-summary">
   <div class="summary-card">
-    <span>Total Types Checked</span>
+    <span>{% ui "Total Types Checked" %}</span>
     <strong>{{ range_total }}</strong>
   </div>
 
   <div class="summary-card cloth-card">
-    <span>Cloth Types</span>
+    <span>{% ui "Cloth Types" %}</span>
     <strong>{{ range_cloth }}</strong>
   </div>
 
   <div class="summary-card material-card">
-    <span>Material Types</span>
+    <span>{% ui "Material Types" %}</span>
     <strong>{{ range_material }}</strong>
   </div>
 
   <div class="summary-card correct-card">
-    <span>Correct Types</span>
+    <span>{% ui "Correct Types" %}</span>
     <strong>{{ range_correct }}</strong>
   </div>
 
   <div class="summary-card wrong-card">
-    <span>Wrong Types</span>
+    <span>{% ui "Wrong Types" %}</span>
     <strong>{{ range_wrong }}</strong>
   </div>
 </div>
@@ -65,22 +65,22 @@ Daily stock-count list. Every count represents a product variety or material typ
 <div class="history-list-card">
   <div class="list-title">
     <div>
-      <span>Daily Reports</span>
-      <h2>Stock Count List</h2>
+      <span>{% ui "Daily Reports" %}</span>
+      <h2>{% ui "Stock Count List" %}</h2>
     </div>
-    <p>One type = product + color + size, or one material item.</p>
+    <p>{% ui "One type = product + color + size, or one material item." %}</p>
   </div>
 
   <div class="desktop-list">
     <table class="history-list-table">
       <thead>
         <tr>
-          <th>Date</th>
-          <th class="number">Total Types</th>
-          <th class="number">Cloth Types</th>
-          <th class="number">Material Types</th>
-          <th class="number">Correct</th>
-          <th class="number">Wrong</th>
+          <th>{% ui "Date" %}</th>
+          <th class="number">{% ui "Total Types" %}</th>
+          <th class="number">{% ui "Cloth Types" %}</th>
+          <th class="number">{% ui "Material Types" %}</th>
+          <th class="number">{% ui "Correct" %}</th>
+          <th class="number">{% ui "Wrong" %}</th>
           <th></th>
         </tr>
       </thead>
@@ -118,13 +118,13 @@ Daily stock-count list. Every count represents a product variety or material typ
               class="detail-button"
               href="{% url 'stock_history_detail' report.date.year report.date.month report.date.day %}"
             >
-              View Detail →
+              {% ui "View Detail →" %}
             </a>
           </td>
         </tr>
         {% empty %}
         <tr>
-          <td colspan="7" class="empty-row">No stock checks were found in this date range.</td>
+          <td colspan="7" class="empty-row">{% ui "No stock checks were found in this date range." %}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -144,47 +144,46 @@ Daily stock-count list. Every count represents a product variety or material typ
           href="{% url 'stock_history_detail' report.date.year report.date.month report.date.day %}"
           class="mobile-detail-button"
         >
-          Detail
+          {% ui "Detail" %}
         </a>
       </div>
 
       <div class="mobile-metrics">
         <div>
-          <span>Total Types</span>
+          <span>{% ui "Total Types" %}</span>
           <strong>{{ report.total }}</strong>
         </div>
 
         <div class="cloth-mobile">
-          <span>Cloth</span>
+          <span>{% ui "Cloth" %}</span>
           <strong>{{ report.cloth_count }}</strong>
         </div>
 
         <div class="material-mobile">
-          <span>Material</span>
+          <span>{% ui "Material" %}</span>
           <strong>{{ report.material_count }}</strong>
         </div>
 
         <div class="correct-mobile">
-          <span>Correct</span>
+          <span>{% ui "Correct" %}</span>
           <strong>{{ report.correct }}</strong>
         </div>
 
         <div class="wrong-mobile">
-          <span>Wrong</span>
+          <span>{% ui "Wrong" %}</span>
           <strong>{{ report.wrong }}</strong>
         </div>
       </div>
     </article>
     {% empty %}
-    <div class="empty-mobile">No stock checks were found in this date range.</div>
+    <div class="empty-mobile">{% ui "No stock checks were found in this date range." %}</div>
     {% endfor %}
   </div>
 </div>
 
 <div class="report-rule">
-  <strong>Counting rule:</strong>
-  Cloth type means one product + color + size. Material type means one material item.
-  These numbers are not the quantity of pieces.
+  <strong>{% ui "Counting rule:" %}</strong>
+  {% ui "Cloth type means one product + color + size. Material type means one material item. These numbers are not the quantity of pieces." %}
 </div>
 
 <style>

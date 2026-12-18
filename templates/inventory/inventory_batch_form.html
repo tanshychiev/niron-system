@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block page_title %}{{ page_title|default:"Stock In" }}{% endblock %}
-{% block page_subtitle %}Purchased stock only — choose Stock In Now or Purchase / Receive Later{% endblock %}
+{% block page_title %}{{ page_title|default:"Stock In"|ui }}{% endblock %}
+{% block page_subtitle %}{% ui "Purchased stock only — choose Stock In Now or Purchase / Receive Later" %}{% endblock %}
 
 {% block content %}
 <style>
@@ -685,14 +685,14 @@
     <main class="main-card">
       <div class="top-row">
         <div class="title">
-          <h1>Stock In</h1>
-          <p>Purchased stock only: Cloth, Printing Material and Fabric.</p><div class="stock-cost-later-note"><strong>Choose one:</strong> Stock In Now if goods are here, or Purchase / Receive Later if they have not arrived.</div>
+          <h1>{% ui "Stock In" %}</h1>
+          <p>{% ui "Purchased stock only: Cloth, Printing Material and Fabric." %}</p><div class="stock-cost-later-note"><strong>{% ui "Choose one:" %}</strong> {% ui "Stock In Now if goods are here, or Purchase / Receive Later if they have not arrived." %}</div>
         </div>
 
         <div class="type-tabs" role="tablist">
-          <button type="button" class="type-tab" data-mode="cloth">Shirt / Tote Bag</button>
-          <button type="button" class="type-tab" data-mode="printing">Printing Material</button>
-          <button type="button" class="type-tab" data-mode="fabric">Fabric</button>
+          <button type="button" class="type-tab" data-mode="cloth">{% ui "Shirt / Tote Bag" %}</button>
+          <button type="button" class="type-tab" data-mode="printing">{% ui "Printing Material" %}</button>
+          <button type="button" class="type-tab" data-mode="fabric">{% ui "Fabric" %}</button>
         </div>
       </div>
 
@@ -709,28 +709,28 @@
             <div class="panel-title">
               <span class="panel-icon">⌁</span>
               <div>
-                <h2>Batch information</h2>
-                <small>Shared information for Shirt/Tote Bag or Printing Material</small>
+                <h2>{% ui "Batch information" %}</h2>
+                <small>{% ui "Shared information for Shirt/Tote Bag or Printing Material" %}</small>
               </div>
             </div>
           </div>
 
           <div class="header-grid">
             <div class="field">
-              <label>Received / Expected Date</label>
+              <label>{% ui "Received / Expected Date" %}</label>
               {{ form.received_date }}
             </div>
 
             <div class="field">
-              <label>Supplier</label>
+              <label>{% ui "Supplier" %}</label>
               <div class="supplier-row">
                 {{ form.supplier_ref }}
-                <button type="button" class="btn-light openSupplier">＋ New Supplier</button>
+                <button type="button" class="btn-light openSupplier">{% ui "＋ New Supplier" %}</button>
               </div>
             </div>
 
             <div class="field full">
-              <label>Note</label>
+              <label>{% ui "Note" %}</label>
               {{ form.note }}
             </div>
           </div>
@@ -741,30 +741,30 @@
             <div class="panel-title">
               <span class="panel-icon">＄</span>
               <div>
-                <h2>Purchase Cost <span style="color:var(--stock-red);font-weight:900">Required</span></h2>
-                <small>Goods Cost is required. Delivery Fee and Extra Cost can be 0.</small>
+                <h2>{% ui "Purchase Cost" %} <span style="color:var(--stock-red);font-weight:900">{% ui "Required" %}</span></h2>
+                <small>{% ui "Goods Cost is required. Delivery Fee and Extra Cost can be 0." %}</small>
               </div>
             </div>
-            <span class="cost-status" id="inventoryCostStatus">Cost missing</span>
+            <span class="cost-status" id="inventoryCostStatus">{% ui "Cost missing" %}</span>
           </div>
 
           <div class="cost-grid">
             <div class="field">
-              <label>Goods Cost</label>
+              <label>{% ui "Goods Cost" %}</label>
               <div class="money-wrap"><span class="money-prefix">$</span>{{ form.total_goods_cost }}</div>
             </div>
             <div class="field">
-              <label>Delivery Fee</label>
+              <label>{% ui "Delivery Fee" %}</label>
               <div class="money-wrap"><span class="money-prefix">$</span>{{ form.shipping_cost }}</div>
             </div>
             <div class="field">
-              <label>Extra Cost</label>
+              <label>{% ui "Extra Cost" %}</label>
               <div class="money-wrap"><span class="money-prefix">$</span>{{ form.extra_cost }}</div>
             </div>
           </div>
 
           <div class="cost-total">
-            <span>Total batch cost</span>
+            <span>{% ui "Total batch cost" %}</span>
             <strong>$<span id="inventoryCostTotal">0.00</span></strong>
           </div>
         </section>
@@ -774,11 +774,11 @@
             <div class="panel-title">
               <span class="panel-icon">▦</span>
               <div>
-                <h2>Batch items</h2>
-                <small>Shirt/Tote Bag use colour and size; Printing Material uses quantity only</small>
+                <h2>{% ui "Batch items" %}</h2>
+                <small>{% ui "Shirt/Tote Bag use colour and size; Printing Material uses quantity only" %}</small>
               </div>
             </div>
-            <button type="button" class="btn-light addInventoryRow">＋ Add Row</button>
+            <button type="button" class="btn-light addInventoryRow">{% ui "＋ Add Row" %}</button>
           </div>
 
           {{ formset.management_form }}
@@ -790,36 +790,36 @@
                 <div class="row-number">{{ forloop.counter }}</div>
 
                 <div class="field item-field">
-                  <label>Item</label>
+                  <label>{% ui "Item" %}</label>
                   {{ row.item }}
-                  <span class="row-type">Select item</span>
+                  <span class="row-type">{% ui "Select item" %}</span>
                 </div>
 
                 <div class="field color-field">
-                  <label>Colour</label>
+                  <label>{% ui "Colour" %}</label>
                   {{ row.color }}
                 </div>
 
                 <div class="field size-field">
-                  <label>Size</label>
+                  <label>{% ui "Size" %}</label>
                   {{ row.size }}
                 </div>
 
                 <div class="field qty-field">
-                  <label>Quantity</label>
+                  <label>{% ui "Quantity" %}</label>
                   <div class="quantity-with-unit">
                     {{ row.quantity }}
-                    <span class="material-unit-badge">Unit</span>
+                    <span class="material-unit-badge">{% ui "Unit" %}</span>
                   </div>
                 </div>
 
                 <div class="remove-wrap">
                   <div class="delete-field-hidden">{{ row.DELETE }}</div>
-                  <button type="button" class="trash-row-btn" title="Remove row" aria-label="Remove row">🗑</button>
+                  <button type="button" class="trash-row-btn" title="{% ui "Remove row" %}" aria-label="{% ui "Remove row" %}">🗑</button>
                 </div>
 
                 <div class="quick-size-bar">
-                  <span class="quick-size-label">Quick sizes</span>
+                  <span class="quick-size-label">{% ui "Quick sizes" %}</span>
                   <div class="quick-size-buttons"></div>
                 </div>
               </div>
@@ -829,24 +829,24 @@
 
         <div class="form-actions">
           <div class="action-group">
-            <button type="button" class="btn-light addInventoryRow">＋ Add Row</button>
-            <a href="{% url 'inventory_list' %}" class="btn-light">Cancel</a>
+            <button type="button" class="btn-light addInventoryRow">{% ui "＋ Add Row" %}</button>
+            <a href="{% url 'inventory_list' %}" class="btn-light">{% ui "Cancel" %}</a>
           </div>
           <div class="action-group">
-            <span style="font-size:10px;color:var(--stock-muted)"><strong id="inventoryRowCount">0</strong> active rows</span>
+            <span style="font-size:10px;color:var(--stock-muted)"><strong id="inventoryRowCount">0</strong> {% ui "active rows" %}</span>
             <button type="submit"
                     name="submit_action"
                     value="save_purchase"
                     class="btn-light"
                     id="inventoryPurchaseBtn">
-              Save Purchase
+              {% ui "Save Purchase" %}
             </button>
             <button type="submit"
                     name="submit_action"
                     value="stock_in_now"
                     class="btn-primary"
                     id="inventorySaveBtn">
-              Stock In Now
+              {% ui "Stock In Now" %}
             </button>
           </div>
         </div>
@@ -861,19 +861,19 @@
             <div class="panel-title">
               <span class="panel-icon">🧵</span>
               <div>
-                <h2>Fabric batch information</h2>
-                <small>One supplier and received date for all fabric types below</small>
+                <h2>{% ui "Fabric batch information" %}</h2>
+                <small>{% ui "One supplier and received date for all fabric types below" %}</small>
               </div>
             </div>
           </div>
 
           <div class="header-grid">
             <div class="field">
-              <label>Received / Expected Date</label>
+              <label>{% ui "Received / Expected Date" %}</label>
               {{ fabric_header_form.received_date }}
             </div>
             <div class="field">
-              <label>Supplier</label>
+              <label>{% ui "Supplier" %}</label>
               {{ fabric_header_form.supplier }}
             </div>
           </div>
@@ -884,16 +884,16 @@
             <div class="panel-title">
               <span class="panel-icon">＄</span>
               <div>
-                <h2>Purchase Cost <span style="color:var(--stock-red);font-weight:900">Required</span></h2>
-                <small>Goods Cost is required. Delivery Fee and Extra Cost can be 0.</small>
+                <h2>{% ui "Purchase Cost" %} <span style="color:var(--stock-red);font-weight:900">{% ui "Required" %}</span></h2>
+                <small>{% ui "Goods Cost is required. Delivery Fee and Extra Cost can be 0." %}</small>
               </div>
             </div>
-            <span class="cost-status" id="fabricCostStatus">Cost missing</span>
+            <span class="cost-status" id="fabricCostStatus">{% ui "Cost missing" %}</span>
           </div>
 
           <div class="cost-grid">
             <div class="field">
-              <label>Goods Cost</label>
+              <label>{% ui "Goods Cost" %}</label>
               <div class="money-wrap">
                 <span class="money-prefix">$</span>
                 <input type="number"
@@ -907,7 +907,7 @@
             </div>
 
             <div class="field">
-              <label>Delivery Fee</label>
+              <label>{% ui "Delivery Fee" %}</label>
               <div class="money-wrap">
                 <span class="money-prefix">$</span>
                 <input type="number"
@@ -921,7 +921,7 @@
             </div>
 
             <div class="field">
-              <label>Extra Cost</label>
+              <label>{% ui "Extra Cost" %}</label>
               <div class="money-wrap">
                 <span class="money-prefix">$</span>
                 <input type="number"
@@ -936,7 +936,7 @@
           </div>
 
           <div class="cost-total">
-            <span>Total Fabric Cost</span>
+            <span>{% ui "Total Fabric Cost" %}</span>
             <strong>$<span id="fabricCostTotal">0.00</span></strong>
           </div>
         </section>
@@ -946,11 +946,11 @@
             <div class="panel-title">
               <span class="panel-icon">▦</span>
               <div>
-                <h2>Fabric types</h2>
-                <small>Choose Fabric Type, colour and roll count</small>
+                <h2>{% ui "Fabric types" %}</h2>
+                <small>{% ui "Choose Fabric Type, colour and roll count" %}</small>
               </div>
             </div>
-            <button type="button" class="btn-light" id="addFabricRow">＋ Add Fabric</button>
+            <button type="button" class="btn-light" id="addFabricRow">{% ui "＋ Add Fabric" %}</button>
           </div>
 
           {{ fabric_formset.management_form }}
@@ -960,36 +960,36 @@
               <div class="fabric-line">
                 <div class="fabric-line-head">
                   <span class="row-number">{{ forloop.counter }}</span>
-                  <button type="button" class="btn-danger-soft removeFabricRow">Remove</button>
+                  <button type="button" class="btn-danger-soft removeFabricRow">{% ui "Remove" %}</button>
                 </div>
 
                 <div class="fabric-line-grid">
                   <div class="field fabric-type-field">
-                    <label>Fabric Type</label>
+                    <label>{% ui "Fabric Type" %}</label>
                     {{ line_form.fabric_type }}
                   </div>
                   <div class="field">
-                    <label>Colour</label>
+                    <label>{% ui "Colour" %}</label>
                     {{ line_form.color }}
                   </div>
                   <div class="field">
-                    <label>Roll Count</label>
+                    <label>{% ui "Roll Count" %}</label>
                     {{ line_form.roll_count }}
                   </div>
                   <div class="field cost-field">
-                    <label>Goods Cost</label>
+                    <label>{% ui "Goods Cost" %}</label>
                     {{ line_form.total_goods_cost }}
                   </div>
                   <div class="field cost-field">
-                    <label>Delivery Fee</label>
+                    <label>{% ui "Delivery Fee" %}</label>
                     {{ line_form.shipping_cost }}
                   </div>
                   <div class="field cost-field">
-                    <label>Extra Cost</label>
+                    <label>{% ui "Extra Cost" %}</label>
                     {{ line_form.extra_cost }}
                   </div>
                   <div class="field">
-                    <label>Note</label>
+                    <label>{% ui "Note" %}</label>
                     {{ line_form.note }}
                   </div>
                   <div style="display:none">{{ line_form.DELETE }}{{ line_form.roll_weights }}</div>
@@ -998,10 +998,10 @@
                 <div class="fabric-weight-panel">
                   <div class="fabric-weight-head">
                     <div>
-                      <strong>Physical Roll Weight (KG)</strong>
-                      <small>Enter the actual KG printed on each roll.</small>
+                      <strong>{% ui "Physical Roll Weight (KG)" %}</strong>
+                      <small>{% ui "Enter the actual KG printed on each roll." %}</small>
                     </div>
-                    <div class="fabric-weight-total">Total <strong class="fabric-weight-total-value">0.00 KG</strong></div>
+                    <div class="fabric-weight-total">{% ui "Total" %} <strong class="fabric-weight-total-value">{% ui "0.00 KG" %}</strong></div>
                   </div>
                   <div class="fabric-weight-grid"></div>
                 </div>
@@ -1011,10 +1011,10 @@
                     <span class="cute-roll-core"></span>
                   </div>
                   <div class="cute-preview-copy">
-                    <strong class="cute-preview-name">Choose fabric and colour</strong>
-                    <span class="cute-preview-sub">Preview updates automatically</span>
+                    <strong class="cute-preview-name">{% ui "Choose fabric and colour" %}</strong>
+                    <span class="cute-preview-sub">{% ui "Preview updates automatically" %}</span>
                   </div>
-                  <span class="cute-preview-count">1 roll</span>
+                  <span class="cute-preview-count">{% ui "1 roll" %}</span>
                 </div>
               </div>
             {% endfor %}
@@ -1025,9 +1025,9 @@
           <div class="panel-head">
             <div class="panel-title">
               <span class="panel-icon">B</span>
-              <div><h2>Borib</h2><small>Add Borib separately by colour. Quantity is tracked in KG.</small></div>
+              <div><h2>{% ui "Borib" %}</h2><small>{% ui "Add Borib separately by colour. Quantity is tracked in KG." %}</small></div>
             </div>
-            <button type="button" class="btn-light" id="addBoribRow">＋ Add Borib</button>
+            <button type="button" class="btn-light" id="addBoribRow">{% ui "＋ Add Borib" %}</button>
           </div>
           <input type="hidden" name="borib_row_count" id="boribRowCountInput" value="0">
           <div class="fabric-lines" id="boribLines"></div>
@@ -1035,13 +1035,13 @@
 
         <div class="form-actions">
           <div class="action-group">
-            <button type="button" class="btn-light" id="addFabricRowBottom">＋ Add Fabric</button>
-            <a href="{% url 'inventory_list' %}" class="btn-light">Cancel</a>
+            <button type="button" class="btn-light" id="addFabricRowBottom">{% ui "＋ Add Fabric" %}</button>
+            <a href="{% url 'inventory_list' %}" class="btn-light">{% ui "Cancel" %}</a>
           </div>
           <div class="action-group">
-            <span style="font-size:10px;color:var(--stock-muted)"><strong id="fabricRowCount">0</strong> fabric types</span>
-            <button type="submit" name="submit_action" value="save_purchase" class="btn-light" id="fabricPurchaseBtn">Purchase / Receive Later</button>
-            <button type="submit" name="submit_action" value="stock_in_now" class="btn-primary" id="fabricSaveBtn">Stock In Now</button>
+            <span style="font-size:10px;color:var(--stock-muted)"><strong id="fabricRowCount">0</strong> {% ui "fabric types" %}</span>
+            <button type="submit" name="submit_action" value="save_purchase" class="btn-light" id="fabricPurchaseBtn">{% ui "Purchase / Receive Later" %}</button>
+            <button type="submit" name="submit_action" value="stock_in_now" class="btn-primary" id="fabricSaveBtn">{% ui "Stock In Now" %}</button>
           </div>
         </div>
       </form>
@@ -1049,23 +1049,23 @@
 
     <aside class="side-column">
       <div class="side-card">
-        <h3 class="side-title">Live batch summary</h3>
+        <h3 class="side-title">{% ui "Live batch summary" %}</h3>
         <div class="summary-grid">
-          <div class="summary-box"><span>Rows</span><strong id="summaryRows">0</strong></div>
-          <div class="summary-box"><span>Total Qty / Rolls</span><strong id="summaryQty">0</strong></div>
-          <div class="summary-box"><span>Total Fabric KG</span><strong id="summaryFabricKg">0.00</strong></div>
+          <div class="summary-box"><span>{% ui "Rows" %}</span><strong id="summaryRows">0</strong></div>
+          <div class="summary-box"><span>{% ui "Total Qty / Rolls" %}</span><strong id="summaryQty">0</strong></div>
+          <div class="summary-box"><span>{% ui "Total Fabric KG" %}</span><strong id="summaryFabricKg">0.00</strong></div>
         </div>
         <div class="side-lines">
-          <div class="side-line"><span>Mode</span><strong id="summaryMode">Shirt / Tote Bag</strong></div>
-          <div class="side-line"><span>Cost status</span><strong id="summaryCostStatus">Missing</strong></div>
-          <div class="side-line"><span>Total cost</span><strong>$<span id="summaryCostTotal">0.00</span></strong></div>
+          <div class="side-line"><span>{% ui "Mode" %}</span><strong id="summaryMode">{% ui "Shirt / Tote Bag" %}</strong></div>
+          <div class="side-line"><span>{% ui "Cost status" %}</span><strong id="summaryCostStatus">{% ui "Missing" %}</strong></div>
+          <div class="side-line"><span>{% ui "Total cost" %}</span><strong>$<span id="summaryCostTotal">0.00</span></strong></div>
         </div>
       </div>
 
       <div class="side-card">
-        <h3 class="side-title">How it works</h3>
+        <h3 class="side-title">{% ui "How it works" %}</h3>
         <div class="help">
-          This page is only for purchased stock. Stock In Now increases stock immediately. Purchase / Receive Later saves the purchase without increasing stock. Production stock is added automatically from Production and does not add another cost.
+          {% ui "This page is only for purchased stock. Stock In Now increases stock immediately. Purchase / Receive Later saves the purchase without increasing stock. Production stock is added automatically from Production and does not add another cost." %}
         </div>
       </div>
     </aside>
@@ -1077,22 +1077,22 @@
     {% with row=formset.empty_form %}
       {% for hidden in row.hidden_fields %}{{ hidden }}{% endfor %}
       <div class="row-number">__number__</div>
-      <div class="field item-field"><label>Item</label>{{ row.item }}<span class="row-type">Select item</span></div>
-      <div class="field color-field"><label>Colour</label>{{ row.color }}</div>
-      <div class="field size-field"><label>Size</label>{{ row.size }}</div>
+      <div class="field item-field"><label>{% ui "Item" %}</label>{{ row.item }}<span class="row-type">{% ui "Select item" %}</span></div>
+      <div class="field color-field"><label>{% ui "Colour" %}</label>{{ row.color }}</div>
+      <div class="field size-field"><label>{% ui "Size" %}</label>{{ row.size }}</div>
       <div class="field qty-field">
-        <label>Quantity</label>
+        <label>{% ui "Quantity" %}</label>
         <div class="quantity-with-unit">
           {{ row.quantity }}
-          <span class="material-unit-badge">Unit</span>
+          <span class="material-unit-badge">{% ui "Unit" %}</span>
         </div>
       </div>
       <div class="remove-wrap">
                   <div class="delete-field-hidden">{{ row.DELETE }}</div>
-                  <button type="button" class="trash-row-btn" title="Remove row" aria-label="Remove row">🗑</button>
+                  <button type="button" class="trash-row-btn" title="{% ui "Remove row" %}" aria-label="{% ui "Remove row" %}">🗑</button>
                 </div>
       <div class="quick-size-bar">
-        <span class="quick-size-label">Quick sizes</span>
+        <span class="quick-size-label">{% ui "Quick sizes" %}</span>
         <div class="quick-size-buttons"></div>
       </div>
     {% endwith %}
@@ -1103,26 +1103,26 @@
   <div class="fabric-line">
     <div class="fabric-line-head">
       <span class="row-number">__number__</span>
-      <button type="button" class="btn-danger-soft removeFabricRow">Remove</button>
+      <button type="button" class="btn-danger-soft removeFabricRow">{% ui "Remove" %}</button>
     </div>
     <div class="fabric-line-grid">
-      <div class="field fabric-type-field"><label>Fabric Type</label>{{ fabric_formset.empty_form.fabric_type }}</div>
-      <div class="field"><label>Colour</label>{{ fabric_formset.empty_form.color }}</div>
-      <div class="field"><label>Roll Count</label>{{ fabric_formset.empty_form.roll_count }}</div>
-      <div class="field cost-field"><label>Goods Cost</label>{{ fabric_formset.empty_form.total_goods_cost }}</div>
-      <div class="field cost-field"><label>Delivery Fee</label>{{ fabric_formset.empty_form.shipping_cost }}</div>
-      <div class="field cost-field"><label>Extra Cost</label>{{ fabric_formset.empty_form.extra_cost }}</div>
-      <div class="field"><label>Note</label>{{ fabric_formset.empty_form.note }}</div>
+      <div class="field fabric-type-field"><label>{% ui "Fabric Type" %}</label>{{ fabric_formset.empty_form.fabric_type }}</div>
+      <div class="field"><label>{% ui "Colour" %}</label>{{ fabric_formset.empty_form.color }}</div>
+      <div class="field"><label>{% ui "Roll Count" %}</label>{{ fabric_formset.empty_form.roll_count }}</div>
+      <div class="field cost-field"><label>{% ui "Goods Cost" %}</label>{{ fabric_formset.empty_form.total_goods_cost }}</div>
+      <div class="field cost-field"><label>{% ui "Delivery Fee" %}</label>{{ fabric_formset.empty_form.shipping_cost }}</div>
+      <div class="field cost-field"><label>{% ui "Extra Cost" %}</label>{{ fabric_formset.empty_form.extra_cost }}</div>
+      <div class="field"><label>{% ui "Note" %}</label>{{ fabric_formset.empty_form.note }}</div>
       <div style="display:none">{{ fabric_formset.empty_form.DELETE }}{{ fabric_formset.empty_form.roll_weights }}</div>
     </div>
 
     <div class="fabric-weight-panel">
       <div class="fabric-weight-head">
         <div>
-          <strong>Physical Roll Weight (KG)</strong>
-          <small>Enter the actual KG printed on each roll.</small>
+          <strong>{% ui "Physical Roll Weight (KG)" %}</strong>
+          <small>{% ui "Enter the actual KG printed on each roll." %}</small>
         </div>
-        <div class="fabric-weight-total">Total <strong class="fabric-weight-total-value">0.00 KG</strong></div>
+        <div class="fabric-weight-total">{% ui "Total" %} <strong class="fabric-weight-total-value">{% ui "0.00 KG" %}</strong></div>
       </div>
       <div class="fabric-weight-grid"></div>
     </div>
@@ -1132,10 +1132,10 @@
         <span class="cute-roll-core"></span>
       </div>
       <div class="cute-preview-copy">
-        <strong class="cute-preview-name">Choose fabric and colour</strong>
-        <span class="cute-preview-sub">Preview updates automatically</span>
+        <strong class="cute-preview-name">{% ui "Choose fabric and colour" %}</strong>
+        <span class="cute-preview-sub">{% ui "Preview updates automatically" %}</span>
       </div>
-      <span class="cute-preview-count">1 roll</span>
+      <span class="cute-preview-count">{% ui "1 roll" %}</span>
     </div>
   </div>
 </template>
@@ -1146,12 +1146,12 @@
   <div class="cute-picker-card" role="dialog" aria-modal="true" aria-labelledby="cutePickerTitle">
     <div class="cute-picker-head">
       <div>
-        <h2 id="cutePickerTitle">Choose</h2>
-        <p id="cutePickerSubtitle">Select one option.</p>
+        <h2 id="cutePickerTitle">{% ui "Choose" %}</h2>
+        <p id="cutePickerSubtitle">{% ui "Select one option." %}</p>
       </div>
-      <button type="button" class="cute-picker-close" id="cutePickerClose" aria-label="Close">×</button>
+      <button type="button" class="cute-picker-close" id="cutePickerClose" aria-label="{% ui "Close" %}">×</button>
     </div>
-    <input type="search" class="cute-picker-search" id="cutePickerSearch" placeholder="Search..." autocomplete="off">
+    <input type="search" class="cute-picker-search" id="cutePickerSearch" placeholder="{% ui "Search..." %}" autocomplete="off">
     <div class="cute-picker-grid" id="cutePickerGrid"></div>
   </div>
 </div>
@@ -1160,10 +1160,10 @@
   <div class="visual-picker-card" role="dialog" aria-modal="true" aria-labelledby="clothPickerTitle">
     <div class="visual-picker-head">
       <div>
-        <h2 id="clothPickerTitle">Choose Product</h2>
-        <p id="clothPickerSubtitle">Select the shirt style for this stock row.</p>
+        <h2 id="clothPickerTitle">{% ui "Choose Product" %}</h2>
+        <p id="clothPickerSubtitle">{% ui "Select the shirt style for this stock row." %}</p>
       </div>
-      <button type="button" class="visual-picker-close" id="closeClothPicker" aria-label="Close">×</button>
+      <button type="button" class="visual-picker-close" id="closeClothPicker" aria-label="{% ui "Close" %}">×</button>
     </div>
     <div class="visual-picker-grid" id="clothPickerGrid"></div>
   </div>
@@ -1173,10 +1173,10 @@
   <div class="visual-picker-card" role="dialog" aria-modal="true" aria-labelledby="colorPickerTitle">
     <div class="visual-picker-head">
       <div>
-        <h2 id="colorPickerTitle">Choose Colour</h2>
-        <p id="colorPickerSubtitle">Tap a colour to apply it to the selected cloth.</p>
+        <h2 id="colorPickerTitle">{% ui "Choose Colour" %}</h2>
+        <p id="colorPickerSubtitle">{% ui "Tap a colour to apply it to the selected cloth." %}</p>
       </div>
-      <button type="button" class="visual-picker-close" id="closeColorPicker" aria-label="Close">×</button>
+      <button type="button" class="visual-picker-close" id="closeColorPicker" aria-label="{% ui "Close" %}">×</button>
     </div>
     <div class="visual-picker-grid color-picker-grid" id="colorPickerGrid"></div>
   </div>
@@ -1187,30 +1187,30 @@
   <div class="visual-picker-card size-picker-card" role="dialog" aria-modal="true" aria-labelledby="sizePickerTitle">
     <div class="visual-picker-head">
       <div>
-        <h2 id="sizePickerTitle">Choose Sizes</h2>
-        <p>Select one or more sizes, then press Generate.</p>
+        <h2 id="sizePickerTitle">{% ui "Choose Sizes" %}</h2>
+        <p>{% ui "Select one or more sizes, then press Generate." %}</p>
       </div>
-      <button type="button" class="visual-picker-close" id="closeSizePicker" aria-label="Close">×</button>
+      <button type="button" class="visual-picker-close" id="closeSizePicker" aria-label="{% ui "Close" %}">×</button>
     </div>
 
     <div class="size-choice-grid" id="sizeChoiceGrid"></div>
 
     <div class="size-picker-actions">
-      <span id="sizeSelectedCount">0 sizes selected</span>
-      <button type="button" class="btn-primary" id="generateSizeRows">Generate Size Rows</button>
+      <span id="sizeSelectedCount">{% ui "0 sizes selected" %}</span>
+      <button type="button" class="btn-primary" id="generateSizeRows">{% ui "Generate Size Rows" %}</button>
     </div>
   </div>
 </div>
 
 <div class="modal-mask" id="supplierModal">
   <div class="modal-card">
-    <h2 style="margin:0 0 12px">New Supplier</h2>
-    <div class="field"><label>Name</label><input id="supplier-modal-name"></div>
-    <div class="field" style="margin-top:8px"><label>Phone</label><input id="supplier-modal-phone"></div>
-    <div class="field" style="margin-top:8px"><label>Location</label><input id="supplier-modal-location"></div>
+    <h2 style="margin:0 0 12px">{% ui "New Supplier" %}</h2>
+    <div class="field"><label>{% ui "Name" %}</label><input id="supplier-modal-name"></div>
+    <div class="field" style="margin-top:8px"><label>{% ui "Phone" %}</label><input id="supplier-modal-phone"></div>
+    <div class="field" style="margin-top:8px"><label>{% ui "Location" %}</label><input id="supplier-modal-location"></div>
     <div style="display:flex;justify-content:flex-end;gap:7px;margin-top:12px">
-      <button type="button" class="btn-light" id="closeSupplier">Cancel</button>
-      <button type="button" class="btn-primary" id="saveSupplier">Save Supplier</button>
+      <button type="button" class="btn-light" id="closeSupplier">{% ui "Cancel" %}</button>
+      <button type="button" class="btn-primary" id="saveSupplier">{% ui "Save Supplier" %}</button>
     </div>
   </div>
 </div>
@@ -1247,7 +1247,7 @@
     if(hidden) hidden.value=mode;
 
     document.getElementById('summaryMode').textContent=
-      mode==='fabric'?'Fabric':mode==='printing'?'Printing Material':'Shirt / Tote Bag';
+      mode==='fabric'?'Fabric':mode==='printing'?'{% ui_js "Printing Material" %}':'{% ui_js "Shirt / Tote Bag" %}';
 
     if(mode!=='fabric') filterInventoryItems(mode);
     updateAllSummary();
@@ -1297,7 +1297,7 @@
 
     const label=row.querySelector('.row-type');
     if(label){
-      label.textContent=hasItem?(option?.dataset.typeLabel||'Item'):'Select item';
+      label.textContent=hasItem?(option?.dataset.typeLabel||'Item'):'{% ui_js "Select item" %}';
     }
 
     if(hasItem&&!isShirt){
@@ -1694,7 +1694,7 @@
       if(fabricCostTotal) fabricCostTotal.textContent=cost.toFixed(2);
       const fabricCostStatus=document.getElementById('fabricCostStatus');
       if(fabricCostStatus){
-        fabricCostStatus.textContent=cost>0?'Cost added':'Cost missing';
+        fabricCostStatus.textContent=cost>0?'{% ui_js "Cost added" %}':'{% ui_js "Cost missing" %}';
         fabricCostStatus.classList.toggle('filled',cost>0);
       }
       return;
@@ -1718,7 +1718,7 @@
     document.getElementById('summaryCostStatus').textContent=cost>0?'Filled':'Missing';
 
     const badge=document.getElementById('inventoryCostStatus');
-    badge.textContent=cost>0?'✓ Cost filled':'Cost missing';
+    badge.textContent=cost>0?'✓ Cost filled':'{% ui_js "Cost missing" %}';
     badge.classList.toggle('filled',cost>0);
   }
 
@@ -1745,7 +1745,7 @@
 
     const original=button.textContent;
     button.disabled=true;
-    button.textContent='Saving…';
+    button.textContent='{% ui_js "Saving…" %}';
 
     const failWithoutReload=(message,errors={})=>{
       const safeMessage=message||'Failed: Could not save. Your entered data is still here.';
@@ -1825,7 +1825,7 @@
         return;
       }
 
-      show(data.message||'Saved successfully.',true);
+      show(data.message||'{% ui_js "Saved successfully." %}',true);
 
       // Redirect only after a confirmed successful save.
       const target=data.redirect_url||data.detail_url;
@@ -1866,7 +1866,7 @@
     const name=document.getElementById('supplier-modal-name');
 
     button.disabled=true;
-    button.textContent='Saving…';
+    button.textContent='{% ui_js "Saving…" %}';
 
     const data=new FormData();
     data.append('csrfmiddlewaretoken',inventoryForm.querySelector('[name=csrfmiddlewaretoken]').value);
@@ -1905,7 +1905,7 @@
       show('Failed: Network or server error.');
     }finally{
       button.disabled=false;
-      button.textContent='Save Supplier';
+      button.textContent='{% ui_js "Save Supplier" %}';
     }
   });
 
@@ -3071,7 +3071,7 @@
     const isPrinting=document.getElementById('inventoryStockType')?.value==='printing';
 
     if(image){
-      return `<img class="inventory-item-image" src="${safe(image)}" alt="${safe(option?.dataset.itemName||option?.textContent?.trim()||'Inventory item')}">`;
+      return `<img class="inventory-item-image" src="${safe(image)}" alt="${safe(option?.dataset.itemName||option?.textContent?.trim()||'{% ui_js "Inventory item" %}')}">`;
     }
 
     if(option?.dataset.itemType==='TOTE_BAG'){
@@ -3148,10 +3148,10 @@
       itemButton.innerHTML=`
         <span class="visual-select-thumb">${itemVisual(item.option,color.hex)}</span>
         <span class="visual-select-copy">
-          <strong>${item.value?safe((item.code?item.code+' - ':'')+item.name):(isPrinting?'Choose Material':'Choose Product')}</strong>
+          <strong>${item.value?safe((item.code?item.code+' - ':'')+item.name):(isPrinting?'Choose Material':'{% ui_js "Choose Product" %}')}</strong>
           <span>${item.value?safe(
             isPrinting
-              ? ([item.typeLabel,item.unitLabel].filter(Boolean).join(' · ')||'Printing Material')
+              ? ([item.typeLabel,item.unitLabel].filter(Boolean).join(' · ')||'{% ui_js "Printing Material" %}')
               : (item.style||'Cloth')
           ):(isPrinting?'Tap anywhere to choose material':'Tap anywhere to choose cloth')}</span>
         </span>
@@ -3163,7 +3163,7 @@
       colorButton.innerHTML=`
         <span class="visual-select-thumb">${itemVisual(item.option,color.hex)}</span>
         <span class="visual-select-copy">
-          <strong>${color.value?safe(color.name):'Choose Colour'}</strong>
+          <strong>${color.value?safe(color.name):'{% ui_js "Choose Colour" %}'}</strong>
           <span>${color.value?'Tap anywhere to change colour':'Tap anywhere to choose colour'}</span>
         </span>
         <span class="visual-select-arrow">›</span>`;
@@ -3199,11 +3199,11 @@
         document.getElementById('clothPickerTitle').textContent=
           document.getElementById('inventoryStockType')?.value==='printing'
             ? 'Choose Printing Material'
-            : 'Choose Product';
+            : '{% ui_js "Choose Product" %}';
         document.getElementById('clothPickerSubtitle').textContent=
           document.getElementById('inventoryStockType')?.value==='printing'
             ? 'Select a material item from Inventory.'
-            : 'Select the shirt style for this stock row.';
+            : '{% ui_js "Select the shirt style for this stock row." %}';
         openModal(clothModal);
       };
 
@@ -4004,7 +4004,7 @@
     return {
       code:option?.dataset.itemCode||label.split(' - ')[0]||'',
       name:option?.dataset.itemName||label.split(' - ').slice(1).join(' - ')||label,
-      style:option?.dataset.itemStyle||'Product',
+      style:option?.dataset.itemStyle||'{% ui_js "Product" %}',
       productType:option?.dataset.productType||option?.dataset.itemType||'',
       image:option?.dataset.itemImage||''
     };
@@ -4380,7 +4380,7 @@
           if(itemButton && !row.querySelector('.item-select')?.value){
             const strong=itemButton.querySelector('strong');
             const small=itemButton.querySelector('.visual-select-copy span');
-            if(strong) strong.textContent=isPrinting?'Choose Material':'Choose Product';
+            if(strong) strong.textContent=isPrinting?'Choose Material':'{% ui_js "Choose Product" %}';
             if(small) small.textContent=isPrinting
               ?'Tap anywhere to choose material'
               :'Tap anywhere to choose cloth';
@@ -7241,7 +7241,7 @@
       <span class="cute-select-icon ${type==='colour'?'colour':'fabric'}"></span>
       <span class="cute-select-text">
         <strong></strong>
-        <small>${type==='colour'?'Choose colour':'Choose fabric type'}</small>
+        <small>${type==='colour'?'{% ui_js "Choose colour" %}':'{% ui_js "Choose fabric type" %}'}</small>
       </span>
       <span class="cute-select-arrow">⌄</span>
     `;
@@ -7250,7 +7250,7 @@
     function refresh(){
       const option=select.options[select.selectedIndex];
       button.querySelector('strong').textContent=
-        selectedLabel(select,type==='colour'?'Choose colour':'Choose fabric type');
+        selectedLabel(select,type==='colour'?'{% ui_js "Choose colour" %}':'{% ui_js "Choose fabric type" %}');
 
       if(type==='colour'){
         button.querySelector('.cute-select-icon').style.setProperty(
@@ -7283,7 +7283,7 @@
   function openPicker(select,type){
     activeSelect=select;
     activeType=type;
-    title.textContent=type==='colour'?'Choose Colour':'Choose Fabric Type';
+    title.textContent=type==='colour'?'{% ui_js "Choose Colour" %}':'{% ui_js "Choose Fabric Type" %}';
     subtitle.textContent=type==='colour'
       ?'Select a colour to update the roll preview.'
       :'Select one Fabric Type from Product Setup.';
@@ -7325,7 +7325,7 @@
           ?`<span class="cute-option-colour" style="--option-colour:${item.colour};background-color:${item.colour}!important"></span>`
           :'<span class="cute-option-roll"></span>'}
         <strong>${safe(item.label)}</strong>
-        <small>${activeType==='colour'?item.colour:'Fabric Type'}</small>
+        <small>${activeType==='colour'?item.colour:'{% ui_js "Fabric Type" %}'}</small>
       </button>
     `).join('');
 
@@ -7354,8 +7354,8 @@
     const preview=row.querySelector('.cute-fabric-preview');
     if(!preview) return;
 
-    const fabricName=selectedLabel(fabric,'Choose fabric type');
-    const colourName=selectedLabel(colour,'Choose colour');
+    const fabricName=selectedLabel(fabric,'{% ui_js "Choose fabric type" %}');
+    const colourName=selectedLabel(colour,'{% ui_js "Choose colour" %}');
     const option=colour?.options?.[colour.selectedIndex];
     const hex=optionColour(option);
     const count=Math.max(parseInt(countInput?.value||'1',10)||1,1);
@@ -7468,7 +7468,7 @@
 
   function buildColorSelect(index, selectedValue=''){
     const source = sourceColorSelect();
-    if (!source) return `<select class="form-control borib-color" name="borib_color_${index}" id="id_borib_color_${index}"><option value="">Choose colour</option></select>`;
+    if (!source) return `<select class="form-control borib-color" name="borib_color_${index}" id="id_borib_color_${index}"><option value="">{% ui_js "Choose colour" %}</option></select>`;
     const clone = source.cloneNode(true);
     clone.classList.add('borib-color');
     clone.classList.remove('color-select');
@@ -7512,12 +7512,12 @@
       <div class="fabric-line-head">
         <span class="row-number">${i+1}</span>
         <span class="borib-auto-badge" ${automatic?'':'hidden'}>Fabric colour</span>
-        <button type="button" class="btn-danger-soft removeBoribRow" ${automatic?'hidden':''}>Remove</button>
+        <button type="button" class="btn-danger-soft removeBoribRow" ${automatic?'hidden':''}>{% ui_js "Remove" %}</button>
       </div>
       <div class="borib-line-grid">
-        <div class="field"><label>Colour</label>${buildColorSelect(i,color)}</div>
+        <div class="field"><label>{% ui_js "Colour" %}</label>${buildColorSelect(i,color)}</div>
         <div class="field"><label>Borib (KG)</label><input class="form-control borib-kg" type="number" name="borib_kg_${i}" id="id_borib_kg_${i}" min="0" step="0.001" value="0.000"></div>
-        <div class="field borib-note-field"><label>Note</label><input class="form-control borib-note" type="text" name="borib_note_${i}" id="id_borib_note_${i}" placeholder="Optional note"></div>
+        <div class="field borib-note-field"><label>{% ui_js "Note" %}</label><input class="form-control borib-note" type="text" name="borib_note_${i}" id="id_borib_note_${i}" placeholder="{% ui_js "Optional note" %}"></div>
       </div>`;
     lines.appendChild(row);
     if (automatic) row.querySelector('.borib-color').disabled = true;

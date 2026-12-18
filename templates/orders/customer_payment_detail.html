@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 
-{% block title %}Payment Detail{% endblock %}
-{% block page_title %}Payment Detail{% endblock %}
-{% block page_subtitle %}Payment history and undo records{% endblock %}
+{% block title %}{% ui "Payment Detail" %}{% endblock %}
+{% block page_title %}{% ui "Payment Detail" %}{% endblock %}
+{% block page_subtitle %}{% ui "Payment history and undo records" %}{% endblock %}
 
 {% block top_actions %}
-<a href="{% url 'customer_payment_list' %}" class="btn btn-light">Back to Payments</a>
+<a href="{% url 'customer_payment_list' %}" class="btn btn-light">{% ui "Back to Payments" %}</a>
 {% endblock %}
 
 {% block content %}
@@ -66,50 +66,50 @@
     <h2 style="margin-top:0;">{{ order.order_no }}</h2>
 
     <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
-        <div><strong>Customer:</strong> {{ order.customer_name|default:"-" }}</div>
-        <div><strong>Phone:</strong> {{ order.phone|default:"-" }}</div>
-        <div><strong>Shop:</strong> {{ order.get_order_type_display }}</div>
-        <div><strong>Service:</strong> {{ order.get_service_type_display }}</div>
-        <div><strong>Created:</strong> {{ order.created_at|date:"Y-m-d H:i" }}</div>
-        <div><strong>Status:</strong> {{ order.get_status_display }}</div>
+        <div><strong>{% ui "Customer:" %}</strong> {{ order.customer_name|default:"-" }}</div>
+        <div><strong>{% ui "Phone:" %}</strong> {{ order.phone|default:"-" }}</div>
+        <div><strong>{% ui "Shop:" %}</strong> {{ order.get_order_type_display|ui }}</div>
+        <div><strong>{% ui "Service:" %}</strong> {{ order.get_service_type_display|ui }}</div>
+        <div><strong>{% ui "Created:" %}</strong> {{ order.created_at|date:"Y-m-d H:i" }}</div>
+        <div><strong>{% ui "Status:" %}</strong> {{ order.get_status_display|ui }}</div>
     </div>
 </div>
 
 <div class="payment-detail-grid">
     <div class="pay-card">
-        <div class="pay-label">Total</div>
+        <div class="pay-label">{% ui "Total" %}</div>
         <div class="pay-value">${{ total }}</div>
     </div>
 
     <div class="pay-card">
-        <div class="pay-label">Deposit</div>
+        <div class="pay-label">{% ui "Deposit" %}</div>
         <div class="pay-value">${{ deposit }}</div>
     </div>
 
     <div class="pay-card">
-        <div class="pay-label">Paid</div>
+        <div class="pay-label">{% ui "Paid" %}</div>
         <div class="pay-value">${{ paid }}</div>
     </div>
 
     <div class="pay-card">
-        <div class="pay-label">Balance</div>
+        <div class="pay-label">{% ui "Balance" %}</div>
         <div class="pay-value">${{ balance }}</div>
     </div>
 </div>
 
 <div class="table-card">
     <div style="padding:16px 18px;border-bottom:1px solid var(--line);">
-        <h2 style="margin:0;">Payment History</h2>
+        <h2 style="margin:0;">{% ui "Payment History" %}</h2>
     </div>
 
     <table class="app-table">
         <thead>
             <tr>
-                <th>Date</th>
-                <th>Action</th>
-                <th>Amount</th>
-                <th>Reason</th>
-                <th>Recorded By</th>
+                <th>{% ui "Date" %}</th>
+                <th>{% ui "Action" %}</th>
+                <th>{% ui "Amount" %}</th>
+                <th>{% ui "Reason" %}</th>
+                <th>{% ui "Recorded By" %}</th>
             </tr>
         </thead>
 
@@ -120,9 +120,9 @@
 
                 <td>
                     {% if log.action == "PAY" %}
-                        <span class="action-pay">Pay</span>
+                        <span class="action-pay">{% ui "Pay" %}</span>
                     {% elif log.action == "UNDO" %}
-                        <span class="action-undo">Undo</span>
+                        <span class="action-undo">{% ui "Undo" %}</span>
                     {% else %}
                         {{ log.action }}
                     {% endif %}
@@ -141,7 +141,7 @@
             </tr>
             {% empty %}
             <tr>
-                <td colspan="5">No payment history yet.</td>
+                <td colspan="5">{% ui "No payment history yet." %}</td>
             </tr>
             {% endfor %}
         </tbody>

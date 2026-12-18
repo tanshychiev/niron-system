@@ -1,24 +1,24 @@
 {% extends "base.html" %}
 
-{% block page_title %}Item List{% endblock %}
-{% block page_subtitle %}Manage inventory items{% endblock %}
+{% block page_title %}{% ui "Item List" %}{% endblock %}
+{% block page_subtitle %}{% ui "Manage inventory items" %}{% endblock %}
 
 {% block content %}
 <div class="top-actions">
-  <a href="{% url 'inventory_item_create' %}" class="btn-primary">+ Create Item</a>
+  <a href="{% url 'inventory_item_create' %}" class="btn-primary">{% ui "+ Create Item" %}</a>
 </div>
 
 <div class="table-card">
   <table class="app-table">
     <thead>
       <tr>
-        <th>Image</th>
-        <th>Code</th>
-        <th>Name</th>
-        <th>Type</th>
-        <th>Style</th>
-        <th>Active</th>
-        <th>Edit</th>
+        <th>{% ui "Image" %}</th>
+        <th>{% ui "Code" %}</th>
+        <th>{% ui "Name" %}</th>
+        <th>{% ui "Type" %}</th>
+        <th>{% ui "Style" %}</th>
+        <th>{% ui "Active" %}</th>
+        <th>{% ui "Edit" %}</th>
       </tr>
     </thead>
     <tbody>
@@ -39,18 +39,18 @@
                 justify-content:center;
                 font-size:10px;
                 color:#999;">
-                NO IMG
+                {% ui "NO IMG" %}
               </div>
             {% endif %}
           </td>
 
           <td>{{ item.code }}</td>
           <td>{{ item.name }}</td>
-          <td>{{ item.get_item_type_display }}</td>
+          <td>{{ item.get_item_type_display|ui }}</td>
 
           <td>
             {% if item.item_type == "SHIRT" %}
-              {{ item.get_sample_style_display }}
+              {{ item.get_sample_style_display|ui }}
             {% else %}
               -
             {% endif %}
@@ -58,19 +58,19 @@
 
           <td>
             {% if item.is_active %}
-              <span style="color:green;font-weight:700;">Yes</span>
+              <span style="color:green;font-weight:700;">{% ui "Yes" %}</span>
             {% else %}
-              <span style="color:red;font-weight:700;">No</span>
+              <span style="color:red;font-weight:700;">{% ui "No" %}</span>
             {% endif %}
           </td>
 
           <td>
-            <a href="{% url 'inventory_item_edit' item.id %}" class="btn-light">Edit</a>
+            <a href="{% url 'inventory_item_edit' item.id %}" class="btn-light">{% ui "Edit" %}</a>
           </td>
         </tr>
       {% empty %}
         <tr>
-          <td colspan="7">No items found.</td>
+          <td colspan="7">{% ui "No items found." %}</td>
         </tr>
       {% endfor %}
     </tbody>

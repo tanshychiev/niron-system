@@ -5,25 +5,25 @@
 <div class="inventory-page">
   <div class="inventory-head">
     <div>
-      <h1>Inventory List</h1>
+      <h1>{% ui "Inventory List" %}</h1>
       <p class="sub">
-        View Shirt/Tote Bag, Printing Material, and Fabric stock from one inventory entry point.
+        {% ui "View Shirt/Tote Bag, Printing Material, and Fabric stock from one inventory entry point." %}
       </p>
     </div>
 
     <div class="head-actions">
-      <a href="{% url 'inventory_item_create' %}" class="btn-dark">+ Create Item</a>
-      <a href="{% url 'color_create' %}" class="btn-light">+ Create Color</a>
-      <a href="{% url 'size_create' %}" class="btn-light">+ Create Size</a>
-      <a href="{% url 'inventory_batch_create' %}" class="btn-light">+ Stock In</a>
-      <a href="{% url 'stock_ledger_list' %}" class="btn-ledger">📒 Stock History</a>
+      <a href="{% url 'inventory_item_create' %}" class="btn-dark">{% ui "+ Create Item" %}</a>
+      <a href="{% url 'color_create' %}" class="btn-light">{% ui "+ Create Color" %}</a>
+      <a href="{% url 'size_create' %}" class="btn-light">{% ui "+ Create Size" %}</a>
+      <a href="{% url 'inventory_batch_create' %}" class="btn-light">{% ui "+ Stock In" %}</a>
+      <a href="{% url 'stock_ledger_list' %}" class="btn-ledger">{% ui "📒 Stock History" %}</a>
     </div>
   </div>
 
   <div class="inventory-type-picker" id="inventoryTypePicker">
     <div class="picker-copy">
-      <strong>Choose Inventory</strong>
-      <span>Show all stock or open one inventory type.</span>
+      <strong>{% ui "Choose Inventory" %}</strong>
+      <span>{% ui "Show all stock or open one inventory type." %}</span>
     </div>
 
     <div class="instant-search-wrap">
@@ -32,21 +32,21 @@
         type="search"
         id="inventoryInstantSearch"
         class="instant-search-input"
-        placeholder="Type item, color, size or code..."
+        placeholder="{% ui "Type item, color, size or code..." %}"
         autocomplete="off"
-        aria-label="Instant inventory search"
+        aria-label="{% ui "Instant inventory search" %}"
       >
-      <button type="button" id="inventorySearchClear" class="instant-search-clear" hidden aria-label="Clear search">×</button>
+      <button type="button" id="inventorySearchClear" class="instant-search-clear" hidden aria-label="{% ui "Clear search" %}">×</button>
     </div>
     <div class="picker-actions">
-      <button type="button" class="inventory-type-btn is-active" data-inventory-filter="cloth">Shirt / Tote Bag</button>
-      <button type="button" class="inventory-type-btn" data-inventory-filter="material">Material</button>
-      <button type="button" class="inventory-type-btn" data-inventory-filter="fabric">Fabric</button>
-      <button type="button" class="inventory-type-btn" data-inventory-filter="all">All</button>
+      <button type="button" class="inventory-type-btn is-active" data-inventory-filter="cloth">{% ui "Shirt / Tote Bag" %}</button>
+      <button type="button" class="inventory-type-btn" data-inventory-filter="material">{% ui "Material" %}</button>
+      <button type="button" class="inventory-type-btn" data-inventory-filter="fabric">{% ui "Fabric" %}</button>
+      <button type="button" class="inventory-type-btn" data-inventory-filter="all">{% ui "All" %}</button>
     </div>
     <div class="picker-tools">
-      <button type="button" id="arrangeModeBtn" class="arrange-mode-btn">↕ Arrange</button>
-      <button type="button" id="resetOrderBtn" class="arrange-mode-btn ghost" hidden>Reset</button>
+      <button type="button" id="arrangeModeBtn" class="arrange-mode-btn">{% ui "↕ Arrange" %}</button>
+      <button type="button" id="resetOrderBtn" class="arrange-mode-btn ghost" hidden>{% ui "Reset" %}</button>
       <span id="orderStatus" class="order-status" aria-live="polite"></span>
     </div>
   </div>
@@ -58,15 +58,15 @@
     <section class="style-section inventory-category inventory-category-cloth">
       <div class="section-head">
         <div class="section-title-row">
-          <h2>{{ style_group.style_label }}</h2>
-          <span class="count-pill">{{ style_group.cards|length }} color{{ style_group.cards|length|pluralize }}</span>
+          <h2>{{ style_group.style_label|ui }}</h2>
+          <span class="count-pill">{{ style_group.cards|length }} {% ui "color" %}{{ style_group.cards|length|pluralize }}</span>
         </div>
       </div>
 
       <div class="card-grid">
         {% for card in style_group.cards %}
           <div class="shirt-card draggable-card {% if card.available_qty < 0 %}shortage-card{% endif %}" data-order-key="cloth-{{ card.item_id }}-{{ card.color_id }}" draggable="false">
-            <div class="shirt-card-top"><span class="card-scan-line" aria-hidden="true"></span><button type="button" class="drag-grip" aria-label="Drag to reorder" title="Drag to reorder">⋮⋮</button><button type="button" class="drag-grip" aria-label="Drag to reorder" title="Drag to reorder">⋮⋮</button>
+            <div class="shirt-card-top"><span class="card-scan-line" aria-hidden="true"></span><button type="button" class="drag-grip" aria-label="{% ui "Drag to reorder" %}" title="{% ui "Drag to reorder" %}">⋮⋮</button><button type="button" class="drag-grip" aria-label="{% ui "Drag to reorder" %}" title="{% ui "Drag to reorder" %}">⋮⋮</button>
               <div class="shirt-preview-wrap">
                 <div class="shirt-preview style-{{ card.item_style }}">
                   {% if card.item_style == "TOTE_BAG" %}
@@ -90,7 +90,7 @@
                   <span class="item-code">{{ card.item_code }}</span>
 
                   {% if card.available_qty < 0 %}
-                    <span class="shortage-pill">SHORTAGE</span>
+                    <span class="shortage-pill">{% ui "SHORTAGE" %}</span>
                   {% endif %}
                 </div>
 
@@ -100,7 +100,7 @@
                   <span class="color-dot" style="background: {{ card.color_hex|default:'#D1D5DB' }}"></span>
                   <span>{{ card.color_name }}</span>
                   <span class="sep">•</span>
-                  <span>{{ card.item_style_label }}</span>
+                  <span>{{ card.item_style_label|ui }}</span>
                 </div>
 
                 <div class="card-actions">
@@ -108,14 +108,14 @@
                     href="{% url 'stock_ledger_list' %}?item={{ card.item_id }}&color={{ card.color_id }}&from_correct=1"
                     class="mini-btn mini-ledger"
                   >
-                    📒 Ledger
+                    {% ui "📒 Ledger" %}
                   </a>
 
                   <a
                     href="{% url 'stock_ledger_list' %}?item={{ card.item_id }}&color={{ card.color_id }}"
                     class="mini-btn"
                   >
-                    All History
+                    {% ui "All History" %}
                   </a>
                 </div>
               </div>
@@ -126,8 +126,8 @@
               class="mobile-card-toggle"
               aria-expanded="false"
             >
-              <span class="toggle-open-label">See sizes</span>
-              <span class="toggle-close-label">Hide sizes</span>
+              <span class="toggle-open-label">{% ui "See sizes" %}</span>
+              <span class="toggle-close-label">{% ui "Hide sizes" %}</span>
               <span class="toggle-arrow" aria-hidden="true">⌄</span>
             </button>
 
@@ -136,10 +136,10 @@
 
               <div class="size-matrix" role="table" aria-label="{{ card.item_name }} {{ card.color_name }} size stock">
               <div class="size-matrix-head" role="row">
-                <span>Size</span>
-                <span>Available</span>
-                <span>In Process</span>
-                <span>Total</span>
+                <span>{% ui "Size" %}</span>
+                <span>{% ui "Available" %}</span>
+                <span>{% ui "In Process" %}</span>
+                <span>{% ui "Total" %}</span>
                 <span></span>
               </div>
 
@@ -167,37 +167,37 @@
                   >↗</a>
                 </div>
               {% empty %}
-                <div class="empty-size">No sizes</div>
+                <div class="empty-size">{% ui "No sizes" %}</div>
               {% endfor %}
             </div>
 
             <div class="totals-row">
               <div class="metric metric-available">
-                <div class="metric-label">Available</div>
+                <div class="metric-label">{% ui "Available" %}</div>
                 <div class="metric-value {% if card.available_qty < 0 %}negative-stock{% endif %}">
                   {{ card.available_qty|floatformat:0 }}
                 </div>
               </div>
 
               <div class="metric metric-progress">
-                <div class="metric-label">In Proc.</div>
+                <div class="metric-label">{% ui "In Proc." %}</div>
                 <div class="metric-value">{{ card.in_progress_qty|floatformat:0 }}</div>
               </div>
 
               <div class="metric metric-total">
-                <div class="metric-label">Total Stock</div>
+                <div class="metric-label">{% ui "Total Stock" %}</div>
                 <div class="metric-value">{{ card.total_qty|floatformat:0 }}</div>
               </div>
             </div>
             </div>
           </div>
         {% empty %}
-          <div class="empty-block">No inventory found for this style.</div>
+          <div class="empty-block">{% ui "No inventory found for this style." %}</div>
         {% endfor %}
       </div>
     </section>
   {% empty %}
-    <div class="empty-main inventory-category inventory-category-cloth">No Shirt or Tote Bag inventory data found.</div>
+    <div class="empty-main inventory-category inventory-category-cloth">{% ui "No Shirt or Tote Bag inventory data found." %}</div>
   {% endfor %}
 
   <!-- =========================
@@ -206,12 +206,12 @@
   <section class="material-section inventory-category inventory-category-material">
     <div class="section-head">
       <div class="section-title-row">
-        <h2>Printing Material</h2>
-        <span class="count-pill">{{ materials|length }} item{{ materials|length|pluralize }}</span>
+        <h2>{% ui "Printing Material" %}</h2>
+        <span class="count-pill">{{ materials|length }} {% ui "item" %}{{ materials|length|pluralize }}</span>
       </div>
 
       <div class="section-actions">
-        <a href="{% url 'material_usage' %}" class="btn-light small-btn">Stock Out</a>
+        <a href="{% url 'material_usage' %}" class="btn-light small-btn">{% ui "Stock Out" %}</a>
       </div>
     </div>
 
@@ -223,22 +223,22 @@
               <img src="{{ material.image.url }}" alt="{{ material.name }}" class="material-image">
             {% else %}
               <div class="material-no-image">
-                <span>No Image</span>
+                <span>{% ui "No Image" %}</span>
               </div>
             {% endif %}
           </div>
 
-          <div class="material-info"><button type="button" class="drag-grip material-grip" aria-label="Drag to reorder" title="Drag to reorder">⋮⋮</button>
+          <div class="material-info"><button type="button" class="drag-grip material-grip" aria-label="{% ui "Drag to reorder" %}" title="{% ui "Drag to reorder" %}">⋮⋮</button>
             <div class="top-meta-row">
               <span class="item-code">{{ material.code }}</span>
-              <span class="material-type">{{ material.get_item_type_display }}</span>
+              <span class="material-type">{{ material.get_item_type_display|ui }}</span>
             </div>
 
             <h3>{{ material.name }}</h3>
 
             <div class="material-stock-box">
               <div>
-                <div class="metric-label">Stock</div>
+                <div class="metric-label">{% ui "Stock" %}</div>
                 <div class="material-stock-number">
                   {{ material.stock_qty|floatformat:0 }}
                   {% if material.unit %}
@@ -248,22 +248,22 @@
               </div>
 
               {% if material.stock_qty <= 0 %}
-                <span class="out-pill">OUT</span>
+                <span class="out-pill">{% ui "OUT" %}</span>
               {% endif %}
             </div>
 
             <div class="material-actions">
               <a href="{% url 'stock_ledger_list' %}?item={{ material.id }}&from_correct=1" class="mini-btn mini-ledger">
-                📒 Ledger
+                {% ui "📒 Ledger" %}
               </a>
               <a href="{% url 'stock_ledger_list' %}?item={{ material.id }}" class="mini-btn">
-                All History
+                {% ui "All History" %}
               </a>
             </div>
           </div>
         </div>
       {% empty %}
-        <div class="empty-block">No material inventory found.</div>
+        <div class="empty-block">{% ui "No material inventory found." %}</div>
       {% endfor %}
     </div>
   </section>
@@ -275,12 +275,12 @@
   <section class="fabric-section inventory-category inventory-category-fabric" data-category="fabric">
     <div class="section-head">
       <div class="section-title-row">
-        <h2>Fabric</h2>
-        <span class="count-pill">{{ fabric_groups|length }} type{{ fabric_groups|length|pluralize }}</span>
+        <h2>{% ui "Fabric" %}</h2>
+        <span class="count-pill">{{ fabric_groups|length }} {% ui "type" %}{{ fabric_groups|length|pluralize }}</span>
       </div>
       <div class="section-actions">
         {% if perms.production.add_fabricreceipt %}
-          <a href="{% url 'production_fabric_receive' %}" class="btn-light small-btn">+ Receive Fabric</a>
+          <a href="{% url 'production_fabric_receive' %}" class="btn-light small-btn">{% ui "+ Receive Fabric" %}</a>
         {% endif %}
       </div>
     </div>
@@ -289,10 +289,10 @@
       {% for fabric in fabric_groups %}
       <article class="fabric-card draggable-item" draggable="false" data-order-key="fabric-{{ fabric.fabric_name|slugify }}">
         <button type="button" class="fabric-card-head" aria-expanded="false">
-          <span class="drag-handle" title="Drag to reorder">⋮⋮</span>
+          <span class="drag-handle" title="{% ui "Drag to reorder" %}">⋮⋮</span>
           <span>
             <strong>{{ fabric.fabric_name }}</strong>
-            <small>{{ fabric.roll_count }} available roll{{ fabric.roll_count|pluralize }} · {{ fabric.remaining_total|floatformat:"-3" }} remaining</small>
+            <small>{{ fabric.roll_count }} {% ui "available roll" %}{{ fabric.roll_count|pluralize }} · {{ fabric.remaining_total|floatformat:"-3" }} {% ui "remaining" %}</small>
           </span>
           <span class="expand-icon">⌄</span>
         </button>
@@ -305,18 +305,18 @@
                 <span class="drag-handle">⋮⋮</span>
                 <span class="color-dot" style="background:{{ color_group.color.hex_code|default:'#D1D5DB' }}"></span>
                 <strong>{{ color_group.color.name }}</strong>
-                <span>{{ color_group.roll_count }} roll{{ color_group.roll_count|pluralize }} · {{ color_group.remaining_total|floatformat:"-3" }}</span>
+                <span>{{ color_group.roll_count }} {% ui "roll" %}{{ color_group.roll_count|pluralize }} · {{ color_group.remaining_total|floatformat:"-3" }}</span>
               </div>
               <div class="fabric-roll-list sortable-zone" data-sort-zone="fabric-rolls-{{ fabric.fabric_name|slugify }}-{{ color_group.color.id }}">
                 {% if color_group.full_count %}
                   <div class="fabric-roll-row combined-full-row">
                     <span class="drag-handle">⋮⋮</span>
-                    <strong>Full Rolls</strong>
+                    <strong>{% ui "Full Rolls" %}</strong>
                     <span>{{ color_group.full_rolls.0.receipt.supplier|default:"-" }}</span>
-                    <span>{{ color_group.full_count }} roll{{ color_group.full_count|pluralize }}</span>
-                    <span class="roll-status status-full">Full</span>
+                    <span>{{ color_group.full_count }} {% ui "roll" %}{{ color_group.full_count|pluralize }}</span>
+                    <span class="roll-status status-full">{% ui "Full" %}</span>
                     {% if perms.production.change_fabricreceipt and color_group.full_rolls.0 %}
-                      <a href="{% url 'production_fabric_receipt_edit' color_group.full_rolls.0.receipt_id %}" class="mini-btn">Receipt</a>
+                      <a href="{% url 'production_fabric_receipt_edit' color_group.full_rolls.0.receipt_id %}" class="mini-btn">{% ui "Receipt" %}</a>
                     {% endif %}
                   </div>
                 {% endif %}
@@ -324,29 +324,29 @@
                 {% for roll in color_group.partial_rolls %}
                   <div class="fabric-roll-row draggable-item" draggable="false" data-order-key="fabric-roll-{{ roll.id }}">
                     <span class="drag-handle">⋮⋮</span>
-                    <strong>Partial Roll {{ forloop.counter }}</strong>
+                    <strong>{% ui "Partial Roll" %} {{ forloop.counter }}</strong>
                     <span>{{ roll.receipt.supplier|default:"-" }}</span>
-                    <span>{{ roll.remaining_qty|floatformat:"-3" }} roll</span>
-                    <span class="roll-status status-partial">Partial</span>
+                    <span>{{ roll.remaining_qty|floatformat:"-3" }} {% ui "roll" %}</span>
+                    <span class="roll-status status-partial">{% ui "Partial" %}</span>
                     {% if perms.production.change_fabricreceipt %}
-                      <a href="{% url 'production_fabric_receipt_edit' roll.receipt_id %}" class="mini-btn">Detail</a>
+                      <a href="{% url 'production_fabric_receipt_edit' roll.receipt_id %}" class="mini-btn">{% ui "Detail" %}</a>
                     {% endif %}
                   </div>
                 {% empty %}
                   {% if not color_group.full_count %}
-                    <div class="empty-size">No rolls</div>
+                    <div class="empty-size">{% ui "No rolls" %}</div>
                   {% endif %}
                 {% endfor %}
               </div>
             </div>
           {% empty %}
-            <div class="empty-size">No colors</div>
+            <div class="empty-size">{% ui "No colors" %}</div>
           {% endfor %}
           </div>
         </div>
       </article>
       {% empty %}
-        <div class="empty-block">No fabric rolls found.</div>
+        <div class="empty-block">{% ui "No fabric rolls found." %}</div>
       {% endfor %}
     </div>
   </section>
@@ -358,7 +358,7 @@
   <section class="batch-section" hidden aria-hidden="true">
     <div class="section-head">
       <div class="section-title-row">
-        <h2>Batch List</h2>
+        <h2>{% ui "Batch List" %}</h2>
       </div>
     </div>
 
@@ -367,12 +367,12 @@
         <table class="batch-table">
           <thead>
             <tr>
-              <th>Batch No</th>
-              <th>Supplier</th>
-              <th>Created By</th>
-              <th>Received Date</th>
-              <th class="text-end">Total Cloth</th>
-              <th class="text-end">Action</th>
+              <th>{% ui "Batch No" %}</th>
+              <th>{% ui "Supplier" %}</th>
+              <th>{% ui "Created By" %}</th>
+              <th>{% ui "Received Date" %}</th>
+              <th class="text-end">{% ui "Total Cloth" %}</th>
+              <th class="text-end">{% ui "Action" %}</th>
             </tr>
           </thead>
 
@@ -389,12 +389,12 @@
                 <td>{{ batch.received_date|date:"d/m/Y" }}</td>
                 <td class="text-end">{{ batch.total_cloth|floatformat:0 }}</td>
                 <td class="text-end">
-                  <a href="{% url 'inventory_batch_detail' batch.id %}" class="table-action">View</a>
+                  <a href="{% url 'inventory_batch_detail' batch.id %}" class="table-action">{% ui "View" %}</a>
                 </td>
               </tr>
             {% empty %}
               <tr>
-                <td colspan="6" class="empty-td">No batches found.</td>
+                <td colspan="6" class="empty-td">{% ui "No batches found." %}</td>
               </tr>
             {% endfor %}
           </tbody>

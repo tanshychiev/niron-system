@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 
 {% block page_title %}{{ order.order_no }}{% endblock %}
-{% block page_subtitle %}Production detail grouped by design{% endblock %}
+{% block page_subtitle %}{% ui "Production detail grouped by design" %}{% endblock %}
 
 {% block top_actions %}
-<a href="{% url 'production_list' %}" class="btn btn-light">Back to Production</a>
+<a href="{% url 'production_list' %}" class="btn btn-light">{% ui "Back to Production" %}</a>
 {% endblock %}
 
 {% block content %}
@@ -17,27 +17,27 @@
 
         <div class="detail-badges">
             {% if order.status == "PENDING" %}
-                <span class="status-pill status-yellow">Pending</span>
+                <span class="status-pill status-yellow">{% ui "Pending" %}</span>
             {% elif order.status == "PROCESSING" %}
-                <span class="status-pill status-blue">Processing</span>
+                <span class="status-pill status-blue">{% ui "Processing" %}</span>
             {% elif order.status == "DONE" %}
-                <span class="status-pill status-green">Done</span>
+                <span class="status-pill status-green">{% ui "Done" %}</span>
             {% elif order.status == "CANCEL" or order.status == "CANCELLED" %}
-                <span class="status-pill status-red">Cancel</span>
+                <span class="status-pill status-red">{% ui "Cancel" %}</span>
             {% else %}
-                <span class="status-pill status-gray">{{ order.status }}</span>
+                <span class="status-pill status-gray">{{ order.status|ui }}</span>
             {% endif %}
         </div>
     </div>
 
     <div class="detail-grid">
         <div class="info-mini-card">
-            <div class="mini-label">Phone</div>
+            <div class="mini-label">{% ui "Phone" %}</div>
             <div class="mini-value">{{ order.phone|default:"-" }}</div>
         </div>
 
         <div class="info-mini-card">
-            <div class="mini-label">Deadline</div>
+            <div class="mini-label">{% ui "Deadline" %}</div>
             <div class="mini-value">
                 {% if order.deadline %}
                     {{ order.deadline|date:"Y-m-d" }}
@@ -48,11 +48,11 @@
         </div>
 
         <div class="info-mini-card">
-            <div class="mini-label">Time Left</div>
+            <div class="mini-label">{% ui "Time Left" %}</div>
             <div class="mini-value">
                 {% if order.deadline %}
                     {% if order.deadline < now %}
-                        <span class="text-red">Overdue</span>
+                        <span class="text-red">{% ui "Overdue" %}</span>
                     {% else %}
                         {{ order.deadline|timeuntil }}
                     {% endif %}
@@ -63,13 +63,13 @@
         </div>
 
         <div class="info-mini-card">
-    <div class="mini-label">Progress</div>
-    <div class="mini-value">{{ done_pcs|floatformat:2 }} / {{ total_pcs|floatformat:2 }} pcs</div>
+    <div class="mini-label">{% ui "Progress" %}</div>
+    <div class="mini-value">{{ done_pcs|floatformat:2 }} / {{ total_pcs|floatformat:2 }} {% ui "pcs" %}</div>
 </div>
 
 <div class="info-mini-card">
-    <div class="mini-label">Remaining</div>
-    <div class="mini-value">{{ remaining_pcs|floatformat:2 }} pcs</div>
+    <div class="mini-label">{% ui "Remaining" %}</div>
+    <div class="mini-value">{{ remaining_pcs|floatformat:2 }} {% ui "pcs" %}</div>
 </div>
     </div>
 
@@ -78,14 +78,14 @@
         <form method="post" action="{% url 'production_update' order.pk %}">
             {% csrf_token %}
             <button type="submit" name="complete_all" value="1" class="btn-success-modern">
-                Complete All
+                {% ui "Complete All" %}
             </button>
         </form>
 
-        <form method="post" action="{% url 'production_update' order.pk %}" onsubmit="return confirm('Are you sure you want to cancel this order?');">
+        <form method="post" action="{% url 'production_update' order.pk %}" onsubmit="return confirm('{% ui "Are you sure you want to cancel this order?" %}');">
             {% csrf_token %}
             <button type="submit" name="cancel_order" value="1" class="btn-danger-modern">
-                Cancel Order
+                {% ui "Cancel Order" %}
             </button>
         </form>
     </div>
@@ -93,7 +93,7 @@
 </div>
 
 <div class="card">
-    <h2 class="section-title">Designs For Production</h2>
+    <h2 class="section-title">{% ui "Designs For Production" %}</h2>
 
     <div class="production-design-stack">
         {% for design in order.designs.all %}
@@ -107,15 +107,15 @@
                 </div>
 
                 <div class="production-design-summary">
-                    <div class="summary-chip">PCS {{ design.total_pcs }}</div>
-                    <div class="summary-chip">Done {{ design.done_pcs }}</div>
-                    <div class="summary-chip">Remain {{ design.remaining_pcs }}</div>
+                    <div class="summary-chip">{% ui "PCS" %} {{ design.total_pcs }}</div>
+                    <div class="summary-chip">{% ui "Done" %} {{ design.done_pcs }}</div>
+                    <div class="summary-chip">{% ui "Remain" %} {{ design.remaining_pcs }}</div>
                 </div>
             </div>
 
             <div class="production-design-grid">
                 <div class="production-image-box">
-                    <div class="production-box-title">Design Images</div>
+                    <div class="production-box-title">{% ui "Design Images" %}</div>
                     <div class="production-image-grid">
                         {% for img in design.files.all %}
                         <div class="production-image-card">
@@ -123,37 +123,37 @@
                                 src="{{ img.image.url }}"
                                 data-src="{{ img.image.url }}"
                                 class="design-preview-img"
-                                alt="Design image"
+                                alt="{% ui "Design image" %}"
                             >
                         </div>
                         {% empty %}
-                        <div class="empty-note">No design files uploaded.</div>
+                        <div class="empty-note">{% ui "No design files uploaded." %}</div>
                         {% endfor %}
                     </div>
                 </div>
 
                 <div class="production-item-box">
-                    <div class="production-box-title">Items Progress</div>
+                    <div class="production-box-title">{% ui "Items Progress" %}</div>
 
                     <div class="table-wrap">
                         <table class="production-table">
                             <thead>
                                 <tr>
-                                    <th>Mode</th>
-                                    <th>Description</th>
-                                    <th>Item</th>
-                                    <th>Color</th>
-                                    <th>Size</th>
-                                    <th>Ordered</th>
-                                    <th>Done</th>
-                                    <th>Remaining</th>
-                                    <th>Update</th>
+                                    <th>{% ui "Mode" %}</th>
+                                    <th>{% ui "Description" %}</th>
+                                    <th>{% ui "Item" %}</th>
+                                    <th>{% ui "Color" %}</th>
+                                    <th>{% ui "Size" %}</th>
+                                    <th>{% ui "Ordered" %}</th>
+                                    <th>{% ui "Done" %}</th>
+                                    <th>{% ui "Remaining" %}</th>
+                                    <th>{% ui "Update" %}</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {% for item in design.items.all %}
                                 <tr>
-                                    <td>{{ item.get_item_mode_display }}</td>
+                                    <td>{{ item.get_item_mode_display|ui }}</td>
                                     <td>{{ item.description|default:"-" }}</td>
                                     <td>
                                         {% if item.item_mode == "FILM" %}
@@ -172,18 +172,18 @@
                                         <form method="post" action="{% url 'production_update' order.pk %}" class="update-inline-form">
                                             {% csrf_token %}
                                             <input type="hidden" name="item_id" value="{{ item.pk }}">
-                                            <input type="number" step="0.01" name="qty_done" placeholder="qty" required>
-                                            <input type="text" name="remark" placeholder="remark">
-                                            <button type="submit" class="btn btn-primary">Save</button>
+                                            <input type="number" step="0.01" name="qty_done" placeholder="{% ui "qty" %}" required>
+                                            <input type="text" name="remark" placeholder="{% ui "remark" %}">
+                                            <button type="submit" class="btn btn-primary">{% ui "Save" %}</button>
                                         </form>
                                         {% else %}
-                                        <span class="status-pill status-green">Done</span>
+                                        <span class="status-pill status-green">{% ui "Done" %}</span>
                                         {% endif %}
                                     </td>
                                 </tr>
                                 {% empty %}
                                 <tr>
-                                    <td colspan="9">No items in this design.</td>
+                                    <td colspan="9">{% ui "No items in this design." %}</td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
@@ -193,22 +193,22 @@
             </div>
         </div>
         {% empty %}
-        <div class="empty-note">No designs found.</div>
+        <div class="empty-note">{% ui "No designs found." %}</div>
         {% endfor %}
     </div>
 </div>
 
 <div class="card">
-    <h2 class="section-title">Progress History</h2>
+    <h2 class="section-title">{% ui "Progress History" %}</h2>
     <div class="table-wrap">
         <table class="production-table">
             <thead>
                 <tr>
-                    <th>Design</th>
-                    <th>Item</th>
-                    <th>Qty Done</th>
-                    <th>Remark</th>
-                    <th>Date</th>
+                    <th>{% ui "Design" %}</th>
+                    <th>{% ui "Item" %}</th>
+                    <th>{% ui "Qty Done" %}</th>
+                    <th>{% ui "Remark" %}</th>
+                    <th>{% ui "Date" %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -240,7 +240,7 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="5">No progress history yet.</td>
+                    <td colspan="5">{% ui "No progress history yet." %}</td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -253,7 +253,7 @@
         <div style="position:absolute;top:-54px;right:0;display:flex;gap:10px;">
             <button type="button" class="btn btn-light" id="zoomOutBtn">-</button>
             <button type="button" class="btn btn-light" id="zoomInBtn">+</button>
-            <button type="button" class="btn btn-primary" id="closeModalBtn">Close</button>
+            <button type="button" class="btn btn-primary" id="closeModalBtn">{% ui "Close" %}</button>
         </div>
 
         <div id="imageModalInner" style="max-width:95vw;max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:12px;">

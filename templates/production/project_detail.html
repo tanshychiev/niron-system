@@ -13,7 +13,7 @@ function changeRollCount(button, delta){
 </script>
 
 {% endblock %}
-{% block page_subtitle %}Production processing
+{% block page_subtitle %}{% ui "Production processing" %}
 <script>
 function changeRollCount(button, delta){
   const box = button.closest('.roll-stepper');
@@ -716,7 +716,7 @@ function changeRollCount(button, delta){
           <div class="meta-line">
             <span>{{ project.fabric_type }}</span>
             <span>•</span>
-            <span>{{ project.finished_item.get_sample_style_display }}</span>
+            <span>{{ project.finished_item.get_sample_style_display|ui }}</span>
           </div>
           <div class="color-list" style="margin-top:9px">
             {% for row in color_rows %}
@@ -752,55 +752,55 @@ function changeRollCount(button, delta){
           <div class="product-color-preview">
             <div class="inventory-shirt-shape" style="--shirt-color:#222222;"></div>
           </div>
-          <div class="product-color-name">No colour</div>
+          <div class="product-color-name">{% ui "No colour" %}</div>
         </div>
       {% endfor %}
           </div>
         </div>
 
         <div class="project-status-card status-{{ project.status|lower }}">
-          <span class="project-status-label">Current status</span>
+          <span class="project-status-label">{% ui "Current status" %}</span>
           <strong>
-            {% if not project.cutting_is_complete %}Cutting Open
-            {% else %}{{ project.get_status_display }}{% endif %}
+            {% if not project.cutting_is_complete %}{% ui "Cutting Open" %}
+            {% else %}{{ project.get_status_display|ui }}{% endif %}
           </strong>
           <small>
-            {% if project.status == "DRAFT" %}Choose fabric to begin
-            {% elif not project.cutting_is_complete %}Cutting open · save and send partial batches
-            {% elif project.status == "CUTTING" %}Cutting open
-            {% elif project.status == "CUT_COMPLETE" %}Ready to send to sewer
-            {% elif project.status == "SENT" %}Waiting for sewing return
-            {% elif project.status == "PARTIAL_RETURN" %}Partially received
-            {% elif project.status == "COMPLETED" %}Production finished
-            {% else %}Production in progress{% endif %}
+            {% if project.status == "DRAFT" %}{% ui "Choose fabric to begin" %}
+            {% elif not project.cutting_is_complete %}{% ui "Cutting open · save and send partial batches" %}
+            {% elif project.status == "CUTTING" %}{% ui "Cutting open" %}
+            {% elif project.status == "CUT_COMPLETE" %}{% ui "Ready to send to sewer" %}
+            {% elif project.status == "SENT" %}{% ui "Waiting for sewing return" %}
+            {% elif project.status == "PARTIAL_RETURN" %}{% ui "Partially received" %}
+            {% elif project.status == "COMPLETED" %}{% ui "Production finished" %}
+            {% else %}{% ui "Production in progress" %}{% endif %}
           </small>
         </div>
       </div>
       <div class="summary-grid production-stage-summary">
         <div class="metric stage-plan">
-          <span>Plan</span>
+          <span>{% ui "Plan" %}</span>
           <strong>{{ project_plan_total }}</strong>
-          <small>target pieces</small>
+          <small>{% ui "target pieces" %}</small>
         </div>
         <div class="metric stage-cut">
-          <span>Cut</span>
+          <span>{% ui "Cut" %}</span>
           <strong>{{ project_cut_total }}</strong>
-          <small>{% if cut_variance > 0 %}+{{ cut_variance }} over plan{% elif cut_variance < 0 %}{{ cut_variance }} under plan{% else %}on plan{% endif %}</small>
+          <small>{% if cut_variance > 0 %}+{{ cut_variance }} {% ui "over plan" %}{% elif cut_variance < 0 %}{{ cut_variance }} {% ui "under plan" %}{% else %}{% ui "on plan" %}{% endif %}</small>
         </div>
         <div class="metric stage-ready">
-          <span>Ready to Send</span>
+          <span>{% ui "Ready to Send" %}</span>
           <strong>{{ remaining_to_send }}</strong>
-          <small>{{ project_sent_total }} already sent</small>
+          <small>{{ project_sent_total }} {% ui "already sent" %}</small>
         </div>
         <div class="metric stage-sewing">
-          <span>With Sewer</span>
+          <span>{% ui "With Sewer" %}</span>
           <strong>{{ waiting_from_sewer }}</strong>
-          <small>waiting to receive</small>
+          <small>{% ui "waiting to receive" %}</small>
         </div>
         <div class="metric stage-finished">
-          <span>Finished Stock</span>
+          <span>{% ui "Finished Stock" %}</span>
           <strong>{{ project_done_total }}</strong>
-          <small>added to inventory</small>
+          <small>{% ui "added to inventory" %}</small>
         </div>
       </div>
       <div class="progress-line"><span style="width:{% widthratio project_done_total project_plan_total 100 %}%"></span></div>
@@ -814,19 +814,19 @@ function changeRollCount(button, delta){
     <div style="display:flex;gap:10px">
       <span class="step-no">1</span>
       <div>
-        <h2>Choose fabric</h2>
+        <h2>{% ui "Choose fabric" %}</h2>
         <div class="sub">
-          Choose fabric for each colour. Each click adds one available roll.
+          {% ui "Choose fabric for each colour. Each click adds one available roll." %}
         </div>
       </div>
     </div>
   </div>
 
   <div class="material-selection-summary" id="materialSelectionSummary">
-    <span class="material-summary-label">MATERIAL SUMMARY</span>
-    <strong><span id="totalFabricRolls">0</span> Fabric Rolls</strong>
+    <span class="material-summary-label">{% ui "MATERIAL SUMMARY" %}</span>
+    <strong><span id="totalFabricRolls">0</span> {% ui "Fabric Rolls" %}</strong>
     <span class="material-summary-sep">•</span>
-    <strong><span id="totalBoribKg">0.000</span> KG Borib</strong>
+    <strong><span id="totalBoribKg">0.000</span> {% ui "KG Borib" %}</strong>
   </div>
 
   <div class="simple-fabric-list">
@@ -840,27 +840,27 @@ function changeRollCount(button, delta){
         </div>
 
         <div class="simple-fabric-availability">
-          <span>{{ row.available_count }} rolls available</span>
+          <span>{{ row.available_count }} {% ui "rolls available" %}</span>
           {% if row.partial_available %}
-            <span>• {{ row.partial_available }} partial</span>
+            <span>• {{ row.partial_available }} {% ui "partial" %}</span>
           {% endif %}
           {% if row.reserved_count %}
-            <span>• {{ row.reserved_count }} selected</span>
+            <span>• {{ row.reserved_count }} {% ui "selected" %}</span>
           {% endif %}
         </div>
 
         <div class="simple-borib-line">
           <div class="simple-borib-left">
-            <div class="simple-borib-badge">BORIB</div>
+            <div class="simple-borib-badge">{% ui "BORIB" %}</div>
             <span class="color-dot simple-borib-dot" style="display:inline-block;background:{{ row.pc.color.hex_code }}"></span>
             <div class="simple-borib-info">
-              <div class="simple-borib-name">{{ row.pc.color.name }} Borib</div>
-              <div class="simple-borib-available">Available <b>{{ row.borib_stock_kg|floatformat:"-3" }} KG</b></div>
-              <div class="simple-borib-row-summary"><b>{{ row.reserved_count|default:0 }}</b> Fabric Rolls <span>•</span> <b data-row-borib-summary>{{ row.borib_used_kg|floatformat:'-3' }}</b> KG Borib</div>
+              <div class="simple-borib-name">{{ row.pc.color.name }} {% ui "Borib" %}</div>
+              <div class="simple-borib-available">{% ui "Available" %} <b>{{ row.borib_stock_kg|floatformat:"-3" }} {% ui "KG" %}</b></div>
+              <div class="simple-borib-row-summary"><b>{{ row.reserved_count|default:0 }}</b> {% ui "Fabric Rolls" %} <span>•</span> <b data-row-borib-summary>{{ row.borib_used_kg|floatformat:'-3' }}</b> {% ui "KG Borib" %}</div>
             </div>
           </div>
           <div class="simple-borib-input">
-            <label for="boribTop{{ row.pc.id }}">USED</label>
+            <label for="boribTop{{ row.pc.id }}">{% ui "USED" %}</label>
             <div class="simple-borib-field">
               <input
                 id="boribTop{{ row.pc.id }}"
@@ -874,7 +874,7 @@ function changeRollCount(button, delta){
                 placeholder="0.000"
                 {% if project.cutting_is_complete %}readonly{% endif %}
               >
-              <span>KG</span>
+              <span>{% ui "KG" %}</span>
             </div>
           </div>
         </div>
@@ -892,7 +892,7 @@ function changeRollCount(button, delta){
               {% csrf_token %}
               <button type="submit"
                       class="remove-roll-btn"
-                      title="Remove roll">×</button>
+                      title="{% ui "Remove roll" %}">×</button>
             </form>
             {% endif %}
           </span>
@@ -907,9 +907,9 @@ function changeRollCount(button, delta){
               data-fabric-modal="fabricModal{{ row.pc.id }}"
               {% if row.available_count <= 0 %}disabled{% endif %}>
         {% if row.reserved_count %}
-          + Add Fabric
+          {% ui "+ Add Fabric" %}
         {% else %}
-          Choose Fabric
+          {% ui "Choose Fabric" %}
         {% endif %}
       </button>
 
@@ -919,22 +919,22 @@ function changeRollCount(button, delta){
         <div class="fabric-modal-dialog" role="dialog" aria-modal="true">
           <div class="fabric-modal-head">
             <div>
-              <h3>Choose Fabric Roll</h3>
+              <h3>{% ui "Choose Fabric Roll" %}</h3>
               <div class="sub">
-                {{ row.pc.color.name }} · {{ row.available_count }} available
+                {{ row.pc.color.name }} · {{ row.available_count }} {% ui "available" %}
               </div>
             </div>
             <button type="button"
                     class="fabric-modal-close"
                     data-close-fabric-modal
-                    aria-label="Close">×</button>
+                    aria-label="{% ui "Close" %}">×</button>
           </div>
 
           <div class="fabric-modal-filters fabric-modal-filters-3">
             <div class="fabric-filter-field">
-              <label>Supplier</label>
+              <label>{% ui "Supplier" %}</label>
               <select data-fabric-supplier-filter>
-                <option value="">All suppliers</option>
+                <option value="">{% ui "All suppliers" %}</option>
                 {% regroup row.available_rolls by receipt.supplier as supplier_groups %}
                 {% for supplier_group in supplier_groups %}
                   <option value="{{ supplier_group.grouper|default:'-'|lower }}">
@@ -945,26 +945,26 @@ function changeRollCount(button, delta){
             </div>
 
             <div class="fabric-filter-field">
-              <label>Roll Type</label>
+              <label>{% ui "Roll Type" %}</label>
               <select data-fabric-type-filter>
-                <option value="">All rolls</option>
-                <option value="FULL">Full roll</option>
-                <option value="PARTIAL">Partial roll</option>
+                <option value="">{% ui "All rolls" %}</option>
+                <option value="FULL">{% ui "Full roll" %}</option>
+                <option value="PARTIAL">{% ui "Partial roll" %}</option>
               </select>
             </div>
 
             <div class="fabric-filter-field fabric-code-search">
-              <label>Search Roll Code</label>
+              <label>{% ui "Search Roll Code" %}</label>
               <input type="search"
                      data-fabric-code-filter
-                     placeholder="Type roll code..."
+                     placeholder="{% ui "Type roll code..." %}"
                      autocomplete="off">
             </div>
           </div>
 
           <div class="fabric-modal-result-info">
-            <span><b data-fabric-visible-count>{{ row.available_count }}</b> matching roll(s)</span>
-            <span>Only suppliers with available stock are shown.</span>
+            <span><b data-fabric-visible-count>{{ row.available_count }}</b> {% ui "matching roll(s)" %}</span>
+            <span>{% ui "Only suppliers with available stock are shown." %}</span>
           </div>
 
           <div class="fabric-modal-roll-list">
@@ -985,9 +985,9 @@ function changeRollCount(button, delta){
                 <div class="fabric-roll-code-line">
                   <div class="fabric-roll-code">{{ roll.roll_code }}</div>
                   {% if roll.status == 'PARTIAL' or roll.available_qty < 1 %}
-                    <span class="fabric-roll-type-badge is-partial">PARTIAL</span>
+                    <span class="fabric-roll-type-badge is-partial">{% ui "PARTIAL" %}</span>
                   {% else %}
-                    <span class="fabric-roll-type-badge is-full">FULL</span>
+                    <span class="fabric-roll-type-badge is-full">{% ui "FULL" %}</span>
                   {% endif %}
                 </div>
                 <div class="fabric-roll-meta">
@@ -998,20 +998,20 @@ function changeRollCount(button, delta){
               </div>
 
               <div class="fabric-roll-kg">
-                <span>Available</span>
-                <strong>{{ roll.available_qty|floatformat:"-3" }} KG</strong>
-                <small>Remaining {{ roll.remaining_qty|floatformat:"-3" }} KG</small>
+                <span>{% ui "Available" %}</span>
+                <strong>{{ roll.available_qty|floatformat:"-3" }} {% ui "KG" %}</strong>
+                <small>{% ui "Remaining" %} {{ roll.remaining_qty|floatformat:"-3" }} {% ui "KG" %}</small>
               </div>
 
-              <span class="fabric-roll-select-label">Select</span>
+              <span class="fabric-roll-select-label">{% ui "Select" %}</span>
             </label>
             {% empty %}
-            <div class="fabric-modal-empty">No available fabric roll for this colour.</div>
+            <div class="fabric-modal-empty">{% ui "No available fabric roll for this colour." %}</div>
             {% endfor %}
           </div>
 
           <div class="fabric-modal-no-match" data-fabric-no-match hidden>
-            No roll matches this supplier / code.
+            {% ui "No roll matches this supplier / code." %}
           </div>
 
           <form method="post"
@@ -1025,11 +1025,11 @@ function changeRollCount(button, delta){
             <div class="fabric-modal-submit-info fabric-selected-summary">
               <div class="fabric-selected-roll-total">
                 <span data-fabric-selected-count>0</span>
-                <small>ROLLS SELECTED</small>
+                <small>{% ui "ROLLS SELECTED" %}</small>
               </div>
               <div class="fabric-selected-kg-total">
-                <strong><span data-fabric-selected-kg>0</span> KG</strong>
-                <small>TOTAL AVAILABLE</small>
+                <strong><span data-fabric-selected-kg>0</span> {% ui "KG" %}</strong>
+                <small>{% ui "TOTAL AVAILABLE" %}</small>
               </div>
             </div>
 
@@ -1037,20 +1037,20 @@ function changeRollCount(button, delta){
               <button type="button"
                       class="btn btn-light"
                       data-clear-fabric-selection>
-                Clear
+                {% ui "Clear" %}
               </button>
               <button type="submit"
                       class="btn btn-primary"
                       data-choose-selected-rolls
                       disabled>
-                Choose Selected Rolls
+                {% ui "Choose Selected Rolls" %}
               </button>
             </div>
           </form>
         </div>
       </div>
       {% else %}
-      <div class="simple-confirmed-label">Fabric confirmed</div>
+      <div class="simple-confirmed-label">{% ui "Fabric confirmed" %}</div>
       {% endif %}
     </div>
     {% endfor %}
@@ -1062,18 +1062,16 @@ function changeRollCount(button, delta){
     <div style="display:flex;gap:10px">
       <span class="step-no">2</span>
       <div>
-        <h2>Cut, save and send partially</h2>
-        <div class="sub">Actual Cut is the cumulative total. Save 50 now and send it. Later change it to 80, 100 or 120 and save again. The final total may be below or above the plan.</div>
+        <h2>{% ui "Cut, save and send partially" %}</h2>
+        <div class="sub">{% ui "Actual Cut is the cumulative total. Save 50 now and send it. Later change it to 80, 100 or 120 and save again. The final total may be below or above the plan." %}</div>
       </div>
     </div>
   </div>
 
   <div class="partial-cut-notice">
-    <strong>Example:</strong>
+    <strong>{% ui "Example:" %}</strong>
     <span>
-      Plan 100 → cut 50 → Save Partial Cut → send 50.
-      Later Actual Cut becomes 80 → save → send the next 30.
-      Final Actual Cut may be 90, 100 or 120.
+      {% ui "Plan 100 → cut 50 → Save Partial Cut → send 50. Later Actual Cut becomes 80 → save → send the next 30. Final Actual Cut may be 90, 100 or 120." %}
     </span>
   </div>
 
@@ -1088,17 +1086,17 @@ function changeRollCount(button, delta){
           <span>{{ row.pc.color.name }}</span>
         </div>
         <div class="cut-total">
-          <span class="cut-pill">Plan {{ row.plan_total }}</span>
-          <span class="cut-pill">Cut {{ row.cut_total }}</span>
+          <span class="cut-pill">{% ui "Plan" %} {{ row.plan_total }}</span>
+          <span class="cut-pill">{% ui "Cut" %} {{ row.cut_total }}</span>
           {% if row.variance_total > 0 %}
-            <span class="cut-pill variance-over">Over +{{ row.variance_total }}</span>
+            <span class="cut-pill variance-over">{% ui "Over +" %}{{ row.variance_total }}</span>
           {% elif row.variance_total < 0 %}
-            <span class="cut-pill variance-under">Under {{ row.variance_total }}</span>
+            <span class="cut-pill variance-under">{% ui "Under" %} {{ row.variance_total }}</span>
           {% else %}
-            <span class="cut-pill variance-match">On plan</span>
+            <span class="cut-pill variance-match">{% ui "On plan" %}</span>
           {% endif %}
-          <span class="cut-pill">Sent {{ row.sent_total }}</span>
-          <span class="cut-pill">Finished {{ row.done_total }}</span>
+          <span class="cut-pill">{% ui "Sent" %} {{ row.sent_total }}</span>
+          <span class="cut-pill">{% ui "Finished" %} {{ row.done_total }}</span>
         </div>
       </div>
 
@@ -1109,12 +1107,12 @@ function changeRollCount(button, delta){
           <div class="cut-size-name">{{ x.size.name }}</div>
 
           <div class="cut-stat">
-            <span>Planned</span>
+            <span>{% ui "Planned" %}</span>
             <strong>{{ x.planned }}</strong>
           </div>
 
           <div class="cut-input-wrap">
-            <label>Actual cut</label>
+            <label>{% ui "Actual cut" %}</label>
             <input
               type="number"
               min="0"
@@ -1125,12 +1123,12 @@ function changeRollCount(button, delta){
           </div>
 
           <div class="cut-stat">
-            <span>Sent</span>
+            <span>{% ui "Sent" %}</span>
             <strong>{{ x.sent }}</strong>
           </div>
 
           <div class="cut-stat">
-            <span>Finished</span>
+            <span>{% ui "Finished" %}</span>
             <strong>{{ x.done }}</strong>
           </div>
 
@@ -1146,14 +1144,13 @@ function changeRollCount(button, delta){
         {% if not project.cutting_is_complete %}
         <div class="fabric-return-card total-return-card">
           <div>
-            <strong>Total {{ row.pc.color.name }} fabric remaining</strong>
+            <strong>{% ui "Total" %} {{ row.pc.color.name }} {% ui "fabric remaining" %}</strong>
             <div class="sub">
-              Enter one total for all {{ row.reserved_count }} selected roll{{ row.reserved_count|pluralize }}.
-              Example: 0.5 means only half a roll returns to fabric stock in total.
+              {% ui "Enter one total for all" %} {{ row.reserved_count }} {% ui "selected roll" %}{{ row.reserved_count|pluralize }}{% ui ". Example: 0.5 means only half a roll returns to fabric stock in total." %}
             </div>
           </div>
           <div class="field">
-            <label>Total remaining</label>
+            <label>{% ui "Total remaining" %}</label>
             <input
               type="number"
               step="0.001"
@@ -1167,17 +1164,16 @@ function changeRollCount(button, delta){
         {% else %}
         <div class="fabric-return-card total-return-card confirmed-fabric-card">
           <div>
-            <strong>{{ row.pc.color.name }} fabric already confirmed</strong>
+            <strong>{{ row.pc.color.name }} {% ui "fabric already confirmed" %}</strong>
             <div class="sub">
-              Current fabric returned to stock:
-              <strong>{{ row.returned_total|floatformat:'-3' }} roll</strong>.
-              Change the amount below only when the original remaining quantity was entered incorrectly.
+              {% ui "Current fabric returned to stock:" %}
+              <strong>{{ row.returned_total|floatformat:'-3' }} {% ui "roll" %}</strong>{% ui ". Change the amount below only when the original remaining quantity was entered incorrectly." %}
             </div>
           </div>
 
           <div class="fabric-correction-form">
             <div class="field">
-              <label>Correct total remaining</label>
+              <label>{% ui "Correct total remaining" %}</label>
               <input
                 type="number"
                 step="0.001"
@@ -1196,9 +1192,9 @@ function changeRollCount(button, delta){
               value="{{ row.pc.id }}"
               formaction="{% url 'production_project_update_fabric_remaining' project.id %}"
               formmethod="post"
-              onclick="return confirm('Update the confirmed fabric remaining and adjust fabric stock?');"
+              onclick="return confirm('{% ui "Update the confirmed fabric remaining and adjust fabric stock?" %}');"
             >
-              Update Remaining
+              {% ui "Update Remaining" %}
             </button>
           </div>
         </div>
@@ -1210,8 +1206,8 @@ function changeRollCount(button, delta){
     {% if not project.cutting_is_complete and project.status != 'COMPLETED' and project.status != 'CANCELLED' %}
     <div class="cutting-action-bar">
       <div class="cutting-action-help">
-        <strong>Still cutting?</strong>
-        <span>Save the partial quantity first, then send it to the sewer.</span>
+        <strong>{% ui "Still cutting?" %}</strong>
+        <span>{% ui "Save the partial quantity first, then send it to the sewer." %}</span>
       </div>
 
       <div class="cutting-action-buttons">
@@ -1221,7 +1217,7 @@ function changeRollCount(button, delta){
           formaction="{% url 'production_project_save_cut_sizes' project.id %}"
           formmethod="post"
         >
-          Save Partial Cut
+          {% ui "Save Partial Cut" %}
         </button>
 
         <button
@@ -1229,21 +1225,21 @@ function changeRollCount(button, delta){
           class="btn btn-primary finish-cutting-btn"
           id="openFinishCuttingModal"
         >
-          Finish Cutting
+          {% ui "Finish Cutting" %}
         </button>
       </div>
     </div>
     {% else %}
     <div class="cutting-complete-notice">
-      <strong>Cutting finished</strong>
+      <strong>{% ui "Cutting finished" %}</strong>
       <span>
-        Final actual cut: {{ project_cut_total }} pcs
+        {% ui "Final actual cut:" %} {{ project_cut_total }} {% ui "pcs" %}
         {% if cut_variance > 0 %}
-          · {{ cut_variance }} over plan
+          · {{ cut_variance }} {% ui "over plan" %}
         {% elif cut_variance < 0 %}
-          · {{ cut_variance|stringformat:"d"|slice:"1:" }} under plan
+          · {{ cut_variance|stringformat:"d"|slice:"1:" }} {% ui "under plan" %}
         {% else %}
-          · exactly on plan
+          {% ui "· exactly on plan" %}
         {% endif %}
       </span>
     </div>
@@ -1254,28 +1250,27 @@ function changeRollCount(button, delta){
 <div class="finish-modal-backdrop" id="finishCuttingModal" hidden>
   <div class="finish-modal" role="dialog" aria-modal="true" aria-labelledby="finishCuttingTitle">
     <div class="finish-modal-icon">!</div>
-    <h3 id="finishCuttingTitle">Finish cutting now?</h3>
+    <h3 id="finishCuttingTitle">{% ui "Finish cutting now?" %}</h3>
     <p>
-      Confirm only when no more pieces will be cut for this project.
-      The remaining saved cut pieces can still be sent to the sewer afterward.
+      {% ui "Confirm only when no more pieces will be cut for this project. The remaining saved cut pieces can still be sent to the sewer afterward." %}
     </p>
 
     <div class="finish-modal-summary">
-      <div><span>Plan</span><strong>{{ project_plan_total }}</strong></div>
-      <div><span>Actual cut</span><strong>{{ project_cut_total }}</strong></div>
+      <div><span>{% ui "Plan" %}</span><strong>{{ project_plan_total }}</strong></div>
+      <div><span>{% ui "Actual cut" %}</span><strong>{{ project_cut_total }}</strong></div>
       <div>
-        <span>Difference</span>
+        <span>{% ui "Difference" %}</span>
         <strong>{% if cut_variance > 0 %}+{{ cut_variance }}{% else %}{{ cut_variance }}{% endif %}</strong>
       </div>
     </div>
 
     <div class="finish-modal-warning">
-      Before finishing, record the fabric rolls used, the total fabric remaining, and Borib used (KG) for every colour with cut pieces. Remaining fabric will return to stock and cutting inputs will lock.
+      {% ui "Before finishing, record the fabric rolls used, the total fabric remaining, and Borib used (KG) for every colour with cut pieces. Remaining fabric will return to stock and cutting inputs will lock." %}
     </div>
 
     <div class="finish-modal-actions">
       <button type="button" class="btn btn-light" id="cancelFinishCutting">
-        Continue Cutting
+        {% ui "Continue Cutting" %}
       </button>
       <button
         type="submit"
@@ -1285,7 +1280,7 @@ function changeRollCount(button, delta){
         formaction="{% url 'production_project_confirm_cutting' project.id %}"
         formmethod="post"
       >
-        Yes, Finish Cutting
+        {% ui "Yes, Finish Cutting" %}
       </button>
     </div>
   </div>
@@ -1296,9 +1291,9 @@ function changeRollCount(button, delta){
     <div style="display:flex;gap:10px">
       <span class="step-no">3</span>
       <div>
-        <h2>Send to sewer</h2>
+        <h2>{% ui "Send to sewer" %}</h2>
         <div class="sub">
-          Choose the sewer only once. Later partial sends use the same sewer and the same colour batch.
+          {% ui "Choose the sewer only once. Later partial sends use the same sewer and the same colour batch." %}
         </div>
       </div>
     </div>
@@ -1313,39 +1308,39 @@ function changeRollCount(button, delta){
     <div class="shared-sewer-header">
       <div class="field">
         {% if project_sewer %}
-          <label>Sewer for this project</label>
+          <label>{% ui "Sewer for this project" %}</label>
           <div class="fixed-project-sewer">
             <span class="fixed-project-sewer-icon">✓</span>
             <span>
               <strong>{{ project_sewer.name }}</strong>
-              <small>Same sewer for every partial send</small>
+              <small>{% ui "Same sewer for every partial send" %}</small>
             </span>
           </div>
           <input type="hidden"
                  name="partner_id"
                  value="{{ project_sewer.id }}">
         {% else %}
-          <label>Choose sewer once</label>
+          <label>{% ui "Choose sewer once" %}</label>
           <select name="partner_id" required>
             {% for p in partners %}
               <option
                 value="{{ p.id }}"
                 {% if p.is_default %}selected{% endif %}
               >
-                {{ p.name }}{% if p.is_default %} · Default{% endif %}
+                {{ p.name }}{% if p.is_default %} {% ui "· Default" %}{% endif %}
               </option>
             {% empty %}
-              <option value="">Create a sewer first</option>
+              <option value="">{% ui "Create a sewer first" %}</option>
             {% endfor %}
           </select>
           <div class="default-sewer-help">
-            This sewer will stay fixed for this project.
+            {% ui "This sewer will stay fixed for this project." %}
           </div>
         {% endif %}
       </div>
 
       <div class="field">
-        <label>Sent date</label>
+        <label>{% ui "Sent date" %}</label>
         <input type="date"
                name="sent_date"
                value="{{ today|date:'Y-m-d' }}">
@@ -1353,8 +1348,7 @@ function changeRollCount(button, delta){
     </div>
 
     <div class="single-batch-notice">
-      More pieces sent later are added to the same colour batch.
-      The system will not create another separate receive card.
+      {% ui "More pieces sent later are added to the same colour batch. The system will not create another separate receive card." %}
     </div>
 
     <div class="shared-colour-list">
@@ -1368,17 +1362,17 @@ function changeRollCount(button, delta){
               <strong>{{ row.pc.color.name }}</strong>
             </div>
             <span class="mini">
-              {{ row.cut_total }} cut · {{ row.sent_total }} sent
+              {{ row.cut_total }} {% ui "cut ·" %} {{ row.sent_total }} {% ui "sent" %}
             </span>
           </div>
 
           <table class="size-table">
             <thead>
               <tr>
-                <th>Size</th>
-                <th>Cut</th>
-                <th>Already sent</th>
-                <th>Send now</th>
+                <th>{% ui "Size" %}</th>
+                <th>{% ui "Cut" %}</th>
+                <th>{% ui "Already sent" %}</th>
+                <th>{% ui "Send now" %}</th>
               </tr>
             </thead>
             <tbody>
@@ -1409,18 +1403,18 @@ function changeRollCount(button, delta){
     </div>
 
     <div class="field" style="margin-top:12px">
-      <label>Note</label>
+      <label>{% ui "Note" %}</label>
       <textarea name="note"
                 rows="2"
-                placeholder="Optional note for this sewing delivery"></textarea>
+                placeholder="{% ui "Optional note for this sewing delivery" %}"></textarea>
     </div>
 
     <div class="actions">
-      <button class="btn btn-primary">Send All Selected Quantities</button>
+      <button class="btn btn-primary">{% ui "Send All Selected Quantities" %}</button>
     </div>
   </form>
   {% else %}
-    <div class="sub">Save a partial cutting quantity first.</div>
+    <div class="sub">{% ui "Save a partial cutting quantity first." %}</div>
   {% endif %}
 </section>
 
@@ -1430,9 +1424,9 @@ function changeRollCount(button, delta){
     <div style="display:flex;gap:10px">
       <span class="step-no">4</span>
       <div>
-        <h2>Receive from sewer</h2>
+        <h2>{% ui "Receive from sewer" %}</h2>
         <div class="sub">
-          All colours from the same sewer are combined below. Confirm them together with one button.
+          {% ui "All colours from the same sewer are combined below. Confirm them together with one button." %}
         </div>
       </div>
     </div>
@@ -1451,29 +1445,29 @@ function changeRollCount(button, delta){
     <div class="receive-select-toolbar">
       <label class="select-all-receive">
         <input type="checkbox" id="selectAllReceiveJobs">
-        <span>Select all pending</span>
+        <span>{% ui "Select all pending" %}</span>
       </label>
 
       <span class="receive-selected-count">
-        <strong id="selectedReceiveCount">0</strong> selected
+        <strong id="selectedReceiveCount">0</strong> {% ui "selected" %}
       </span>
     </div>
 
     <div class="receive-total-summary">
       <div class="receive-total-card total-pending">
-        <span>Total Pending</span>
+        <span>{% ui "Total Pending" %}</span>
         <strong id="receiveTotalPending">0</strong>
-        <small>pcs with sewer</small>
+        <small>{% ui "pcs with sewer" %}</small>
       </div>
       <div class="receive-total-card total-selected">
-        <span>Selected Batches</span>
+        <span>{% ui "Selected Batches" %}</span>
         <strong id="receiveTotalSelectedJobs">0</strong>
-        <small>checked now</small>
+        <small>{% ui "checked now" %}</small>
       </div>
       <div class="receive-total-card total-receive">
-        <span>Receive Now</span>
+        <span>{% ui "Receive Now" %}</span>
         <strong id="receiveTotalNow">0</strong>
-        <small>pcs add to stock</small>
+        <small>{% ui "pcs add to stock" %}</small>
       </div>
     </div>
 
@@ -1483,14 +1477,14 @@ function changeRollCount(button, delta){
           <input type="checkbox" id="combinedReceiveAll">
           <span>
             <strong>{{ project_sewer.name|default:"Sewer" }}</strong>
-            <small>Receive all colours together in one confirmation</small>
+            <small>{% ui "Receive all colours together in one confirmation" %}</small>
           </span>
         </label>
 
         <div class="combined-pending-pill">
-          <span>Total pending</span>
+          <span>{% ui "Total pending" %}</span>
           <strong id="combinedPendingTotal">0</strong>
-          <small>pcs</small>
+          <small>{% ui "pcs" %}</small>
         </div>
       </div>
 
@@ -1517,9 +1511,7 @@ function changeRollCount(button, delta){
                   {{ item.job.project_color.color.name }}
                 </div>
                 <div class="sub">
-                  Sent {{ item.job.sent_total }} ·
-                  Received {{ item.job.received_good_total }} ·
-                  Pending {{ item.job.pending_total }}
+                  {% ui "Sent" %} {{ item.job.sent_total }} {% ui "· Received" %} {{ item.job.received_good_total }} {% ui "· Pending" %} {{ item.job.pending_total }}
                 </div>
               </div>
 
@@ -1527,11 +1519,11 @@ function changeRollCount(button, delta){
                 {% if perms.production.change_sewingjob %}
                 <a href="{% url 'production_sewing_job_edit' item.job.id %}"
                    class="activity-edit-link">
-                  Edit
+                  {% ui "Edit" %}
                 </a>
                 {% endif %}
                 <span class="pending-badge">
-                  {{ item.job.pending_total }} pcs
+                  {{ item.job.pending_total }} {% ui "pcs" %}
                 </span>
               </div>
             </div>
@@ -1540,10 +1532,10 @@ function changeRollCount(button, delta){
               <table class="size-table combined-size-table">
                 <thead>
                   <tr>
-                    <th>Size</th>
-                    <th>Sent</th>
-                    <th>Received</th>
-                    <th>Receive now</th>
+                    <th>{% ui "Size" %}</th>
+                    <th>{% ui "Sent" %}</th>
+                    <th>{% ui "Received" %}</th>
+                    <th>{% ui "Receive now" %}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1570,13 +1562,13 @@ function changeRollCount(button, delta){
                           <div class="receive-quick-actions">
                             <button type="button"
                                     class="receive-quick-btn is-good"
-                                    data-receive-action="good">✓ All Good</button>
+                                    data-receive-action="good">{% ui "✓ All Good" %}</button>
                             <button type="button"
                                     class="receive-quick-btn is-damage"
-                                    data-receive-action="damage">Damage</button>
+                                    data-receive-action="damage">{% ui "Damage" %}</button>
                             <button type="button"
                                     class="receive-quick-btn is-missing"
-                                    data-receive-action="missing">Missing</button>
+                                    data-receive-action="missing">{% ui "Missing" %}</button>
                           </div>
                         </div>
                       </td>
@@ -1587,13 +1579,13 @@ function changeRollCount(button, delta){
               </table>
 
               <details class="issue combined-issue">
-                <summary><strong>Damage or Missing</strong> <span class="issue-help">Use the quick buttons above or enter quantities here.</span></summary>
+                <summary><strong>{% ui "Damage or Missing" %}</strong> <span class="issue-help">{% ui "Use the quick buttons above or enter quantities here." %}</span></summary>
 
                 <div class="issue-grid">
                   {% for s in item.sizes %}
                     {% if s.pending %}
                     <div class="field">
-                      <label>{{ s.size.name }} damaged</label>
+                      <label>{{ s.size.name }} {% ui "damaged" %}</label>
                       <input
                         type="number"
                         min="0"
@@ -1605,7 +1597,7 @@ function changeRollCount(button, delta){
                     </div>
 
                     <div class="field">
-                      <label>{{ s.size.name }} missing</label>
+                      <label>{{ s.size.name }} {% ui "missing" %}</label>
                       <input
                         type="number"
                         min="0"
@@ -1620,7 +1612,7 @@ function changeRollCount(button, delta){
                 </div>
 
                 <div class="field" style="margin-top:8px">
-                  <label>Note</label>
+                  <label>{% ui "Note" %}</label>
                   <textarea name="return_note_{{ item.job.id }}"></textarea>
                 </div>
               </details>
@@ -1628,42 +1620,42 @@ function changeRollCount(button, delta){
           </section>
           {% endif %}
         {% empty %}
-          <div class="sub">No sewing jobs yet.</div>
+          <div class="sub">{% ui "No sewing jobs yet." %}</div>
         {% endfor %}
       </div>
     </div>
 
     <div class="receive-sticky-action">
       <div>
-        <strong>Confirm selected sewing returns</strong>
+        <strong>{% ui "Confirm selected sewing returns" %}</strong>
         <div class="sub">
-          <b id="receiveStickyTotal">0</b> pieces from
-          <b id="receiveStickyJobs">0</b> selected colours will be added to stock.
+          <b id="receiveStickyTotal">0</b> {% ui "pieces from" %}
+          <b id="receiveStickyJobs">0</b> {% ui "selected colours will be added to stock." %}
         </div>
       </div>
 
       <button class="btn btn-green"
               id="confirmSelectedReceive"
               disabled>
-        Confirm Selected & Add Stock
+        {% ui "Confirm Selected & Add Stock" %}
       </button>
     </div>
   </form>
   {% else %}
-    <div class="sub">No sewing jobs yet.</div>
+    <div class="sub">{% ui "No sewing jobs yet." %}</div>
   {% endif %}
 </section>
 
-{% if project.status == 'COMPLETED' %}<section class="card complete-card"><h2>✓ Production Complete</h2><p>{{ project_done_total }} finished pieces have been added to inventory.</p></section>{% endif %}
+{% if project.status == 'COMPLETED' %}<section class="card complete-card"><h2>{% ui "✓ Production Complete" %}</h2><p>{{ project_done_total }} {% ui "finished pieces have been added to inventory." %}</p></section>{% endif %}
   </main>
 
-  <aside class="side-stack"><div class="sticky"><section class="card"><div class="card-head"><div><h2>Project summary</h2><div class="sub">Live production totals</div></div></div><div class="side-metric"><span>Planned</span><strong>{{ project_plan_total }}</strong></div><div class="side-metric"><span>Cut</span><strong>{{ project_cut_total }}</strong></div><div class="side-metric"><span>Ready to send</span><strong>{{ remaining_to_send }}</strong></div><div class="side-metric"><span>With sewer</span><strong>{{ waiting_from_sewer }}</strong></div><div class="side-metric"><span>Finished stock</span><strong>{{ project_done_total }}</strong></div></section>
+  <aside class="side-stack"><div class="sticky"><section class="card"><div class="card-head"><div><h2>{% ui "Project summary" %}</h2><div class="sub">{% ui "Live production totals" %}</div></div></div><div class="side-metric"><span>{% ui "Planned" %}</span><strong>{{ project_plan_total }}</strong></div><div class="side-metric"><span>{% ui "Cut" %}</span><strong>{{ project_cut_total }}</strong></div><div class="side-metric"><span>{% ui "Ready to send" %}</span><strong>{{ remaining_to_send }}</strong></div><div class="side-metric"><span>{% ui "With sewer" %}</span><strong>{{ waiting_from_sewer }}</strong></div><div class="side-metric"><span>{% ui "Finished stock" %}</span><strong>{{ project_done_total }}</strong></div></section>
 
 <section class="card undo-card" style="margin-top:14px">
   <div class="card-head">
     <div>
-      <h2>Safe Undo</h2>
-      <div class="sub">Only the latest untouched action can be reversed.</div>
+      <h2>{% ui "Safe Undo" %}</h2>
+      <div class="sub">{% ui "Only the latest untouched action can be reversed." %}</div>
     </div>
   </div>
 
@@ -1675,19 +1667,19 @@ function changeRollCount(button, delta){
       {% csrf_token %}
       <button class="undo-action undo-danger" type="submit">
         <span>
-          <strong>Undo Latest Receive</strong>
-          <small>{{ latest_stocked_return.return_no }} · {{ latest_stocked_return.good_total }} good pcs</small>
+          <strong>{% ui "Undo Latest Receive" %}</strong>
+          <small>{{ latest_stocked_return.return_no }} · {{ latest_stocked_return.good_total }} {% ui "good pcs" %}</small>
         </span>
-        <b>Undo</b>
+        <b>{% ui "Undo" %}</b>
       </button>
     </form>
     {% elif latest_stocked_return %}
     <div class="undo-action is-disabled">
       <span>
-        <strong>Latest Receive Locked</strong>
+        <strong>{% ui "Latest Receive Locked" %}</strong>
         <small>{{ undo_receive_reason|default:"This receive cannot be safely undone." }}</small>
       </span>
-      <b>Locked</b>
+      <b>{% ui "Locked" %}</b>
     </div>
     {% endif %}
 
@@ -1698,10 +1690,10 @@ function changeRollCount(button, delta){
       {% csrf_token %}
       <button class="undo-action" type="submit">
         <span>
-          <strong>Undo Latest Send</strong>
-          <small>{{ latest_job.job_no }} · {{ latest_job.sent_total }} pcs</small>
+          <strong>{% ui "Undo Latest Send" %}</strong>
+          <small>{{ latest_job.job_no }} · {{ latest_job.sent_total }} {% ui "pcs" %}</small>
         </span>
-        <b>Undo</b>
+        <b>{% ui "Undo" %}</b>
       </button>
     </form>
     {% endif %}
@@ -1709,25 +1701,25 @@ function changeRollCount(button, delta){
     {% if can_reopen_cutting %}
     <form method="post"
           action="{% url 'production_project_reopen_cutting' project.id %}"
-          onsubmit="return confirm('Reopen cutting? Existing fabric and finished stock will not be changed.');">
+          onsubmit="return confirm('{% ui "Reopen cutting? Existing fabric and finished stock will not be changed." %}');">
       {% csrf_token %}
       <button class="undo-action undo-warning" type="submit">
         <span>
-          <strong>Reopen Cutting</strong>
-          <small>Add more fabric rolls and record more cut pieces.</small>
+          <strong>{% ui "Reopen Cutting" %}</strong>
+          <small>{% ui "Add more fabric rolls and record more cut pieces." %}</small>
         </span>
-        <b>Open</b>
+        <b>{% ui "Open" %}</b>
       </button>
     </form>
     {% endif %}
 
     {% if not can_undo_receive and not can_undo_send and not can_reopen_cutting and not latest_stocked_return %}
-    <div class="undo-empty">No safe undo action is currently available.</div>
+    <div class="undo-empty">{% ui "No safe undo action is currently available." %}</div>
     {% endif %}
   </div>
 </section>
 
-<section class="card" style="margin-top:14px"><div class="card-head"><div><h2>History</h2><div class="sub">Audit trail of cutting, sewing and stock actions</div></div></div><div class="timeline">{% for event in history %}<div class="event"><h4>{{ event.title }}</h4><p>{{ event.detail }}</p><time>{{ event.at|date:'d M Y, H:i' }}{% if event.user %} · {{ event.user }}{% endif %}</time></div>{% empty %}<div class="sub">No history yet.</div>{% endfor %}</div></section></div></aside>
+<section class="card" style="margin-top:14px"><div class="card-head"><div><h2>{% ui "History" %}</h2><div class="sub">{% ui "Audit trail of cutting, sewing and stock actions" %}</div></div></div><div class="timeline">{% for event in history %}<div class="event"><h4>{{ event.title }}</h4><p>{{ event.detail }}</p><time>{{ event.at|date:'d M Y, H:i' }}{% if event.user %} · {{ event.user }}{% endif %}</time></div>{% empty %}<div class="sub">{% ui "No history yet." %}</div>{% endfor %}</div></section></div></aside>
   </div>
 </div>
 
@@ -2820,8 +2812,8 @@ function changeRollCount(button, delta){
     if(button){
       button.disabled = selected === 0 || receiveNow <= 0;
       button.textContent = receiveNow > 0
-        ? 'Confirm ' + receiveNow + ' pcs & Add Stock'
-        : 'Confirm Selected & Add Stock';
+        ? '{% ui_js "Confirm" %} ' + receiveNow + ' pcs & Add Stock'
+        : '{% ui_js "Confirm Selected & Add Stock" %}';
     }
 
     if(selectAll){
@@ -4329,10 +4321,10 @@ function changeRollCount(button, delta){
       if(accountedTotal > 0){
         button.textContent =
           issueTotal > 0
-            ? 'Complete ' + accountedTotal + ' pcs (' + goodTotal + ' good, ' + issueTotal + ' issue)'
-            : 'Confirm ' + goodTotal + ' pcs & Add Stock';
+            ? '{% ui_js "Complete" %} ' + accountedTotal + ' pcs (' + goodTotal + ' good, ' + issueTotal + ' issue)'
+            : '{% ui_js "Confirm" %} ' + goodTotal + ' pcs & Add Stock';
       }else{
-        button.textContent = 'Confirm Selected & Add Stock';
+        button.textContent = '{% ui_js "Confirm Selected & Add Stock" %}';
       }
     }
   }

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
-{% block page_title %}Fabric Stock In Detail{% endblock %}
-{% block page_subtitle %}Review every physical roll and print only the labels you need{% endblock %}
+{% block page_title %}{% ui "Fabric Stock In Detail" %}{% endblock %}
+{% block page_subtitle %}{% ui "Review every physical roll and print only the labels you need" %}{% endblock %}
 
 {% block content %}
 <style>
@@ -248,52 +248,52 @@
       <div>
         <h2>{{ receipt.receipt_no }} · {{ receipt.fabric_name }} · {{ receipt.color.name }}</h2>
         <small>
-          Supplier {{ receipt.supplier }} · Stocked {{ receipt.received_date|date:"d M Y" }}
+          {% ui "Supplier" %} {{ receipt.supplier }} {% ui "· Stocked" %} {{ receipt.received_date|date:"d M Y" }}
         </small>
       </div>
 
       <div class="fd-actions">
         <a class="fd-btn" href="{% url 'inventory_stock_in_list' %}">
-          Back to Stock In List
+          {% ui "Back to Stock In List" %}
         </a>
 
         <a class="fd-btn print"
            target="_blank"
            href="{% url 'production_fabric_roll_labels' %}?receipt_ids={{ receipt.pk }}">
-          Open Printing Page
+          {% ui "Open Printing Page" %}
         </a>
       </div>
     </div>
 
     <div class="fd-summary">
       <div class="fd-stat">
-        <span>Supplier</span>
+        <span>{% ui "Supplier" %}</span>
         <strong>{{ receipt.supplier }}</strong>
       </div>
 
       <div class="fd-stat">
-        <span>Color</span>
+        <span>{% ui "Color" %}</span>
         <strong>{{ receipt.color.name }}</strong>
       </div>
 
       <div class="fd-stat">
-        <span>Stock In Date</span>
+        <span>{% ui "Stock In Date" %}</span>
         <strong>{{ receipt.received_date|date:"d M Y" }}</strong>
       </div>
 
       <div class="fd-stat">
-        <span>Total Rolls</span>
+        <span>{% ui "Total Rolls" %}</span>
         <strong>{{ receipt.roll_count }}</strong>
       </div>
 
       <div class="fd-stat">
-        <span>Original KG</span>
-        <strong>{{ total_original_kg|floatformat:2 }} KG</strong>
+        <span>{% ui "Original KG" %}</span>
+        <strong>{{ total_original_kg|floatformat:2 }} {% ui "KG" %}</strong>
       </div>
 
       <div class="fd-stat">
-        <span>Remaining KG</span>
-        <strong>{{ total_remaining_kg|floatformat:2 }} KG</strong>
+        <span>{% ui "Remaining KG" %}</span>
+        <strong>{{ total_remaining_kg|floatformat:2 }} {% ui "KG" %}</strong>
       </div>
     </div>
   </section>
@@ -301,9 +301,9 @@
   <section class="fd-card">
     <div class="fd-head">
       <div>
-        <h2>Physical Rolls</h2>
+        <h2>{% ui "Physical Rolls" %}</h2>
         <small>
-          Select several rolls and print them together, or print only one exact roll.
+          {% ui "Select several rolls and print them together, or print only one exact roll." %}
         </small>
       </div>
     </div>
@@ -311,15 +311,15 @@
     <div class="roll-toolbar">
       <div class="roll-toolbar-left">
         <div class="selected-count">
-          <span id="detailSelectedCount">0</span> selected
+          <span id="detailSelectedCount">0</span> {% ui "selected" %}
         </div>
 
         <button type="button" class="fd-btn" id="detailSelectAll">
-          Select All
+          {% ui "Select All" %}
         </button>
 
         <button type="button" class="fd-btn" id="detailClearAll">
-          Clear
+          {% ui "Clear" %}
         </button>
       </div>
 
@@ -328,7 +328,7 @@
                 class="fd-btn gold"
                 id="detailPrintSelected"
                 disabled>
-          Print Selected
+          {% ui "Print Selected" %}
         </button>
       </div>
     </div>
@@ -338,12 +338,12 @@
         <thead>
           <tr>
             <th style="width:42px"></th>
-            <th>Roll</th>
-            <th>Printed Code</th>
-            <th>Original KG</th>
-            <th>Remaining KG</th>
-            <th>Status</th>
-            <th style="text-align:right">Printing</th>
+            <th>{% ui "Roll" %}</th>
+            <th>{% ui "Printed Code" %}</th>
+            <th>{% ui "Original KG" %}</th>
+            <th>{% ui "Remaining KG" %}</th>
+            <th>{% ui "Status" %}</th>
+            <th style="text-align:right">{% ui "Printing" %}</th>
           </tr>
         </thead>
 
@@ -370,16 +370,16 @@
             </td>
 
             <td class="kg">
-              {{ row.roll.original_qty|floatformat:2 }} KG
+              {{ row.roll.original_qty|floatformat:2 }} {% ui "KG" %}
             </td>
 
             <td class="kg remain">
-              {{ row.roll.remaining_qty|floatformat:2 }} KG
+              {{ row.roll.remaining_qty|floatformat:2 }} {% ui "KG" %}
             </td>
 
             <td>
               <span class="status-pill">
-                {{ row.roll.get_status_display }}
+                {{ row.roll.get_status_display|ui }}
               </span>
             </td>
 
@@ -387,7 +387,7 @@
               <a class="fd-btn print-one"
                  target="_blank"
                  href="{% url 'production_fabric_roll_labels' %}?roll_id={{ row.roll.pk }}">
-                Print This
+                {% ui "Print This" %}
               </a>
             </td>
           </tr>
@@ -395,7 +395,7 @@
         {% empty %}
           <tr>
             <td colspan="7" style="padding:28px;text-align:center;color:#817465">
-              No physical rolls found.
+              {% ui "No physical rolls found." %}
             </td>
           </tr>
         {% endfor %}

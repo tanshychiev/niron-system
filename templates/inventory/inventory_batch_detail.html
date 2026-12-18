@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
-{% block page_title %}Batch {{ batch.batch_no }}{% endblock %}
-{% block page_subtitle %}{% if is_production_stock_in %}Production Stock In — quantity added automatically, no extra purchase cost{% else %}Purchased Stock In — purchase and receiving detail{% endif %}{% endblock %}
+{% block page_title %}{% ui "Batch" %} {{ batch.batch_no }}{% endblock %}
+{% block page_subtitle %}{% if is_production_stock_in %}{% ui "Production Stock In — quantity added automatically, no extra purchase cost" %}{% else %}{% ui "Purchased Stock In — purchase and receiving detail" %}{% endif %}{% endblock %}
 
 {% block content %}
 <style>
@@ -477,17 +477,17 @@
 
   <div class="batch-toolbar">
     <div class="batch-toolbar-left">
-      <a href="{% url 'inventory_list' %}" class="btn-light">← Inventory</a>
-      <a href="{% url 'inventory_batch_history' batch.id %}" class="btn-light">History</a>
+      <a href="{% url 'inventory_list' %}" class="btn-light">{% ui "← Inventory" %}</a>
+      <a href="{% url 'inventory_batch_history' batch.id %}" class="btn-light">{% ui "History" %}</a>
     </div>
 
     <div class="batch-toolbar-right">
       {% if not is_production_stock_in %}
         {% if batch.status != "RECEIVED" %}
-          <a href="{% url 'inventory_batch_confirm_received' batch.id %}" class="btn-primary">✓ Confirm Received</a>
+          <a href="{% url 'inventory_batch_confirm_received' batch.id %}" class="btn-primary">{% ui "✓ Confirm Received" %}</a>
         {% endif %}
-        <a href="{% url 'inventory_batch_edit' batch.id %}" class="btn-primary">Edit Purchase</a>
-        <a href="{% url 'inventory_batch_delete' batch.id %}" class="btn-danger">Delete</a>
+        <a href="{% url 'inventory_batch_edit' batch.id %}" class="btn-primary">{% ui "Edit Purchase" %}</a>
+        <a href="{% url 'inventory_batch_delete' batch.id %}" class="btn-danger">{% ui "Delete" %}</a>
       {% endif %}
     </div>
   </div>
@@ -502,37 +502,37 @@
           {% else %}
             {{ batch.supplier|default:"No supplier" }}
           {% endif %}
-          · {% if batch.status == "COMING_SOON" %}Expected{% else %}Received{% endif %} {{ batch.received_date|date:"d M Y" }}
+          · {% if batch.status == "COMING_SOON" %}{% ui "Expected" %}{% else %}{% ui "Received" %}{% endif %} {{ batch.received_date|date:"d M Y" }}
         </p>
       </div>
 
       <div class="status-pill {% if batch.is_deleted %}deleted{% endif %}">
         {% if batch.is_deleted %}
-          Deleted
+          {% ui "Deleted" %}
         {% else %}
-          {{ batch.get_status_display }}
+          {{ batch.get_status_display|ui }}
         {% endif %}
       </div>
     </div>
 
     <div class="batch-metrics">
       <div class="metric-card">
-        <span>{% if batch.status == "COMING_SOON" %}Ordered Qty{% else %}Total Received{% endif %}</span>
+        <span>{% if batch.status == "COMING_SOON" %}{% ui "Ordered Qty" %}{% else %}{% ui "Total Received" %}{% endif %}</span>
         <strong>{{ batch.total_cloth|floatformat:0 }}</strong>
       </div>
 
       <div class="metric-card">
-        <span>Batch Rows</span>
+        <span>{% ui "Batch Rows" %}</span>
         <strong>{{ batch.items.count }}</strong>
       </div>
 
       <div class="metric-card">
-        <span>Created By</span>
+        <span>{% ui "Created By" %}</span>
         <strong>{% if batch.created_by %}{{ batch.created_by.username }}{% else %}-{% endif %}</strong>
       </div>
 
       <div class="metric-card">
-        <span>Last Updated</span>
+        <span>{% ui "Last Updated" %}</span>
         <strong>{{ batch.updated_at|date:"d M Y" }}</strong>
       </div>
     </div>
@@ -541,17 +541,17 @@
   <div class="batch-grid">
     <section class="card">
       <div class="card-head">
-        <h3>Batch Information</h3>
+        <h3>{% ui "Batch Information" %}</h3>
       </div>
 
       <div class="detail-list">
         <div class="detail-item">
-          <span>Batch Number</span>
+          <span>{% ui "Batch Number" %}</span>
           <strong>{{ batch.batch_no }}</strong>
         </div>
 
         <div class="detail-item">
-          <span>Supplier</span>
+          <span>{% ui "Supplier" %}</span>
           {% if batch.supplier_ref %}
             <a href="{% url 'production_supplier_detail' batch.supplier_ref.id %}">
               {{ batch.supplier_ref.name }}
@@ -562,27 +562,27 @@
         </div>
 
         <div class="detail-item">
-          <span>{% if batch.status == "COMING_SOON" %}Expected Date{% else %}Received Date{% endif %}</span>
+          <span>{% if batch.status == "COMING_SOON" %}{% ui "Expected Date" %}{% else %}{% ui "Received Date" %}{% endif %}</span>
           <strong>{{ batch.received_date|date:"d M Y" }}</strong>
         </div>
 
         <div class="detail-item">
-          <span>Status</span>
-          <strong>{{ batch.get_status_display }}</strong>
+          <span>{% ui "Status" %}</span>
+          <strong>{{ batch.get_status_display|ui }}</strong>
         </div>
 
         <div class="detail-item">
-          <span>Created By</span>
+          <span>{% ui "Created By" %}</span>
           <strong>{% if batch.created_by %}{{ batch.created_by.username }}{% else %}-{% endif %}</strong>
         </div>
 
         <div class="detail-item">
-          <span>Updated By</span>
+          <span>{% ui "Updated By" %}</span>
           <strong>{% if batch.updated_by %}{{ batch.updated_by.username }}{% else %}-{% endif %}</strong>
         </div>
 
         <div class="detail-item full">
-          <span>Note</span>
+          <span>{% ui "Note" %}</span>
           <strong class="note-box">{{ batch.note|default:"-" }}</strong>
         </div>
       </div>
@@ -590,33 +590,33 @@
 
     <section class="card">
       <div class="card-head">
-        <h3>Summary</h3>
+        <h3>{% ui "Summary" %}</h3>
       </div>
 
       <div class="summary-stack">
         <div class="summary-item">
-          <span>Total Cloth / Quantity</span>
+          <span>{% ui "Total Cloth / Quantity" %}</span>
           <strong>{{ batch.total_cloth|floatformat:0 }}</strong>
         </div>
 
         <div class="summary-item">
-          <span>{% if batch.status == "COMING_SOON" %}Purchase Saved At{% else %}Received At{% endif %}</span>
+          <span>{% if batch.status == "COMING_SOON" %}{% ui "Purchase Saved At" %}{% else %}{% ui "Received At" %}{% endif %}</span>
           <strong>{% if batch.received_at %}{{ batch.received_at|date:"d M Y H:i" }}{% else %}{{ batch.created_at|date:"d M Y H:i" }}{% endif %}</strong>
         </div>
 
         <div class="summary-item">
-          <span>Last Updated</span>
+          <span>{% ui "Last Updated" %}</span>
           <strong>{{ batch.updated_at|date:"d M Y H:i" }}</strong>
         </div>
 
         {% if batch.is_deleted %}
           <div class="summary-item">
-            <span>Deleted</span>
-            <strong>Yes</strong>
+            <span>{% ui "Deleted" %}</span>
+            <strong>{% ui "Yes" %}</strong>
           </div>
 
           <div class="summary-item">
-            <span>Deleted At</span>
+            <span>{% ui "Deleted At" %}</span>
             <strong>{{ batch.deleted_at|date:"d M Y H:i" }}</strong>
           </div>
         {% endif %}
@@ -626,21 +626,21 @@
 
   <section class="card rows-card">
     <div class="rows-head">
-      <h2>Batch Rows</h2>
-      <span class="rows-count">{{ batch.items.count }} row{{ batch.items.count|pluralize }}</span>
+      <h2>{% ui "Batch Rows" %}</h2>
+      <span class="rows-count">{{ batch.items.count }} {% ui "row" %}{{ batch.items.count|pluralize }}</span>
     </div>
 
     <div class="table-wrap">
       <table class="batch-table">
         <thead>
           <tr>
-            <th>Item</th>
-            <th>Color</th>
-            <th>Size</th>
-            <th>Received</th>
-            <th>Remaining</th>
-            <th>Used</th>
-            <th>Action</th>
+            <th>{% ui "Item" %}</th>
+            <th>{% ui "Color" %}</th>
+            <th>{% ui "Size" %}</th>
+            <th>{% ui "Received" %}</th>
+            <th>{% ui "Remaining" %}</th>
+            <th>{% ui "Used" %}</th>
+            <th>{% ui "Action" %}</th>
           </tr>
         </thead>
 
@@ -663,12 +663,12 @@
               <td><span class="qty-badge remaining">{{ row.qty_remaining|floatformat:0 }}</span></td>
               <td><span class="qty-badge used">{{ row.qty_used|floatformat:0 }}</span></td>
               <td>
-                <a href="{% url 'inventory_adjustment_create' row.id %}" class="btn-light">Adjust</a>
+                <a href="{% url 'inventory_adjustment_create' row.id %}" class="btn-light">{% ui "Adjust" %}</a>
               </td>
             </tr>
           {% empty %}
             <tr>
-              <td colspan="7" class="empty-state">No rows found.</td>
+              <td colspan="7" class="empty-state">{% ui "No rows found." %}</td>
             </tr>
           {% endfor %}
         </tbody>
@@ -690,32 +690,32 @@
 
           <div class="mobile-row-grid">
             <div class="mobile-stat">
-              <span>Received</span>
+              <span>{% ui "Received" %}</span>
               <strong>{{ row.qty_received|floatformat:0 }}</strong>
             </div>
 
             <div class="mobile-stat">
-              <span>Remaining</span>
+              <span>{% ui "Remaining" %}</span>
               <strong>{{ row.qty_remaining|floatformat:0 }}</strong>
             </div>
 
             <div class="mobile-stat">
-              <span>Used</span>
+              <span>{% ui "Used" %}</span>
               <strong>{{ row.qty_used|floatformat:0 }}</strong>
             </div>
 
             <div class="mobile-stat">
-              <span>Size</span>
+              <span>{% ui "Size" %}</span>
               <strong>{{ row.size.name|default:"-" }}</strong>
             </div>
           </div>
 
           <div class="mobile-actions">
-            <a href="{% url 'inventory_adjustment_create' row.id %}" class="btn-light">Adjust Stock</a>
+            <a href="{% url 'inventory_adjustment_create' row.id %}" class="btn-light">{% ui "Adjust Stock" %}</a>
           </div>
         </article>
       {% empty %}
-        <div class="empty-state">No rows found.</div>
+        <div class="empty-state">{% ui "No rows found." %}</div>
       {% endfor %}
     </div>
   </section>

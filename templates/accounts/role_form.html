@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 
-{% block title %}{{ page_title }}{% endblock %}
-{% block page_title %}{{ page_title }}{% endblock %}
-{% block page_subtitle %}Role permissions{% endblock %}
+{% block title %}{{ page_title|ui }}{% endblock %}
+{% block page_title %}{{ page_title|ui }}{% endblock %}
+{% block page_subtitle %}{% ui "Role permissions" %}{% endblock %}
 
 {% block top_actions %}
-<a href="{% url 'role_list' %}" class="btn-secondary">Back</a>
+<a href="{% url 'role_list' %}" class="btn-secondary">{% ui "Back" %}</a>
 {% endblock %}
 
 {% block content %}
@@ -20,12 +20,12 @@
         <div class="form-card">
             <div class="field-row">
                 <div class="field-grow">
-                    <label for="{{ form.name.id_for_label }}">Role name</label>
+                    <label for="{{ form.name.id_for_label }}">{% ui "Role name" %}</label>
                     {{ form.name }}
                     {% for e in form.name.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
                 </div>
                 <div class="field-tip">
-                    Tip: Use “Select All” per section.
+                    {% ui "Tip: Use “Select All” per section." %}
                 </div>
             </div>
         </div>
@@ -33,9 +33,9 @@
         {% for app_label, perms in grouped_permissions.items %}
         <div class="perm-section">
             <div class="perm-section-head">
-                <h3>{{ app_label }}</h3>
+                <h3>{{ app_label|ui }}</h3>
                 <button type="button" class="select-all-btn" data-target="group-{{ forloop.counter }}">
-                    Select All
+                    {% ui "Select All" %}
                 </button>
             </div>
 
@@ -48,7 +48,7 @@
                         value="{{ perm.id }}"
                         {% if perm in form.instance.permissions.all %}checked{% endif %}
                     >
-                    <span class="perm-name">{{ perm.codename }}</span>
+                    <span class="perm-name">{% if niron_lang == "km" %}{{ perm|permission_label }}<br>{% endif %}{{ perm.codename }}</span>
                 </label>
                 {% endfor %}
             </div>
@@ -56,7 +56,7 @@
         {% endfor %}
 
         <div class="actions">
-            <button type="submit" class="btn-primary">{{ submit_label }}</button>
+            <button type="submit" class="btn-primary">{{ submit_label|ui }}</button>
         </div>
     </form>
 </div>
@@ -212,7 +212,7 @@
                     cb.checked = !allChecked;
                 });
 
-                this.textContent = allChecked ? "Select All" : "Clear All";
+                this.textContent = allChecked ? "{% ui_js "Select All" %}" : "Clear All";
             });
         });
     })();

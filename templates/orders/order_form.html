@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}{% if is_edit %}Edit Order{% else %}Create Order{% endif %}{% endblock %}
-{% block page_title %}{% if is_edit %}Edit Order{% else %}Create Order{% endif %}{% endblock %}
-{% block page_subtitle %}Manage customer order by separated design blocks{% endblock %}
+{% block title %}{% if is_edit %}{% ui "Edit Order" %}{% else %}{% ui "Create Order" %}{% endif %}{% endblock %}
+{% block page_title %}{% if is_edit %}{% ui "Edit Order" %}{% else %}{% ui "Create Order" %}{% endif %}{% endblock %}
+{% block page_subtitle %}{% ui "Manage customer order by separated design blocks" %}{% endblock %}
 
 {% block top_actions %}
-<a href="{% url 'order_list' %}" class="btn btn-light">Back to Orders</a>
+<a href="{% url 'order_list' %}" class="btn btn-light">{% ui "Back to Orders" %}</a>
 {% if is_edit and order %}
-<a href="{% url 'order_detail' order.pk %}" class="btn btn-light">View Detail</a>
+<a href="{% url 'order_detail' order.pk %}" class="btn btn-light">{% ui "View Detail" %}</a>
 {% endif %}
 {% endblock %}
 
@@ -1224,34 +1224,34 @@
         {% if messages %}
             {% for message in messages %}
                 <div class="{% if message.tags == 'success' %}niron-alert-success{% elif message.tags == 'warning' %}niron-alert-warning{% else %}niron-alert-error{% endif %}">
-                    {{ message }}
+                    {{ message|ui }}
                 </div>
             {% endfor %}
         {% endif %}
 
         {% if form.errors %}
         <div class="niron-alert-error">
-            Please fix the errors below and try again.
+            {% ui "Please fix the errors below and try again." %}
         </div>
         {% endif %}
 
         <div class="qb-card">
             <div class="qb-head">
                 <div>
-                    <h2 class="qb-title">Order Information</h2>
-                    <div class="qb-sub">Customer info and service type</div>
+                    <h2 class="qb-title">{% ui "Order Information" %}</h2>
+                    <div class="qb-sub">{% ui "Customer info and service type" %}</div>
                 </div>
             </div>
 
             <div class="service-top-grid">
                 <div class="field">
-                    <label>Order Type</label>
+                    <label>{% ui "Order Type" %}</label>
                     {{ form.order_type }}
                     {{ form.order_type.errors }}
                 </div>
 
                 <div class="field">
-                    <label>Service Type</label>
+                    <label>{% ui "Service Type" %}</label>
                     {{ form.service_type }}
                     {{ form.service_type.errors }}
                     <div class="service-note" id="service-help-text"></div>
@@ -1260,26 +1260,26 @@
 
             <div class="service-top-grid" style="margin-top:12px">
                 <div class="field">
-                    <label>Product Source</label>
+                    <label>{% ui "Product Source" %}</label>
                     {{ form.product_source }}
                     {{ form.product_source.errors }}
-                    <small>Buy Outside skips product stock-in and stock deduction.</small>
+                    <small>{% ui "Buy Outside skips product stock-in and stock deduction." %}</small>
                 </div>
                 <div class="field">
-                    <label>Printing / Service By</label>
+                    <label>{% ui "Printing / Service By" %}</label>
                     {{ form.printing_provider }}
                     {{ form.printing_provider.errors }}
                 </div>
             </div>
             <div class="field" style="margin-top:12px">
-                <label>Outside Purchase Cost (USD; optional, can be entered later in Stock Expense)</label>
-                <input class="form-control" type="number" name="outside_purchase_cost" min="0" step="0.01" value="{{ outside_purchase_cost|default:'' }}" placeholder="Leave empty for Pending Cost">
+                <label>{% ui "Outside Purchase Cost (USD; optional, can be entered later in Stock Expense)" %}</label>
+                <input class="form-control" type="number" name="outside_purchase_cost" min="0" step="0.01" value="{{ outside_purchase_cost|default:'' }}" placeholder="{% ui "Leave empty for Pending Cost" %}">
             </div>
 
             <div class="customer-row-grid">
                 <div class="field customer-field">
-                    <label>Customer Name</label>
-                    <span id="customer-status" class="customer-status new">New customer</span>
+                    <label>{% ui "Customer Name" %}</label>
+                    <span id="customer-status" class="customer-status new">{% ui "New customer" %}</span>
 
                     <div class="customer-search-wrap">
                         {{ form.customer_name }}
@@ -1290,25 +1290,25 @@
                 </div>
 
                 <div class="field">
-                    <label>Phone</label>
+                    <label>{% ui "Phone" %}</label>
                     {{ form.phone }}
                     {{ form.phone.errors }}
                 </div>
 
                 <div class="field">
-                    <label>Customer Location</label>
+                    <label>{% ui "Customer Location" %}</label>
                     {{ form.customer_location }}
                     {{ form.customer_location.errors }}
                 </div>
 
                 <div class="field">
-                    <label>Remark</label>
+                    <label>{% ui "Remark" %}</label>
                     {{ form.remark }}
                     {{ form.remark.errors }}
                 </div>
 
                 <div class="field">
-                    <label>Deadline</label>
+                    <label>{% ui "Deadline" %}</label>
                     {{ form.deadline }}
                     {{ form.deadline.errors }}
                 </div>
@@ -1318,10 +1318,10 @@
         <div class="qb-card">
             <div class="qb-head">
                 <div>
-                    <h2 class="qb-title">Design Blocks</h2>
-                    <div class="qb-sub">Each design has its own images and item rows</div>
+                    <h2 class="qb-title">{% ui "Design Blocks" %}</h2>
+                    <div class="qb-sub">{% ui "Each design has its own images and item rows" %}</div>
                 </div>
-                <button type="button" class="btn btn-primary" id="add-design-btn">Add Design</button>
+                <button type="button" class="btn btn-primary" id="add-design-btn">{% ui "Add Design" %}</button>
             </div>
 
             <div id="designs-container" class="design-stack">
@@ -1333,42 +1333,42 @@
 
                         <div class="design-top">
                             <div>
-                                <div class="design-badge">Design <span class="design-number">{{ forloop.counter }}</span></div>
+                                <div class="design-badge">{% ui "Design" %} <span class="design-number">{{ forloop.counter }}</span></div>
                             </div>
                             <div class="design-actions">
-                                <button type="button" class="btn btn-light add-row-btn">Add Row</button>
-                                <button type="button" class="btn btn-danger remove-design-btn">Remove Design</button>
+                                <button type="button" class="btn btn-light add-row-btn">{% ui "Add Row" %}</button>
+                                <button type="button" class="btn btn-danger remove-design-btn">{% ui "Remove Design" %}</button>
                             </div>
                         </div>
 
                         <div class="design-row-grid">
                             <div class="field design-upload-field">
-                                <label>Upload Design Images</label>
+                                <label>{% ui "Upload Design Images" %}</label>
                                 <div class="design-drop-zone">
-                                    <div class="design-drop-title">Drag image here or Ctrl + V screenshot</div>
-                                    <div class="design-drop-sub">Click to choose file also works</div>
+                                    <div class="design-drop-title">{% ui "Drag image here or Ctrl + V screenshot" %}</div>
+                                    <div class="design-drop-sub">{% ui "Click to choose file also works" %}</div>
                                     <input type="file" name="design-{{ forloop.counter0 }}-design_files" class="form-control design-file-input" accept="image/*" multiple hidden>
                                 </div>
                             </div>
 
                             <div class="field">
-                                <label>Design Name</label>
+                                <label>{% ui "Design Name" %}</label>
                                 <input type="text" name="design-{{ forloop.counter0 }}-name" class="form-control" value="{{ design.name }}">
                             </div>
 
                             <div class="field">
-                                <label>Design Remark</label>
+                                <label>{% ui "Design Remark" %}</label>
                                 <input type="text" name="design-{{ forloop.counter0 }}-remark" class="form-control" value="{{ design.remark }}">
                             </div>
                         </div>
 
                         <div class="field">
-                            <label>Image Preview</label>
+                            <label>{% ui "Image Preview" %}</label>
                             <div class="preview-grid design-preview-grid">
                                 {% for file in design.files.all %}
                                 <div class="preview-card existing-file-card">
                                     <button type="button" class="preview-open-btn" data-src="{{ file.image.url }}">
-                                        <img src="{{ file.image.url }}" alt="Design image">
+                                        <img src="{{ file.image.url }}" alt="{% ui "Design image" %}">
                                     </button>
                                     <div class="preview-meta">
                                         <span class="preview-name">{{ file.image.name }}</span>
@@ -1382,25 +1382,25 @@
 
                         <div class="items-toolbar">
                             <div>
-                                <h3 class="qb-title" style="font-size:18px;">Items</h3>
-                                <div class="qb-sub">Rows only for this design</div>
+                                <h3 class="qb-title" style="font-size:18px;">{% ui "Items" %}</h3>
+                                <div class="qb-sub">{% ui "Rows only for this design" %}</div>
                             </div>
                         </div>
 
                         <div class="item-board">
                             <div class="item-header-row">
-                                <div class="col-description">Description</div>
-                                <div class="col-retail-item service-retail-only">Item</div>
-                                <div class="col-shirt service-full-only">Product Item</div>
-                                <div class="col-color service-full-only">Color</div>
-                                <div class="col-size service-full-only">Size</div>
-                                <div class="col-qty">Qty</div>
-                                <div class="col-film-item service-film-only">Film Item</div>
-                                <div class="col-film-meter service-film-only">Film Meter</div>
-                                <div class="col-unit-price">Unit Price</div>
-                                <div class="col-unit-name service-retail-only">Unit</div>
-                                <div class="col-total">Total</div>
-                                <div class="col-action">Action</div>
+                                <div class="col-description">{% ui "Description" %}</div>
+                                <div class="col-retail-item service-retail-only">{% ui "Item" %}</div>
+                                <div class="col-shirt service-full-only">{% ui "Product Item" %}</div>
+                                <div class="col-color service-full-only">{% ui "Color" %}</div>
+                                <div class="col-size service-full-only">{% ui "Size" %}</div>
+                                <div class="col-qty">{% ui "Qty" %}</div>
+                                <div class="col-film-item service-film-only">{% ui "Film Item" %}</div>
+                                <div class="col-film-meter service-film-only">{% ui "Film Meter" %}</div>
+                                <div class="col-unit-price">{% ui "Unit Price" %}</div>
+                                <div class="col-unit-name service-retail-only">{% ui "Unit" %}</div>
+                                <div class="col-total">{% ui "Total" %}</div>
+                                <div class="col-action">{% ui "Action" %}</div>
                             </div>
 
                             <div class="items-container">
@@ -1588,37 +1588,37 @@
 
                         <div class="design-top">
                             <div>
-                                <div class="design-badge">Design <span class="design-number">1</span></div>
+                                <div class="design-badge">{% ui "Design" %} <span class="design-number">1</span></div>
                             </div>
                             <div class="design-actions">
-                                <button type="button" class="btn btn-light add-row-btn">Add Row</button>
-                                <button type="button" class="btn btn-danger remove-design-btn">Remove Design</button>
+                                <button type="button" class="btn btn-light add-row-btn">{% ui "Add Row" %}</button>
+                                <button type="button" class="btn btn-danger remove-design-btn">{% ui "Remove Design" %}</button>
                             </div>
                         </div>
 
                         <div class="design-row-grid">
                             <div class="field design-upload-field">
-                                <label>Upload Design Images</label>
+                                <label>{% ui "Upload Design Images" %}</label>
                                 <div class="design-drop-zone">
-                                    <div class="design-drop-title">Drag image here or Ctrl + V screenshot</div>
-                                    <div class="design-drop-sub">Click to choose file also works</div>
+                                    <div class="design-drop-title">{% ui "Drag image here or Ctrl + V screenshot" %}</div>
+                                    <div class="design-drop-sub">{% ui "Click to choose file also works" %}</div>
                                     <input type="file" name="design-0-design_files" class="form-control design-file-input" accept="image/*" multiple hidden>
                                 </div>
                             </div>
 
                             <div class="field">
-                                <label>Design Name</label>
+                                <label>{% ui "Design Name" %}</label>
                                 <input type="text" name="design-0-name" class="form-control">
                             </div>
 
                             <div class="field">
-                                <label>Design Remark</label>
+                                <label>{% ui "Design Remark" %}</label>
                                 <input type="text" name="design-0-remark" class="form-control">
                             </div>
                         </div>
 
                         <div class="field">
-                            <label>Image Preview</label>
+                            <label>{% ui "Image Preview" %}</label>
                             <div class="preview-grid design-preview-grid"></div>
                         </div>
 
@@ -1626,25 +1626,25 @@
 
                         <div class="items-toolbar">
                             <div>
-                                <h3 class="qb-title" style="font-size:18px;">Items</h3>
-                                <div class="qb-sub">Rows only for this design</div>
+                                <h3 class="qb-title" style="font-size:18px;">{% ui "Items" %}</h3>
+                                <div class="qb-sub">{% ui "Rows only for this design" %}</div>
                             </div>
                         </div>
 
                         <div class="item-board">
                             <div class="item-header-row">
-                                <div class="col-description">Description</div>
-                                <div class="col-retail-item service-retail-only">Item</div>
-                                <div class="col-shirt service-full-only">Product Item</div>
-                                <div class="col-color service-full-only">Color</div>
-                                <div class="col-size service-full-only">Size</div>
-                                <div class="col-qty">Qty</div>
-                                <div class="col-film-item service-film-only">Film Item</div>
-                                <div class="col-film-meter service-film-only">Film Meter</div>
-                                <div class="col-unit-price">Unit Price</div>
-                                <div class="col-unit-name service-retail-only">Unit</div>
-                                <div class="col-total">Total</div>
-                                <div class="col-action">Action</div>
+                                <div class="col-description">{% ui "Description" %}</div>
+                                <div class="col-retail-item service-retail-only">{% ui "Item" %}</div>
+                                <div class="col-shirt service-full-only">{% ui "Product Item" %}</div>
+                                <div class="col-color service-full-only">{% ui "Color" %}</div>
+                                <div class="col-size service-full-only">{% ui "Size" %}</div>
+                                <div class="col-qty">{% ui "Qty" %}</div>
+                                <div class="col-film-item service-film-only">{% ui "Film Item" %}</div>
+                                <div class="col-film-meter service-film-only">{% ui "Film Meter" %}</div>
+                                <div class="col-unit-price">{% ui "Unit Price" %}</div>
+                                <div class="col-unit-name service-retail-only">{% ui "Unit" %}</div>
+                                <div class="col-total">{% ui "Total" %}</div>
+                                <div class="col-action">{% ui "Action" %}</div>
                             </div>
 
                             <div class="items-container">
@@ -1743,49 +1743,49 @@
         <div class="qb-card">
             <div class="qb-head" style="margin-bottom:16px;">
                 <div>
-                    <h2 class="qb-title" style="font-size:18px;">Payment Summary</h2>
-                    <div class="qb-sub">Quick invoice-style total calculation</div>
+                    <h2 class="qb-title" style="font-size:18px;">{% ui "Payment Summary" %}</h2>
+                    <div class="qb-sub">{% ui "Quick invoice-style total calculation" %}</div>
                 </div>
             </div>
 
             <div class="summary-layout">
                 <div class="summary-note">
-                    <div class="summary-note-title">Order Summary</div>
+                    <div class="summary-note-title">{% ui "Order Summary" %}</div>
                     <div class="summary-note-text">
-                        Full Order = deduct Shirt or Tote Bag inventory. Retail Sale = use one Item field for product or material. Film Only = deduct film inventory. Print & Heat Press = service only, no inventory deduction.
+                        {% ui "Full Order = deduct Shirt or Tote Bag inventory. Retail Sale = use one Item field for product or material. Film Only = deduct film inventory. Print & Heat Press = service only, no inventory deduction." %}
                     </div>
                 </div>
 
                 <div class="invoice-summary">
-                    <h3 class="invoice-summary-title">Invoice Total</h3>
+                    <h3 class="invoice-summary-title">{% ui "Invoice Total" %}</h3>
 
                     <div class="summary-line">
-                        <label>Items Total</label>
+                        <label>{% ui "Items Total" %}</label>
                         <input type="text" id="items-total" value="0.00" readonly>
                     </div>
 
                     <div class="summary-line">
-                        <label>Discount</label>
+                        <label>{% ui "Discount" %}</label>
                         {{ form.discount_amount }}
                     </div>
 
                     <div class="summary-line">
-                        <label>Delivery Fee</label>
+                        <label>{% ui "Delivery Fee" %}</label>
                         {{ form.shipping_fee }}
                     </div>
 
                     <div class="summary-line">
-                        <label>Deposit</label>
+                        <label>{% ui "Deposit" %}</label>
                         <input type="number" step="0.01" name="deposit_amount" id="deposit-amount" value="{% if order %}{{ order.deposit_amount }}{% else %}0{% endif %}">
                     </div>
 
                     <div class="summary-line">
-                        <label>Payment</label>
+                        <label>{% ui "Payment" %}</label>
                         <input type="number" step="0.01" name="paid_amount" id="paid-amount" value="{% if order %}{{ order.paid_amount }}{% else %}0{% endif %}">
                     </div>
 
                     <div class="summary-total">
-                        <div class="summary-total-label">Total</div>
+                        <div class="summary-total-label">{% ui "Total" %}</div>
                         <input type="text" id="amount-due" value="0.00" readonly>
                     </div>
                 </div>
@@ -1793,11 +1793,11 @@
 
             <div class="submit-row">
                 <button type="submit" name="save_order" value="1" class="btn btn-primary">
-                    Save Order
+                    {% ui "Save Order" %}
                 </button>
 
                 <button type="submit" name="save_complete" value="1" class="btn btn-success">
-                    Save & Complete
+                    {% ui "Save & Complete" %}
                 </button>
             </div>
         </div>
@@ -1807,7 +1807,7 @@
 <div id="image-preview-modal" class="image-preview-modal">
     <div class="image-preview-box">
         <button type="button" id="close-image-preview" class="image-preview-close">×</button>
-        <img id="modal-preview-image" src="" alt="Preview" class="image-preview-large">
+        <img id="modal-preview-image" src="" alt="{% ui "Preview" %}" class="image-preview-large">
     </div>
 </div>
 
@@ -1818,37 +1818,37 @@
 
         <div class="design-top">
             <div>
-                <div class="design-badge">Design <span class="design-number">__DESIGN_NUMBER__</span></div>
+                <div class="design-badge">{% ui "Design" %} <span class="design-number">__DESIGN_NUMBER__</span></div>
             </div>
             <div class="design-actions">
-                <button type="button" class="btn btn-light add-row-btn">Add Row</button>
-                <button type="button" class="btn btn-danger remove-design-btn">Remove Design</button>
+                <button type="button" class="btn btn-light add-row-btn">{% ui "Add Row" %}</button>
+                <button type="button" class="btn btn-danger remove-design-btn">{% ui "Remove Design" %}</button>
             </div>
         </div>
 
         <div class="design-row-grid">
             <div class="field design-upload-field">
-                <label>Upload Design Images</label>
+                <label>{% ui "Upload Design Images" %}</label>
                 <div class="design-drop-zone">
-                    <div class="design-drop-title">Drag image here or Ctrl + V screenshot</div>
-                    <div class="design-drop-sub">Click to choose file also works</div>
+                    <div class="design-drop-title">{% ui "Drag image here or Ctrl + V screenshot" %}</div>
+                    <div class="design-drop-sub">{% ui "Click to choose file also works" %}</div>
                     <input type="file" name="design-__DESIGN_INDEX__-design_files" class="form-control design-file-input" accept="image/*" multiple hidden>
                 </div>
             </div>
 
             <div class="field">
-                <label>Design Name</label>
+                <label>{% ui "Design Name" %}</label>
                 <input type="text" name="design-__DESIGN_INDEX__-name" class="form-control">
             </div>
 
             <div class="field">
-                <label>Design Remark</label>
+                <label>{% ui "Design Remark" %}</label>
                 <input type="text" name="design-__DESIGN_INDEX__-remark" class="form-control">
             </div>
         </div>
 
         <div class="field">
-            <label>Image Preview</label>
+            <label>{% ui "Image Preview" %}</label>
             <div class="preview-grid design-preview-grid"></div>
         </div>
 
@@ -1856,25 +1856,25 @@
 
         <div class="items-toolbar">
             <div>
-                <h3 class="qb-title" style="font-size:18px;">Items</h3>
-                <div class="qb-sub">Rows only for this design</div>
+                <h3 class="qb-title" style="font-size:18px;">{% ui "Items" %}</h3>
+                <div class="qb-sub">{% ui "Rows only for this design" %}</div>
             </div>
         </div>
 
         <div class="item-board">
             <div class="item-header-row">
-                <div class="col-description">Description</div>
-                <div class="col-retail-item service-retail-only">Item</div>
-                <div class="col-shirt service-full-only">Product Item</div>
-                <div class="col-color service-full-only">Color</div>
-                <div class="col-size service-full-only">Size</div>
-                <div class="col-qty">Qty</div>
-                <div class="col-film-item service-film-only">Film Item</div>
-                <div class="col-film-meter service-film-only">Film Meter</div>
-                <div class="col-unit-price">Unit Price</div>
-                <div class="col-unit-name service-retail-only">Unit</div>
-                <div class="col-total">Total</div>
-                <div class="col-action">Action</div>
+                <div class="col-description">{% ui "Description" %}</div>
+                <div class="col-retail-item service-retail-only">{% ui "Item" %}</div>
+                <div class="col-shirt service-full-only">{% ui "Product Item" %}</div>
+                <div class="col-color service-full-only">{% ui "Color" %}</div>
+                <div class="col-size service-full-only">{% ui "Size" %}</div>
+                <div class="col-qty">{% ui "Qty" %}</div>
+                <div class="col-film-item service-film-only">{% ui "Film Item" %}</div>
+                <div class="col-film-meter service-film-only">{% ui "Film Meter" %}</div>
+                <div class="col-unit-price">{% ui "Unit Price" %}</div>
+                <div class="col-unit-name service-retail-only">{% ui "Unit" %}</div>
+                <div class="col-total">{% ui "Total" %}</div>
+                <div class="col-action">{% ui "Action" %}</div>
             </div>
 
             <div class="items-container">
@@ -2090,7 +2090,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     </button>
                     <div class="preview-meta">
                         <span class="preview-name">${escapeHtml(file.name)}</span>
-                        <button type="button" class="preview-remove" data-index="${index}">Remove</button>
+                        <button type="button" class="preview-remove" data-index="${index}">{% ui_js "Remove" %}</button>
                     </div>
                 `;
 
@@ -2341,11 +2341,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (serviceHelpText) {
             if (serviceType === "FULL") {
-                serviceHelpText.textContent = "Full Order: choose Shirt or Tote Bag, color, size. Total = Qty × Unit Price.";
+                serviceHelpText.textContent = "{% ui_js "Full Order: choose Shirt or Tote Bag, color, size. Total = Qty × Unit Price." %}";
             } else if (serviceType === "FILM_ONLY") {
-                serviceHelpText.textContent = "Film Only: choose film item. Total = Film Meter × Unit Price.";
+                serviceHelpText.textContent = "{% ui_js "Film Only: choose film item. Total = Film Meter × Unit Price." %}";
             } else if (serviceType === "PRINT_HEATPRESS") {
-                serviceHelpText.textContent = "Print & Heat Press: service only, no inventory deduction. Total = Qty × Unit Price.";
+                serviceHelpText.textContent = "{% ui_js "Print & Heat Press: service only, no inventory deduction. Total = Qty × Unit Price." %}";
             } else if (serviceType === "RETAIL") {
                 serviceHelpText.textContent = "Retail Sale: choose Shirt, Tote Bag, or Material. Shirt/Tote Bag need Color/Size; Material hides Color/Size.";
             } else {
@@ -2618,7 +2618,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         customerInput.addEventListener("input", function () {
             const keyword = customerInput.value.trim();
-            setCustomerBadge("new", "New customer");
+            setCustomerBadge("new", "{% ui_js "New customer" %}");
 
             if (keyword.length < 1) {
                 dropdown.style.display = "none";
@@ -2635,7 +2635,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         (c.name || "").toLowerCase() === keyword.toLowerCase()
                     );
 
-                    setCustomerBadge(foundExact ? "old" : "new", foundExact ? "Existing customer" : "New customer");
+                    setCustomerBadge(foundExact ? "old" : "new", foundExact ? "{% ui_js "Existing customer" %}" : "{% ui_js "New customer" %}");
 
                     if (!data.length) {
                         dropdown.style.display = "none";
@@ -2665,7 +2665,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 })
                 .catch(() => {
                     dropdown.style.display = "none";
-                    setCustomerBadge("new", "New customer");
+                    setCustomerBadge("new", "{% ui_js "New customer" %}");
                 });
         });
 
@@ -2832,7 +2832,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (hasError) {
                 e.preventDefault();
-                alert(errorMessage || "Please check required fields.");
+                alert(errorMessage || "{% ui_js "Please check required fields." %}");
                 return;
             }
 

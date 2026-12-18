@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 
-{% block title %}{{ title }}{% endblock %}
-{% block page_title %}{{ title }}{% endblock %}
-{% block page_subtitle %}Fill the information below{% endblock %}
-{% block topbar_title %}Finance{% endblock %}
-{% block topbar_subtitle %}Create expense record{% endblock %}
+{% block title %}{{ title|ui }}{% endblock %}
+{% block page_title %}{{ title|ui }}{% endblock %}
+{% block page_subtitle %}{% ui "Fill the information below" %}{% endblock %}
+{% block topbar_title %}{% ui "Finance" %}{% endblock %}
+{% block topbar_subtitle %}{% ui "Create expense record" %}{% endblock %}
 
 {% block content %}
 <style>
@@ -82,10 +82,10 @@
     <div class="expense-form-card">
         <div class="form-head">
             <div>
-                <h3>{{ title }}</h3>
-                <p>Fill the information below.</p>
+                <h3>{{ title|ui }}</h3>
+                <p>{% ui "Fill the information below." %}</p>
             </div>
-            <a href="{% url back_url %}" class="btn">Back</a>
+            <a href="{% url back_url %}" class="btn">{% ui "Back" %}</a>
         </div>
 
         <form method="post">
@@ -93,13 +93,12 @@
 
             {% for field in form %}
             <div class="field-row">
-                <label class="field-label">{{ field.label }}</label>
+                <label class="field-label">{{ field.label|ui }}</label>
                 {{ field }}
 
                 {% if field.name == "expense_date" %}
                 <div class="date-help">
-                    Select today or a future date within the next 30 days.
-                    Past dates are not allowed.
+                    {% ui "Select today or a future date within the next 30 days. Past dates are not allowed." %}
                 </div>
                 {% endif %}
 
@@ -110,8 +109,8 @@
             {% endfor %}
 
             <div class="submit-row">
-                <a href="{% url back_url %}" class="btn">Cancel</a>
-                <button type="submit" class="btn-primary">Save Expense</button>
+                <a href="{% url back_url %}" class="btn">{% ui "Cancel" %}</a>
+                <button type="submit" class="btn-primary">{% ui "Save Expense" %}</button>
             </div>
         </form>
     </div>

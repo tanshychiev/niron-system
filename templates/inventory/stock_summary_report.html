@@ -1,88 +1,88 @@
 {% extends "base.html" %}
 
-{% block title %}Stock Count Report | Niron{% endblock %}
-{% block page_title %}Stock Count Report{% endblock %}
+{% block title %}{% ui "Stock Count Report | Niron" %}{% endblock %}
+{% block page_title %}{% ui "Stock Count Report" %}{% endblock %}
 {% block page_subtitle %}
-Daily stock-count results. Each Product + Color + Size is counted once per day using its latest check.
+{% ui "Daily stock-count results. Each Product + Color + Size is counted once per day using its latest check." %}
 {% endblock %}
 
 {% block content %}
 <div class="report-actions">
-  <a href="{% url 'stock_confirm' %}" class="btn-primary">← Stock Count</a>
-  <a href="{% url 'stock_history' %}" class="btn-light">Count History</a>
+  <a href="{% url 'stock_confirm' %}" class="btn-primary">{% ui "← Stock Count" %}</a>
+  <a href="{% url 'stock_history' %}" class="btn-light">{% ui "Count History" %}</a>
 </div>
 
 <form method="get" class="filter-card">
   <div class="search-field">
-    <label>Search</label>
+    <label>{% ui "Search" %}</label>
     <input
       type="text"
       name="q"
       value="{{ keyword }}"
-      placeholder="Product, color, size, staff or note"
+      placeholder="{% ui "Product, color, size, staff or note" %}"
     >
   </div>
 
   <div>
-    <label>From</label>
+    <label>{% ui "From" %}</label>
     <input type="date" name="date_from" value="{{ date_from|date:'Y-m-d' }}">
   </div>
 
   <div>
-    <label>To</label>
+    <label>{% ui "To" %}</label>
     <input type="date" name="date_to" value="{{ date_to|date:'Y-m-d' }}">
   </div>
 
   <div>
-    <label>Result</label>
+    <label>{% ui "Result" %}</label>
     <select name="result">
-      <option value="ALL" {% if result_filter == "ALL" %}selected{% endif %}>All results</option>
-      <option value="CORRECT" {% if result_filter == "CORRECT" %}selected{% endif %}>Correct only</option>
-      <option value="WRONG" {% if result_filter == "WRONG" %}selected{% endif %}>Wrong only</option>
+      <option value="ALL" {% if result_filter == "ALL" %}selected{% endif %}>{% ui "All results" %}</option>
+      <option value="CORRECT" {% if result_filter == "CORRECT" %}selected{% endif %}>{% ui "Correct only" %}</option>
+      <option value="WRONG" {% if result_filter == "WRONG" %}selected{% endif %}>{% ui "Wrong only" %}</option>
     </select>
   </div>
 
-  <button type="submit" class="btn-primary">Show Report</button>
-  <a href="{% url 'stock_summary_report' %}" class="btn-light">Reset</a>
+  <button type="submit" class="btn-primary">{% ui "Show Report" %}</button>
+  <a href="{% url 'stock_summary_report' %}" class="btn-light">{% ui "Reset" %}</a>
 </form>
 
 <div class="range-title">
   <div>
-    <span>Report Period</span>
+    <span>{% ui "Report Period" %}</span>
     <h2>{{ date_from|date:"d M Y" }} – {{ date_to|date:"d M Y" }}</h2>
   </div>
-  <p>{{ day_count }} stock-count day{{ day_count|pluralize }}</p>
+  <p>{{ day_count }} {% ui "stock-count day" %}{{ day_count|pluralize }}</p>
 </div>
 
 <div class="summary-grid">
   <div class="summary-card total-card">
-    <span>Total Checked</span>
+    <span>{% ui "Total Checked" %}</span>
     <strong>{{ total_checked }}</strong>
-    <small>Daily varieties</small>
+    <small>{% ui "Daily varieties" %}</small>
   </div>
 
   <div class="summary-card correct-card">
-    <span>Correct</span>
+    <span>{% ui "Correct" %}</span>
     <strong>{{ total_correct }}</strong>
-    <small>No quantity change</small>
+    <small>{% ui "No quantity change" %}</small>
   </div>
 
   <div class="summary-card wrong-card">
-    <span>Wrong</span>
+    <span>{% ui "Wrong" %}</span>
     <strong>{{ total_wrong }}</strong>
-    <small>Quantity corrected</small>
+    <small>{% ui "Quantity corrected" %}</small>
   </div>
 
   <div class="summary-card added-card">
-    <span>Stock Added</span>
+    <span>{% ui "Stock Added" %}</span>
     <strong>+{{ total_added_text }}</strong>
-    <small>Found during checks</small>
+    <small>{% ui "Found during checks" %}</small>
   </div>
 
   <div class="summary-card removed-card">
-    <span>Stock Removed</span>
+    <span>{% ui "Stock Removed" %}</span>
     <strong>-{{ total_removed_text }}</strong>
-    <small>Missing during checks</small>
+    <small>{% ui "Missing during checks" %}</small>
   </div>
 </div>
 
@@ -91,24 +91,24 @@ Daily stock-count results. Each Product + Color + Size is counted once per day u
   <details class="daily-card" {% if forloop.first %}open{% endif %}>
     <summary>
       <div class="day-title">
-        <span class="day-label">Stock Count</span>
+        <span class="day-label">{% ui "Stock Count" %}</span>
         <h2>{{ report.date|date:"d M Y" }}</h2>
         {% if report.rechecked %}
-          <small>{{ report.rechecked }} variet{{ report.rechecked|pluralize:"y,ies" }} rechecked; latest result shown</small>
+          <small>{{ report.rechecked }} {% ui "variet" %}{{ report.rechecked|pluralize:"y,ies" }} {% ui "rechecked; latest result shown" %}</small>
         {% endif %}
       </div>
 
       <div class="day-counts">
         <span class="day-pill total-pill">
-          <small>Checked</small>
+          <small>{% ui "Checked" %}</small>
           <strong>{{ report.total }}</strong>
         </span>
         <span class="day-pill correct-pill">
-          <small>Correct</small>
+          <small>{% ui "Correct" %}</small>
           <strong>{{ report.correct }}</strong>
         </span>
         <span class="day-pill wrong-pill">
-          <small>Wrong</small>
+          <small>{% ui "Wrong" %}</small>
           <strong>{{ report.wrong }}</strong>
         </span>
       </div>
@@ -118,23 +118,23 @@ Daily stock-count results. Each Product + Color + Size is counted once per day u
 
     <div class="day-body">
       <div class="movement-strip">
-        <span>Added <strong>+{{ report.added_qty_text }}</strong></span>
-        <span>Removed <strong>-{{ report.removed_qty_text }}</strong></span>
+        <span>{% ui "Added" %} <strong>+{{ report.added_qty_text }}</strong></span>
+        <span>{% ui "Removed" %} <strong>-{{ report.removed_qty_text }}</strong></span>
       </div>
 
       <div class="table-scroll">
         <table class="report-table">
           <thead>
             <tr>
-              <th>Time</th>
-              <th>Product</th>
-              <th>Color</th>
-              <th>Size / Unit</th>
-              <th>Result</th>
-              <th class="number">Quantity Change</th>
-              <th class="number">Difference</th>
-              <th>Checked By</th>
-              <th>Note</th>
+              <th>{% ui "Time" %}</th>
+              <th>{% ui "Product" %}</th>
+              <th>{% ui "Color" %}</th>
+              <th>{% ui "Size / Unit" %}</th>
+              <th>{% ui "Result" %}</th>
+              <th class="number">{% ui "Quantity Change" %}</th>
+              <th class="number">{% ui "Difference" %}</th>
+              <th>{% ui "Checked By" %}</th>
+              <th>{% ui "Note" %}</th>
             </tr>
           </thead>
 
@@ -144,13 +144,13 @@ Daily stock-count results. Each Product + Color + Size is counted once per day u
               <td>
                 <strong>{{ row.created_at|date:"H:i" }}</strong>
                 {% if row.recheck_count > 1 %}
-                  <span class="recheck-badge">Checked {{ row.recheck_count }}×</span>
+                  <span class="recheck-badge">{% ui "Checked" %} {{ row.recheck_count }}×</span>
                 {% endif %}
               </td>
 
               <td>
                 <strong>{{ row.item_name }}</strong>
-                <small>{{ row.item_code }} · {{ row.type_label }}</small>
+                <small>{{ row.item_code }} · {{ row.type_label|ui }}</small>
               </td>
 
               <td>{{ row.color_name }}</td>
@@ -158,9 +158,9 @@ Daily stock-count results. Each Product + Color + Size is counted once per day u
 
               <td>
                 {% if row.is_wrong %}
-                  <span class="result-pill wrong-result">Wrong</span>
+                  <span class="result-pill wrong-result">{% ui "Wrong" %}</span>
                 {% else %}
-                  <span class="result-pill correct-result">Correct</span>
+                  <span class="result-pill correct-result">{% ui "Correct" %}</span>
                 {% endif %}
               </td>
 
@@ -200,16 +200,15 @@ Daily stock-count results. Each Product + Color + Size is counted once per day u
   </details>
   {% empty %}
   <div class="empty-card">
-    <strong>No stock count found.</strong>
-    <p>Change the date range or complete a stock confirmation first.</p>
+    <strong>{% ui "No stock count found." %}</strong>
+    <p>{% ui "Change the date range or complete a stock confirmation first." %}</p>
   </div>
   {% endfor %}
 </div>
 
 <div class="report-note">
-  <strong>How this report counts:</strong>
-  If the same product, color and size is checked more than once on the same day,
-  this summary uses only the latest result. Count History still keeps every check.
+  <strong>{% ui "How this report counts:" %}</strong>
+  {% ui "If the same product, color and size is checked more than once on the same day, this summary uses only the latest result. Count History still keeps every check." %}
 </div>
 
 <style>

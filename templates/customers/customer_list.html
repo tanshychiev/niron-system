@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 
-{% block title %}Customers{% endblock %}
-{% block page_title %}Customers{% endblock %}
-{% block page_subtitle %}Customer list, order count, and total paid{% endblock %}
+{% block title %}{% ui "Customers" %}{% endblock %}
+{% block page_title %}{% ui "Customers" %}{% endblock %}
+{% block page_subtitle %}{% ui "Customer list, order count, and total paid" %}{% endblock %}
 
 {% block content %}
 <div class="table-card">
   <div class="customer-head">
     <form method="get" class="search-form">
-      <input type="text" name="q" value="{{ q }}" placeholder="Search customer, phone, location">
-      <button class="btn btn-primary" type="submit">Search</button>
+      <input type="text" name="q" value="{{ q }}" placeholder="{% ui "Search customer, phone, location" %}">
+      <button class="btn btn-primary" type="submit">{% ui "Search" %}</button>
     </form>
   </div>
 
@@ -17,13 +17,13 @@
     <table class="app-table">
       <thead>
         <tr>
-          <th>Name</th>
-          <th>Phone</th>
-          <th>Location</th>
-          <th>Total Orders</th>
-          <th>Total Paid</th>
-          <th>Last Order</th>
-          <th>Action</th>
+          <th>{% ui "Name" %}</th>
+          <th>{% ui "Phone" %}</th>
+          <th>{% ui "Location" %}</th>
+          <th>{% ui "Total Orders" %}</th>
+          <th>{% ui "Total Paid" %}</th>
+          <th>{% ui "Last Order" %}</th>
+          <th>{% ui "Action" %}</th>
         </tr>
       </thead>
 
@@ -38,14 +38,14 @@
           <td>{{ c.last_order_at|date:"Y-m-d H:i"|default:"-" }}</td>
           <td>
             <div class="action-buttons">
-              <a href="{% url 'customer_detail' c.id %}" class="btn btn-light">View</a>
-              <a href="{% url 'customer_edit' c.id %}" class="btn btn-primary">Edit</a>
+              <a href="{% url 'customer_detail' c.id %}" class="btn btn-light">{% ui "View" %}</a>
+              <a href="{% url 'customer_edit' c.id %}" class="btn btn-primary">{% ui "Edit" %}</a>
             </div>
           </td>
         </tr>
         {% empty %}
         <tr>
-          <td colspan="7" class="empty-row">No customers found.</td>
+          <td colspan="7" class="empty-row">{% ui "No customers found." %}</td>
         </tr>
         {% endfor %}
       </tbody>

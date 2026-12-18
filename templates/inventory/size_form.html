@@ -1,18 +1,18 @@
 {% extends "base.html" %}
 
-{% block page_title %}{{ page_title|default:"Create Size" }}{% endblock %}
-{% block page_subtitle %}Add Shirt or Tote Bag size master data{% endblock %}
+{% block page_title %}{{ page_title|default:"Create Size"|ui }}{% endblock %}
+{% block page_subtitle %}{% ui "Add Shirt or Tote Bag size master data" %}{% endblock %}
 
 {% block content %}
 <div class="page-wrap">
   <div class="page-head">
     <div>
-      <h1>{{ page_title|default:"Create Size" }}</h1>
-      <p class="sub">Create sizes for Shirt or Tote Bag (for example Tote Bag 30x20).</p>
+      <h1>{{ page_title|default:"Create Size"|ui }}</h1>
+      <p class="sub">{% ui "Create sizes for Shirt or Tote Bag (for example Tote Bag 30x20)." %}</p>
     </div>
 
     <div class="page-head-actions">
-      <a href="{% url 'size_list' %}" class="btn-secondary">Size List</a>
+      <a href="{% url 'size_list' %}" class="btn-secondary">{% ui "Size List" %}</a>
     </div>
   </div>
 
@@ -28,41 +28,41 @@
 
       <div class="grid-2">
         <div class="field">
-          <label for="{{ form.code.id_for_label }}">Size Code</label>
+          <label for="{{ form.code.id_for_label }}">{% ui "Size Code" %}</label>
           {{ form.code }}
           {% for e in form.code.errors %}<div class="error">{{ e }}</div>{% endfor %}
         </div>
 
         <div class="field">
-          <label for="{{ form.name.id_for_label }}">Size Name</label>
+          <label for="{{ form.name.id_for_label }}">{% ui "Size Name" %}</label>
           {{ form.name }}
           {% for e in form.name.errors %}<div class="error">{{ e }}</div>{% endfor %}
         </div>
 
         <div class="field">
-          <label for="{{ form.product_type.id_for_label }}">Product Type</label>
+          <label for="{{ form.product_type.id_for_label }}">{% ui "Product Type" %}</label>
           {{ form.product_type }}
           {% for e in form.product_type.errors %}<div class="error">{{ e }}</div>{% endfor %}
         </div>
 
         <div class="field">
-          <label for="{{ form.sort_order.id_for_label }}">Sort Order</label>
+          <label for="{{ form.sort_order.id_for_label }}">{% ui "Sort Order" %}</label>
           {{ form.sort_order }}
           {% for e in form.sort_order.errors %}<div class="error">{{ e }}</div>{% endfor %}
         </div>
 
         <div class="field">
-          <label>Status</label>
+          <label>{% ui "Status" %}</label>
 
           <div class="status-choice-wrap">
             {{ form.is_active }}
 
             <button type="button" id="activeBtn" class="status-btn active-state">
-              Active
+              {% ui "Active" %}
             </button>
 
             <button type="button" id="inactiveBtn" class="status-btn inactive-state">
-              Inactive
+              {% ui "Inactive" %}
             </button>
           </div>
 
@@ -71,7 +71,7 @@
       </div>
 
       <div class="actions">
-        <button type="submit" class="btn-primary">{{ submit_label|default:"Save Size" }}</button>
+        <button type="submit" class="btn-primary">{{ submit_label|default:"Save Size" |ui }}</button>
       </div>
     </form>
   </div>

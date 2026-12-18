@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 
-{% block title %}Trash Orders{% endblock %}
-{% block page_title %}Trash Orders{% endblock %}
-{% block page_subtitle %}Deleted orders with reason and restore function{% endblock %}
+{% block title %}{% ui "Trash Orders" %}{% endblock %}
+{% block page_title %}{% ui "Trash Orders" %}{% endblock %}
+{% block page_subtitle %}{% ui "Deleted orders with reason and restore function" %}{% endblock %}
 
 {% block top_actions %}
-<a href="{% url 'order_list' %}" class="btn btn-light">← Back to Orders</a>
+<a href="{% url 'order_list' %}" class="btn btn-light">{% ui "← Back to Orders" %}</a>
 {% endblock %}
 
 {% block content %}
 <div class="table-card">
   <div class="trash-head">
     <div>
-      <h3>Total Trash: {{ total_orders }}</h3>
-      <p>Deleted orders can be restored from here.</p>
+      <h3>{% ui "Total Trash:" %} {{ total_orders }}</h3>
+      <p>{% ui "Deleted orders can be restored from here." %}</p>
     </div>
   </div>
 
@@ -21,15 +21,15 @@
     <table class="orders-table">
       <thead>
         <tr>
-          <th>Order No</th>
-          <th>Customer</th>
-          <th>Phone</th>
-          <th>Cloth</th>
-          <th>Film</th>
-          <th>Reason</th>
-          <th>Deleted By</th>
-          <th>Deleted At</th>
-          <th>Action</th>
+          <th>{% ui "Order No" %}</th>
+          <th>{% ui "Customer" %}</th>
+          <th>{% ui "Phone" %}</th>
+          <th>{% ui "Cloth" %}</th>
+          <th>{% ui "Film" %}</th>
+          <th>{% ui "Reason" %}</th>
+          <th>{% ui "Deleted By" %}</th>
+          <th>{% ui "Deleted At" %}</th>
+          <th>{% ui "Action" %}</th>
         </tr>
       </thead>
 
@@ -51,13 +51,13 @@
                   action="{% url 'order_restore' row.obj.pk %}"
                   onsubmit="return confirm('Restore this order?');">
               {% csrf_token %}
-              <button type="submit" class="restore-btn">Restore</button>
+              <button type="submit" class="restore-btn">{% ui "Restore" %}</button>
             </form>
           </td>
         </tr>
         {% empty %}
         <tr>
-          <td colspan="9" class="empty-td">Trash is empty.</td>
+          <td colspan="9" class="empty-td">{% ui "Trash is empty." %}</td>
         </tr>
         {% endfor %}
       </tbody>

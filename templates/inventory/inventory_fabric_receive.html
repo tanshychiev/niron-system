@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block title %}Receive Fabric Purchase{% endblock %}
-{% block page_title %}Confirm Fabric Received{% endblock %}
-{% block page_subtitle %}Check the actual KG on every physical roll. Stock increases only after you confirm.{% endblock %}
+{% block title %}{% ui "Receive Fabric Purchase" %}{% endblock %}
+{% block page_title %}{% ui "Confirm Fabric Received" %}{% endblock %}
+{% block page_subtitle %}{% ui "Check the actual KG on every physical roll. Stock increases only after you confirm." %}{% endblock %}
 
 {% block content %}
 <style>
@@ -12,25 +12,25 @@
     {% csrf_token %}
     <section class="receive-card">
       <div class="receive-head">
-        <h2>Fabric Purchase {{ anchor.purchase_group|default:anchor.receipt_no }}</h2>
-        <p>{{ anchor.supplier }} · {{ receive_rows|length }} fabric type{{ receive_rows|length|pluralize }}</p>
+        <h2>{% ui "Fabric Purchase" %} {{ anchor.purchase_group|default:anchor.receipt_no }}</h2>
+        <p>{{ anchor.supplier }} · {{ receive_rows|length }} {% ui "fabric type" %}{{ receive_rows|length|pluralize }}</p>
       </div>
       <div class="receive-body">
         <div class="date-row">
-          <div class="field"><label>Actual Received Date</label><input type="date" name="receive_date" value="{{ today|date:'Y-m-d' }}" required></div>
-          <div class="warning">Confirm only when the fabric is physically in the office. This action creates the Fabric Rolls and increases Fabric stock once.</div>
+          <div class="field"><label>{% ui "Actual Received Date" %}</label><input type="date" name="receive_date" value="{{ today|date:'Y-m-d' }}" required></div>
+          <div class="warning">{% ui "Confirm only when the fabric is physically in the office. This action creates the Fabric Rolls and increases Fabric stock once." %}</div>
         </div>
 
         {% for item in receive_rows %}
         <div class="fabric-block">
           <div class="fabric-title">
             <h3>{{ item.receipt.fabric_name }} / {{ item.receipt.color.name }}</h3>
-            <span>{{ item.receipt.roll_count }} roll{{ item.receipt.roll_count|pluralize }}</span>
+            <span>{{ item.receipt.roll_count }} {% ui "roll" %}{{ item.receipt.roll_count|pluralize }}</span>
           </div>
           <div class="weight-grid">
             {% for weight in item.weights %}
             <div class="weight-box">
-              <label>Roll {{ forloop.counter }} — Actual KG</label>
+              <label>{% ui "Roll" %} {{ forloop.counter }} {% ui "— Actual KG" %}</label>
               <input type="number" name="weight_{{ item.receipt.pk }}_{{ forloop.counter }}" value="{{ weight }}" min="0.001" step="0.001" required>
             </div>
             {% endfor %}
@@ -39,8 +39,8 @@
         {% endfor %}
       </div>
       <div class="actions">
-        <a class="btn btn-light" href="{% url 'inventory_stock_in_list' %}">Cancel</a>
-        <button class="btn btn-primary" type="submit">✓ Confirm Received & Add Stock</button>
+        <a class="btn btn-light" href="{% url 'inventory_stock_in_list' %}">{% ui "Cancel" %}</a>
+        <button class="btn btn-primary" type="submit">{% ui "✓ Confirm Received & Add Stock" %}</button>
       </div>
     </section>
   </form>

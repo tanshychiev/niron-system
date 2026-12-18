@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
-{% block page_title %}Adjust Stock{% endblock %}
-{% block page_subtitle %}Total Cloth - In Proc = Available{% endblock %}
+{% block page_title %}{% ui "Adjust Stock" %}{% endblock %}
+{% block page_subtitle %}{% ui "Total Cloth - In Proc = Available" %}{% endblock %}
 
 {% block content %}
 <style>
@@ -47,60 +47,60 @@
 
 <div class="form-card">
   <div class="section-head">
-    <h2>Find Inventory</h2>
-    <p class="section-sub">Choose item, color and size.</p>
+    <h2>{% ui "Find Inventory" %}</h2>
+    <p class="section-sub">{% ui "Choose item, color and size." %}</p>
   </div>
 
   <form method="get">
     <div class="grid-3">
       <div class="field">
-        <label for="{{ form.item.id_for_label }}">Item</label>
+        <label for="{{ form.item.id_for_label }}">{% ui "Item" %}</label>
         {{ form.item }}
       </div>
 
       <div class="field">
-        <label for="{{ form.color.id_for_label }}">Color</label>
+        <label for="{{ form.color.id_for_label }}">{% ui "Color" %}</label>
         {{ form.color }}
       </div>
 
       <div class="field">
-        <label for="{{ form.size.id_for_label }}">Size</label>
+        <label for="{{ form.size.id_for_label }}">{% ui "Size" %}</label>
         {{ form.size }}
       </div>
     </div>
 
     <div class="actions" style="justify-content:flex-start;">
-      <button type="submit" class="btn-primary">Search</button>
-      <a href="{% url 'inventory_adjust_stock_select' %}" class="btn-secondary">Clear</a>
+      <button type="submit" class="btn-primary">{% ui "Search" %}</button>
+      <a href="{% url 'inventory_adjust_stock_select' %}" class="btn-secondary">{% ui "Clear" %}</a>
     </div>
   </form>
 </div>
 
 {% if selected_item %}
   <div class="info-card">
-    <h2 class="card-title">Current Stock Summary</h2>
+    <h2 class="card-title">{% ui "Current Stock Summary" %}</h2>
 
     <p>
-      <strong>Item:</strong> {{ selected_item.name }}
+      <strong>{% ui "Item:" %}</strong> {{ selected_item.name }}
       &nbsp; | &nbsp;
-      <strong>Color:</strong> {{ selected_color.name|default:"-" }}
+      <strong>{% ui "Color:" %}</strong> {{ selected_color.name|default:"-" }}
       &nbsp; | &nbsp;
-      <strong>Size:</strong> {{ selected_size.name|default:"-" }}
+      <strong>{% ui "Size:" %}</strong> {{ selected_size.name|default:"-" }}
     </p>
 
     <div class="stock-summary-grid">
       <div class="stock-stat">
-        <div class="stock-stat-label">Total Cloth</div>
+        <div class="stock-stat-label">{% ui "Total Cloth" %}</div>
         <div class="stock-stat-value">{{ total_stock|floatformat:0 }}</div>
       </div>
 
       <div class="stock-stat">
-        <div class="stock-stat-label">In Proc.</div>
+        <div class="stock-stat-label">{% ui "In Proc." %}</div>
         <div class="stock-stat-value">{{ in_progress_qty|floatformat:0 }}</div>
       </div>
 
       <div class="stock-stat">
-        <div class="stock-stat-label">Available</div>
+        <div class="stock-stat-label">{% ui "Available" %}</div>
         <div class="stock-stat-value {% if available_after_production < 0 %}text-danger{% endif %}">
           {{ available_after_production|floatformat:0 }}
         </div>
@@ -109,7 +109,7 @@
   </div>
 
   <div class="form-card">
-    <h2 class="card-title">Adjust Total Cloth</h2>
+    <h2 class="card-title">{% ui "Adjust Total Cloth" %}</h2>
 
     {% if adjust_form.errors %}
       <div class="alert alert-danger">{{ adjust_form.errors }}</div>
@@ -127,28 +127,28 @@
 
       <div class="grid-3">
         <div class="field">
-          <label>Adjustment Type</label>
+          <label>{% ui "Adjustment Type" %}</label>
           {{ adjust_form.adjustment_type }}
         </div>
 
         <div class="field">
-          <label>Qty</label>
+          <label>{% ui "Qty" %}</label>
           {{ adjust_form.qty }}
         </div>
 
         <div class="field">
-          <label>Final Total Cloth</label>
+          <label>{% ui "Final Total Cloth" %}</label>
           {{ adjust_form.final_qty }}
         </div>
       </div>
 
       <div class="field">
-        <label>Reason</label>
+        <label>{% ui "Reason" %}</label>
         {{ adjust_form.reason }}
       </div>
 
       <div class="actions">
-        <button type="submit" class="btn-primary">Save Adjustment</button>
+        <button type="submit" class="btn-primary">{% ui "Save Adjustment" %}</button>
       </div>
     </form>
   </div>

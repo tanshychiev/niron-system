@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block page_title %}Stock In Expense{% endblock %}
-{% block page_subtitle %}Every Fabric, Cloth and Printing Material Stock In appears here for Finance{% endblock %}
+{% block page_title %}{% ui "Stock In Expense" %}{% endblock %}
+{% block page_subtitle %}{% ui "Every Fabric, Cloth and Printing Material Stock In appears here for Finance" %}{% endblock %}
 {% block content %}
 <style>
 .stock-exp-wrap{max-width:1380px;margin:0 auto}.stock-exp-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}
@@ -43,56 +43,56 @@
 <div class="stock-exp-wrap">
   <div class="stock-exp-head">
     <div class="stock-exp-stats">
-      <div class="stat"><span>Waiting for Cost</span><strong>{{ pending_count }}</strong></div>
-      <div class="stat"><span>Cost Added</span><strong>{{ completed_count }}</strong></div>
-      <div class="stat"><span>Filtered Total</span><strong>${{ total_expense|floatformat:2 }}</strong></div>
+      <div class="stat"><span>{% ui "Waiting for Cost" %}</span><strong>{{ pending_count }}</strong></div>
+      <div class="stat"><span>{% ui "Cost Added" %}</span><strong>{{ completed_count }}</strong></div>
+      <div class="stat"><span>{% ui "Filtered Total" %}</span><strong>${{ total_expense|floatformat:2 }}</strong></div>
     </div>
   </div>
 
   <form method="get" class="filters">
-    <div><label>Cost Status</label><select name="status">
-      <option value="">All</option>
-      <option value="PENDING" {% if selected_status == "PENDING" %}selected{% endif %}>Waiting for Cost</option>
-      <option value="COMPLETED" {% if selected_status == "COMPLETED" %}selected{% endif %}>Cost Added</option>
+    <div><label>{% ui "Cost Status" %}</label><select name="status">
+      <option value="">{% ui "All" %}</option>
+      <option value="PENDING" {% if selected_status == "PENDING" %}selected{% endif %}>{% ui "Waiting for Cost" %}</option>
+      <option value="COMPLETED" {% if selected_status == "COMPLETED" %}selected{% endif %}>{% ui "Cost Added" %}</option>
     </select></div>
 
-    <div><label>Item Type</label><select name="stock_type">
-      <option value="">All Types</option>
-      <option value="FABRIC" {% if selected_stock_type == "FABRIC" %}selected{% endif %}>Fabric</option>
-      <option value="CLOTH" {% if selected_stock_type == "CLOTH" %}selected{% endif %}>Cloth</option>
-      <option value="PRINTING" {% if selected_stock_type == "PRINTING" %}selected{% endif %}>Printing Material</option>
+    <div><label>{% ui "Item Type" %}</label><select name="stock_type">
+      <option value="">{% ui "All Types" %}</option>
+      <option value="FABRIC" {% if selected_stock_type == "FABRIC" %}selected{% endif %}>{% ui "Fabric" %}</option>
+      <option value="CLOTH" {% if selected_stock_type == "CLOTH" %}selected{% endif %}>{% ui "Cloth" %}</option>
+      <option value="PRINTING" {% if selected_stock_type == "PRINTING" %}selected{% endif %}>{% ui "Printing Material" %}</option>
     </select></div>
 
-    <div><label>Supplier</label><input name="supplier" value="{{ selected_supplier }}" placeholder="Supplier name"></div>
-    <div><label>Month</label><input type="month" name="month" value="{{ selected_month }}"></div>
+    <div><label>{% ui "Supplier" %}</label><input name="supplier" value="{{ selected_supplier }}" placeholder="{% ui "Supplier name" %}"></div>
+    <div><label>{% ui "Month" %}</label><input type="month" name="month" value="{{ selected_month }}"></div>
 
-    <div><label>Sort By</label><select name="sort">
-      <option value="-date" {% if selected_sort == "-date" %}selected{% endif %}>Newest</option>
-      <option value="date" {% if selected_sort == "date" %}selected{% endif %}>Oldest</option>
-      <option value="supplier" {% if selected_sort == "supplier" %}selected{% endif %}>Supplier A–Z</option>
-      <option value="-amount" {% if selected_sort == "-amount" %}selected{% endif %}>Highest Cost</option>
-      <option value="status" {% if selected_sort == "status" %}selected{% endif %}>Status</option>
+    <div><label>{% ui "Sort By" %}</label><select name="sort">
+      <option value="-date" {% if selected_sort == "-date" %}selected{% endif %}>{% ui "Newest" %}</option>
+      <option value="date" {% if selected_sort == "date" %}selected{% endif %}>{% ui "Oldest" %}</option>
+      <option value="supplier" {% if selected_sort == "supplier" %}selected{% endif %}>{% ui "Supplier A–Z" %}</option>
+      <option value="-amount" {% if selected_sort == "-amount" %}selected{% endif %}>{% ui "Highest Cost" %}</option>
+      <option value="status" {% if selected_sort == "status" %}selected{% endif %}>{% ui "Status" %}</option>
     </select></div>
 
-    <div style="align-self:end"><button class="btn-primary" style="width:100%">Apply</button></div>
+    <div style="align-self:end"><button class="btn-primary" style="width:100%">{% ui "Apply" %}</button></div>
   </form>
 
   <div class="table-card">
     <table class="stock-table">
       <thead>
         <tr>
-          <th>Date</th>
-          <th>Reference</th>
-          <th>Item Type</th>
-          <th>Supplier</th>
-          <th>Total Quantity</th>
-          <th>Recorded By</th>
-          <th>Status</th>
-          <th class="money">Goods Cost</th>
-          <th class="money">Delivery</th>
-          <th class="money">Extra</th>
-          <th class="money">Total</th>
-          <th>Action</th>
+          <th>{% ui "Date" %}</th>
+          <th>{% ui "Reference" %}</th>
+          <th>{% ui "Item Type" %}</th>
+          <th>{% ui "Supplier" %}</th>
+          <th>{% ui "Total Quantity" %}</th>
+          <th>{% ui "Recorded By" %}</th>
+          <th>{% ui "Status" %}</th>
+          <th class="money">{% ui "Goods Cost" %}</th>
+          <th class="money">{% ui "Delivery" %}</th>
+          <th class="money">{% ui "Extra" %}</th>
+          <th class="money">{% ui "Total" %}</th>
+          <th>{% ui "Action" %}</th>
         </tr>
       </thead>
 
@@ -117,7 +117,7 @@
             </button>
 
             <div class="muted">
-              By
+              {% ui "By" %}
               {% if expense.batch and expense.batch.created_by %}
                 {{ expense.batch.created_by.get_full_name|default:expense.batch.created_by.username }}
               {% elif expense.created_by %}
@@ -131,13 +131,13 @@
           <td>
             <span class="badge type">
               {% if expense.stock_source_type == "FABRIC" %}
-                Fabric
+                {% ui "Fabric" %}
               {% elif "printing" in expense.note|lower %}
-                Printing Material
+                {% ui "Printing Material" %}
               {% elif "cloth" in expense.note|lower %}
-                Cloth
+                {% ui "Cloth" %}
               {% else %}
-                Inventory
+                {% ui "Inventory" %}
               {% endif %}
             </span>
           </td>
@@ -157,7 +157,7 @@
               type="button"
               class="qty-link js-stock-detail"
               data-expense-id="{{ expense.id }}"
-              title="Click to view stock-in detail"
+              title="{% ui "Click to view stock-in detail" %}"
             >
               {{ expense.total_received_label }}
               <span>›</span>
@@ -176,7 +176,7 @@
 
           <td>
             <span class="badge {% if expense.expense_status == "COMPLETED" %}done{% else %}pending{% endif %}">
-              {% if expense.expense_status == "COMPLETED" %}Cost Added{% else %}Waiting for Cost{% endif %}
+              {% if expense.expense_status == "COMPLETED" %}{% ui "Cost Added" %}{% else %}{% ui "Waiting for Cost" %}{% endif %}
             </span>
           </td>
 
@@ -187,14 +187,14 @@
 
           <td>
             <a class="btn-light" href="{% url 'batch_expense_cost_edit' expense.id %}">
-              {% if expense.expense_status == "PENDING" %}Add Cost{% else %}Edit Cost{% endif %}
+              {% if expense.expense_status == "PENDING" %}{% ui "Add Cost" %}{% else %}{% ui "Edit Cost" %}{% endif %}
             </a>
           </td>
         </tr>
 
       {% empty %}
         <tr>
-          <td colspan="12" class="empty">No Stock In Expense found.</td>
+          <td colspan="12" class="empty">{% ui "No Stock In Expense found." %}</td>
         </tr>
       {% endfor %}
       </tbody>
@@ -207,15 +207,15 @@
   <div class="detail-card">
     <div class="detail-head">
       <div>
-        <h2 id="detailTitle">Stock In Detail</h2>
-        <p id="detailSubtitle">Loading...</p>
+        <h2 id="detailTitle">{% ui "Stock In Detail" %}</h2>
+        <p id="detailSubtitle">{% ui "Loading..." %}</p>
       </div>
 
       <button type="button" class="detail-close" id="closeStockDetail">×</button>
     </div>
 
     <div id="detailBody">
-      <div class="loading">Loading stock detail...</div>
+      <div class="loading">{% ui "Loading stock detail..." %}</div>
     </div>
   </div>
 </div>
@@ -267,41 +267,41 @@ document.addEventListener("DOMContentLoaded", function () {
           </tr>
         `;
 
-    title.textContent = data.reference || "Stock In Detail";
+    title.textContent = data.reference || "{% ui_js "Stock In Detail" %}";
     subtitle.textContent =
-      (data.source_type || "Stock In") +
+      (data.source_type || "{% ui_js "Stock In" %}") +
       " · " +
       (data.received_date || "-");
 
     body.innerHTML = `
       <div class="detail-summary">
         <div class="detail-box">
-          <span>Reference</span>
+          <span>{% ui_js "Reference" %}</span>
           <strong>${escapeHtml(data.reference || "-")}</strong>
         </div>
 
         <div class="detail-box">
-          <span>Item Type</span>
+          <span>{% ui_js "Item Type" %}</span>
           <strong>${escapeHtml(data.source_type || "-")}</strong>
         </div>
 
         <div class="detail-box">
-          <span>Supplier</span>
+          <span>{% ui_js "Supplier" %}</span>
           <strong>${escapeHtml(data.supplier || "-")}</strong>
         </div>
 
         <div class="detail-box">
-          <span>Total Quantity</span>
+          <span>{% ui_js "Total Quantity" %}</span>
           <strong>${escapeHtml(data.total_label || "-")}</strong>
         </div>
 
         <div class="detail-box">
-          <span>Received Date</span>
+          <span>{% ui_js "Received Date" %}</span>
           <strong>${escapeHtml(data.received_date || "-")}</strong>
         </div>
 
         <div class="detail-box">
-          <span>Recorded By</span>
+          <span>{% ui_js "Recorded By" %}</span>
           <strong>${escapeHtml(data.recorded_by || "-")}</strong>
         </div>
       </div>
@@ -310,10 +310,10 @@ document.addEventListener("DOMContentLoaded", function () {
         <table class="detail-table">
           <thead>
             <tr>
-              <th>Item</th>
-              <th>Color</th>
-              <th>Size</th>
-              <th class="money">Quantity</th>
+              <th>{% ui_js "Item" %}</th>
+              <th>{% ui_js "Color" %}</th>
+              <th>{% ui_js "Size" %}</th>
+              <th class="money">{% ui_js "Quantity" %}</th>
             </tr>
           </thead>
           <tbody>
@@ -323,28 +323,28 @@ document.addEventListener("DOMContentLoaded", function () {
       </div>
 
       <div class="detail-total">
-        <span>Total Quantity</span>
+        <span>{% ui_js "Total Quantity" %}</span>
         <strong>${escapeHtml(data.total_label || "-")}</strong>
       </div>
 
       <div class="detail-costs">
         <div class="detail-box">
-          <span>Goods Cost</span>
+          <span>{% ui_js "Goods Cost" %}</span>
           <strong>$${escapeHtml(data.goods_cost || "0.00")}</strong>
         </div>
 
         <div class="detail-box">
-          <span>Delivery</span>
+          <span>{% ui_js "Delivery" %}</span>
           <strong>$${escapeHtml(data.delivery_fee || "0.00")}</strong>
         </div>
 
         <div class="detail-box">
-          <span>Extra</span>
+          <span>{% ui_js "Extra" %}</span>
           <strong>$${escapeHtml(data.other_fee || "0.00")}</strong>
         </div>
 
         <div class="detail-box">
-          <span>Total Cost</span>
+          <span>{% ui_js "Total Cost" %}</span>
           <strong>$${escapeHtml(data.amount || "0.00")}</strong>
         </div>
       </div>
@@ -353,8 +353,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
   async function openDetail(expenseId) {
     modal.classList.add("open");
-    title.textContent = "Stock In Detail";
-    subtitle.textContent = "Loading...";
+    title.textContent = "{% ui_js "Stock In Detail" %}";
+    subtitle.textContent = "{% ui_js "Loading..." %}";
     body.innerHTML = `<div class="loading">Loading stock detail...</div>`;
 
     try {
@@ -375,7 +375,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       renderDetail(data);
     } catch (error) {
-      subtitle.textContent = "Could not load detail";
+      subtitle.textContent = "{% ui_js "Could not load detail" %}";
       body.innerHTML = `
         <div class="error-box">
           ${escapeHtml(error.message || "Unable to load stock detail.")}

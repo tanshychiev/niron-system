@@ -5,40 +5,40 @@
   <div class="correct-card">
     <div class="correct-head">
       <div>
-        <h1>Correct Stock Count</h1>
-        <p>Use this after you count real stock. From this date, next time you only check ledger after this checkpoint.</p>
+        <h1>{% ui "Correct Stock Count" %}</h1>
+        <p>{% ui "Use this after you count real stock. From this date, next time you only check ledger after this checkpoint." %}</p>
       </div>
-      <a href="{% url 'stock_ledger_by_batch_item' batch_item.id %}" class="btn-light">← Ledger</a>
+      <a href="{% url 'stock_ledger_by_batch_item' batch_item.id %}" class="btn-light">{% ui "← Ledger" %}</a>
     </div>
 
     <div class="stock-info">
       <div class="info-row">
-        <span>Item</span>
+        <span>{% ui "Item" %}</span>
         <strong>{{ batch_item.item.name }}</strong>
       </div>
 
       <div class="info-row">
-        <span>Code</span>
+        <span>{% ui "Code" %}</span>
         <strong>{{ batch_item.item.code }}</strong>
       </div>
 
       <div class="info-row">
-        <span>Color</span>
+        <span>{% ui "Color" %}</span>
         <strong>{% if batch_item.color %}{{ batch_item.color.name }}{% else %}-{% endif %}</strong>
       </div>
 
       <div class="info-row">
-        <span>Size</span>
+        <span>{% ui "Size" %}</span>
         <strong>{% if batch_item.size %}{{ batch_item.size.name }}{% else %}-{% endif %}</strong>
       </div>
 
       <div class="info-row">
-        <span>Batch</span>
+        <span>{% ui "Batch" %}</span>
         <strong>{{ batch_item.batch.batch_no }}</strong>
       </div>
 
       <div class="info-row current">
-        <span>Current System Qty</span>
+        <span>{% ui "Current System Qty" %}</span>
         <strong>{{ batch_item.qty_remaining|floatformat:2 }}</strong>
       </div>
     </div>
@@ -46,7 +46,7 @@
     <form method="post" class="correct-form">
       {% csrf_token %}
 
-      <label>Real Correct Qty</label>
+      <label>{% ui "Real Correct Qty" %}</label>
       <input
         type="number"
         name="correct_qty"
@@ -57,22 +57,21 @@
         autofocus
       >
 
-      <label>Remark</label>
+      <label>{% ui "Remark" %}</label>
       <textarea
         name="remark"
         rows="4"
-        placeholder="Example: Correct count today by Admin. Start tracking from this date."
-      >Correct stock count. Track from this date forward.</textarea>
+        placeholder="{% ui "Example: Correct count today by Admin. Start tracking from this date." %}"
+      >{% ui "Correct stock count. Track from this date forward." %}</textarea>
 
       <div class="warning-box">
-        <strong>Important:</strong>
-        This will change system stock to the real counted qty and create a checkpoint.
-        Next time stock is wrong, check only after this date.
+        <strong>{% ui "Important:" %}</strong>
+        {% ui "This will change system stock to the real counted qty and create a checkpoint. Next time stock is wrong, check only after this date." %}
       </div>
 
       <div class="form-actions">
-        <button type="submit" class="btn-dark">✓ Save Correct Count</button>
-        <a href="{% url 'stock_ledger_by_batch_item' batch_item.id %}" class="btn-light">Cancel</a>
+        <button type="submit" class="btn-dark">{% ui "✓ Save Correct Count" %}</button>
+        <a href="{% url 'stock_ledger_by_batch_item' batch_item.id %}" class="btn-light">{% ui "Cancel" %}</a>
       </div>
     </form>
   </div>

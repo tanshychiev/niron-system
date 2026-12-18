@@ -1,18 +1,18 @@
 {% extends "base.html" %}
 
-{% block page_title %}{{ page_title|default:"Create Color" }}{% endblock %}
-{% block page_subtitle %}Create color with real hex preview for shirt display{% endblock %}
+{% block page_title %}{{ page_title|default:"Create Color"|ui }}{% endblock %}
+{% block page_subtitle %}{% ui "Create color with real hex preview for shirt display" %}{% endblock %}
 
 {% block content %}
 <div class="page-wrap">
   <div class="page-head">
     <div>
-      <h1>{{ page_title|default:"Create Color" }}</h1>
-      <p class="sub">Create color with real hex preview for shirt display.</p>
+      <h1>{{ page_title|default:"Create Color"|ui }}</h1>
+      <p class="sub">{% ui "Create color with real hex preview for shirt display." %}</p>
     </div>
 
     <div class="page-head-actions">
-      <a href="{% url 'color_list' %}" class="btn-secondary">Color List</a>
+      <a href="{% url 'color_list' %}" class="btn-secondary">{% ui "Color List" %}</a>
     </div>
   </div>
 
@@ -27,20 +27,20 @@
       {% endif %}
 
       <div class="field">
-        <label for="{{ form.name.id_for_label }}">Color Name</label>
+        <label for="{{ form.name.id_for_label }}">{% ui "Color Name" %}</label>
         {{ form.name }}
         {% for e in form.name.errors %}<div class="error">{{ e }}</div>{% endfor %}
       </div>
 
       <div class="grid-color">
         <div class="field">
-          <label for="{{ form.hex_code.id_for_label }}">Pick Color</label>
+          <label for="{{ form.hex_code.id_for_label }}">{% ui "Pick Color" %}</label>
           {{ form.hex_code }}
           {% for e in form.hex_code.errors %}<div class="error">{{ e }}</div>{% endfor %}
         </div>
 
         <div class="live-preview-box">
-          <div class="live-preview-title">Live Preview</div>
+          <div class="live-preview-title">{% ui "Live Preview" %}</div>
           <div class="color-chip-preview">
             <span id="colorSwatch" class="swatch"></span>
             <span id="colorText">#000000</span>
@@ -49,23 +49,23 @@
       </div>
 
       <div class="field">
-        <label>Status</label>
+        <label>{% ui "Status" %}</label>
 
         <div class="status-choice-wrap">
           {{ form.is_active }}
 
           <button type="button" id="activeBtn" class="status-btn active-state">
-            Active
+            {% ui "Active" %}
           </button>
 
           <button type="button" id="inactiveBtn" class="status-btn inactive-state">
-            Inactive
+            {% ui "Inactive" %}
           </button>
         </div>
       </div>
 
       <div class="actions">
-        <button type="submit" class="btn-primary">{{ submit_label|default:"Save Color" }}</button>
+        <button type="submit" class="btn-primary">{{ submit_label|default:"Save Color" |ui }}</button>
       </div>
     </form>
   </div>

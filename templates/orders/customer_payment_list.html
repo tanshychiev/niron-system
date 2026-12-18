@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 
-{% block title %}Customer Payments{% endblock %}
-{% block page_title %}Customer Payments{% endblock %}
-{% block page_subtitle %}Track unpaid, partial, paid, and payment history{% endblock %}
+{% block title %}{% ui "Customer Payments" %}{% endblock %}
+{% block page_title %}{% ui "Customer Payments" %}{% endblock %}
+{% block page_subtitle %}{% ui "Track unpaid, partial, paid, and payment history" %}{% endblock %}
 
 {% block content %}
 
@@ -167,39 +167,39 @@
 
 <div class="form-card">
     <div class="payment-head">
-        <h2 style="margin:0;">Search</h2>
+        <h2 style="margin:0;">{% ui "Search" %}</h2>
 
         <a class="btn-primary"
            href="{% url 'customer_payment_export_excel' %}?keyword={{ keyword|urlencode }}&payment_status={{ payment_status|urlencode }}&shop_type={{ shop_type|urlencode }}&service_type={{ service_type|urlencode }}&created_date_from={{ created_date_from|urlencode }}&created_date_to={{ created_date_to|urlencode }}">
-            Download Excel
+            {% ui "Download Excel" %}
         </a>
     </div>
 
     <form method="get" class="payment-grid">
-        <input type="text" name="keyword" placeholder="Search order, customer, phone" value="{{ keyword }}">
+        <input type="text" name="keyword" placeholder="{% ui "Search order, customer, phone" %}" value="{{ keyword }}">
 
         <select name="payment_status">
             <option value="UNPAID_PARTIAL" {% if payment_status == "UNPAID_PARTIAL" %}selected{% endif %}>
-                Unpaid + Partial Paid
+                {% ui "Unpaid + Partial Paid" %}
             </option>
-            <option value="ALL" {% if payment_status == "ALL" %}selected{% endif %}>All</option>
-            <option value="PAID" {% if payment_status == "PAID" %}selected{% endif %}>Paid</option>
+            <option value="ALL" {% if payment_status == "ALL" %}selected{% endif %}>{% ui "All" %}</option>
+            <option value="PAID" {% if payment_status == "PAID" %}selected{% endif %}>{% ui "Paid" %}</option>
         </select>
 
         <select name="shop_type">
-            <option value="">All Shop</option>
+            <option value="">{% ui "All Shop" %}</option>
             <option value="NIRON" {% if shop_type == "NIRON" %}selected{% endif %}>Niron</option>
             <option value="KAMPU" {% if shop_type == "KAMPU" %}selected{% endif %}>Kampu</option>
         </select>
 
         <select name="service_type">
-            <option value="">All Services</option>
+            <option value="">{% ui "All Services" %}</option>
             <option value="EXCEPT_FILM" {% if service_type == "EXCEPT_FILM" %}selected{% endif %}>
-                All (Except Film)
+                {% ui "All (Except Film)" %}
             </option>
             {% for value,label in service_type_choices %}
                 <option value="{{ value }}" {% if service_type == value %}selected{% endif %}>
-                    {{ label }}
+                    {{ label|ui }}
                 </option>
             {% endfor %}
         </select>
@@ -207,43 +207,43 @@
         <input type="date" name="created_date_from" value="{{ created_date_from }}">
         <input type="date" name="created_date_to" value="{{ created_date_to }}">
 
-        <button type="submit" class="btn-primary">Search</button>
-        <a href="{% url 'customer_payment_list' %}" class="btn-secondary">Reset</a>
+        <button type="submit" class="btn-primary">{% ui "Search" %}</button>
+        <a href="{% url 'customer_payment_list' %}" class="btn-secondary">{% ui "Reset" %}</a>
     </form>
 </div>
 
 <div class="payment-summary">
     <div class="summary-card niron-card">
-        <div class="summary-label">Niron Invoice Total</div>
+        <div class="summary-label">{% ui "Niron Invoice Total" %}</div>
         <div class="summary-value money-brown">{{ niron_invoice_total }}</div>
         <div class="summary-sub">
-            Invoice Amount: <strong>${{ niron_invoice_amount|floatformat:2 }}</strong><br>
-            Unpaid: <strong class="money-red">${{ niron_unpaid_money|floatformat:2 }}</strong>
+            {% ui "Invoice Amount:" %} <strong>${{ niron_invoice_amount|floatformat:2 }}</strong><br>
+            {% ui "Unpaid:" %} <strong class="money-red">${{ niron_unpaid_money|floatformat:2 }}</strong>
         </div>
     </div>
 
     <div class="summary-card kampu-card">
-        <div class="summary-label">Kampu Invoice Total</div>
+        <div class="summary-label">{% ui "Kampu Invoice Total" %}</div>
         <div class="summary-value money-blue">{{ kampu_invoice_total }}</div>
         <div class="summary-sub">
-            Invoice Amount: <strong>${{ kampu_invoice_amount|floatformat:2 }}</strong><br>
-            Unpaid: <strong class="money-red">${{ kampu_unpaid_money|floatformat:2 }}</strong>
+            {% ui "Invoice Amount:" %} <strong>${{ kampu_invoice_amount|floatformat:2 }}</strong><br>
+            {% ui "Unpaid:" %} <strong class="money-red">${{ kampu_unpaid_money|floatformat:2 }}</strong>
         </div>
     </div>
 
     <div class="summary-card total-card">
-        <div class="summary-label">Niron + Kampu Invoice</div>
+        <div class="summary-label">{% ui "Niron + Kampu Invoice" %}</div>
         <div class="summary-value">{{ total_result_invoice }}</div>
         <div class="summary-sub">
-            Total Invoice Amount: <strong>${{ total_all_invoice_amount|floatformat:2 }}</strong>
+            {% ui "Total Invoice Amount:" %} <strong>${{ total_all_invoice_amount|floatformat:2 }}</strong>
         </div>
     </div>
 
     <div class="summary-card money-card">
-        <div class="summary-label">Total Unpaid Money</div>
+        <div class="summary-label">{% ui "Total Unpaid Money" %}</div>
         <div class="summary-value money-red">${{ total_unpaid_money|floatformat:2 }}</div>
         <div class="summary-sub">
-            Based on current search/filter result
+            {% ui "Based on current search/filter result" %}
         </div>
     </div>
 </div>
@@ -252,18 +252,18 @@
     <table class="app-table">
         <thead>
             <tr>
-                <th>Order No</th>
-                <th>Created</th>
-                <th>Customer</th>
-                <th>Phone</th>
-                <th>Shop</th>
-                <th>Service</th>
-                <th>Total</th>
-                <th>Deposit</th>
-                <th>Paid</th>
-                <th>Balance</th>
-                <th>Status</th>
-                <th>Update Payment</th>
+                <th>{% ui "Order No" %}</th>
+                <th>{% ui "Created" %}</th>
+                <th>{% ui "Customer" %}</th>
+                <th>{% ui "Phone" %}</th>
+                <th>{% ui "Shop" %}</th>
+                <th>{% ui "Service" %}</th>
+                <th>{% ui "Total" %}</th>
+                <th>{% ui "Deposit" %}</th>
+                <th>{% ui "Paid" %}</th>
+                <th>{% ui "Balance" %}</th>
+                <th>{% ui "Status" %}</th>
+                <th>{% ui "Update Payment" %}</th>
             </tr>
         </thead>
 
@@ -290,7 +290,7 @@
                     {% endif %}
                 </td>
 
-                <td>{{ row.order.get_service_type_display }}</td>
+                <td>{{ row.order.get_service_type_display|ui }}</td>
                 <td>${{ row.total|floatformat:2 }}</td>
                 <td>${{ row.deposit|floatformat:2 }}</td>
                 <td>${{ row.paid|floatformat:2 }}</td>
@@ -298,11 +298,11 @@
 
                 <td>
                     {% if row.status == "PAID" %}
-                        <span style="color:green;font-weight:800;">Paid</span>
+                        <span style="color:green;font-weight:800;">{% ui "Paid" %}</span>
                     {% elif row.status == "PARTIAL" %}
-                        <span style="color:#d97706;font-weight:800;">Partial</span>
+                        <span style="color:#d97706;font-weight:800;">{% ui "Partial" %}</span>
                     {% else %}
-                        <span style="color:#dc2626;font-weight:800;">Unpaid</span>
+                        <span style="color:#dc2626;font-weight:800;">{% ui "Unpaid" %}</span>
                     {% endif %}
                 </td>
 
@@ -319,15 +319,15 @@
                                 step="0.01"
                                 min="0.01"
                                 name="add_paid"
-                                placeholder="Amount"
+                                placeholder="{% ui "Amount" %}"
                                 required
                                 style="width:110px;"
                             >
 
-                            <button type="submit" class="btn btn-light">Pay</button>
+                            <button type="submit" class="btn btn-light">{% ui "Pay" %}</button>
                         </form>
                         {% else %}
-                            <span style="color:#6b7280;font-weight:700;">Completed</span>
+                            <span style="color:#6b7280;font-weight:700;">{% ui "Completed" %}</span>
                         {% endif %}
 
                         {% if row.paid > 0 %}
@@ -341,7 +341,7 @@
                                 step="0.01"
                                 min="0.01"
                                 name="undo_amount"
-                                placeholder="Undo"
+                                placeholder="{% ui "Undo" %}"
                                 required
                                 style="width:90px;"
                             >
@@ -349,12 +349,12 @@
                             <input
                                 type="text"
                                 name="undo_reason"
-                                placeholder="Reason required"
+                                placeholder="{% ui "Reason required" %}"
                                 required
                                 style="width:140px;"
                             >
 
-                            <button type="submit" class="btn btn-light">Undo</button>
+                            <button type="submit" class="btn btn-light">{% ui "Undo" %}</button>
                         </form>
                         {% endif %}
                     </div>
@@ -362,7 +362,7 @@
             </tr>
             {% empty %}
             <tr>
-                <td colspan="12">No data found</td>
+                <td colspan="12">{% ui "No data found" %}</td>
             </tr>
             {% endfor %}
         </tbody>

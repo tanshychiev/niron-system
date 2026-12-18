@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
-{% block page_title %}Stock Out{% endblock %}
-{% block page_subtitle %}Record printing-material usage and other approved material deductions{% endblock %}
+{% block page_title %}{% ui "Stock Out" %}{% endblock %}
+{% block page_subtitle %}{% ui "Record printing-material usage and other approved material deductions" %}{% endblock %}
 
 {% block content %}
 <style>
@@ -226,12 +226,11 @@
 
 <div class="material-wrap">
   <div class="notice-box">
-    Use this page when printing material leaves stock, such as film, ink, powder, cleaning parts, samples, waste, or internal use.
-    Cloth corrections must still be completed from Inventory List / Stock Count.
+    {% ui "Use this page when printing material leaves stock, such as film, ink, powder, cleaning parts, samples, waste, or internal use. Cloth corrections must still be completed from Inventory List / Stock Count." %}
   </div>
 
   <div class="card">
-    <h2 class="section-title">Create Stock Out</h2>
+    <h2 class="section-title">{% ui "Create Stock Out" %}</h2>
 
     <div class="material-grid">
       {% for row in material_rows %}
@@ -241,7 +240,7 @@
             {% if row.item.image %}
               <img src="{{ row.item.image.url }}" alt="{{ row.item.name }}">
             {% else %}
-              <div class="no-img">No Image</div>
+              <div class="no-img">{% ui "No Image" %}</div>
             {% endif %}
           </div>
 
@@ -249,16 +248,16 @@
             {% if row.item.code %}
               <span class="material-code">{{ row.item.code }}</span>
             {% endif %}
-            <span class="material-type">{{ row.item.get_item_type_display }}</span>
+            <span class="material-type">{{ row.item.get_item_type_display|ui }}</span>
           </div>
 
           <div class="material-name">{{ row.item.name }}</div>
 
           <div class="stock-box">
-            <div class="stock-label">Stock</div>
+            <div class="stock-label">{% ui "Stock" %}</div>
             <div class="stock-value">
               {{ row.stock|floatformat:2 }}
-              <span class="stock-unit">{{ row.item.get_unit_display }}</span>
+              <span class="stock-unit">{{ row.item.get_unit_display|ui }}</span>
             </div>
           </div>
 
@@ -275,40 +274,40 @@
             <input type="hidden" name="item_id" value="{{ row.item.id }}">
 
             <div class="manual-row">
-              <input type="number" name="qty" step="0.01" min="0.01" placeholder="Manual qty">
-              <button class="manual-btn" type="submit">Use</button>
+              <input type="number" name="qty" step="0.01" min="0.01" placeholder="{% ui "Manual qty" %}">
+              <button class="manual-btn" type="submit">{% ui "Use" %}</button>
             </div>
 
-            <input class="reason-input" type="text" name="reason" placeholder="Note optional">
+            <input class="reason-input" type="text" name="reason" placeholder="{% ui "Note optional" %}">
           </form>
         </div>
       {% empty %}
         <div class="notice-box">
-          No material item yet. Create Film / Ink / Powder / Maintenance item first.
+          {% ui "No material item yet. Create Film / Ink / Powder / Maintenance item first." %}
         </div>
       {% endfor %}
     </div>
   </div>
 
   <div class="filter-card">
-    <h2 class="section-title">Stock Out Records</h2>
+    <h2 class="section-title">{% ui "Stock Out Records" %}</h2>
 
     <form method="get">
       <div class="filter-grid">
         <div>
-          <div class="filter-label">From Date</div>
+          <div class="filter-label">{% ui "From Date" %}</div>
           <input type="date" name="date_from" value="{{ date_from }}">
         </div>
 
         <div>
-          <div class="filter-label">To Date</div>
+          <div class="filter-label">{% ui "To Date" %}</div>
           <input type="date" name="date_to" value="{{ date_to }}">
         </div>
 
         <div>
-          <div class="filter-label">Material</div>
+          <div class="filter-label">{% ui "Material" %}</div>
           <select name="item">
-            <option value="">All Materials</option>
+            <option value="">{% ui "All Materials" %}</option>
             {% for item in materials %}
               <option value="{{ item.id }}" {% if selected_item_id == item.id|stringformat:"s" %}selected{% endif %}>
                 {{ item.code }} - {{ item.name }}
@@ -318,9 +317,9 @@
         </div>
 
         <div>
-          <div class="filter-label">Record By</div>
+          <div class="filter-label">{% ui "Record By" %}</div>
           <select name="user">
-            <option value="">All Users</option>
+            <option value="">{% ui "All Users" %}</option>
             {% for u in users %}
               <option value="{{ u.created_by_id }}" {% if selected_user_id == u.created_by_id|stringformat:"s" %}selected{% endif %}>
                 {{ u.created_by__username }}
@@ -330,28 +329,28 @@
         </div>
 
         <div>
-          <button class="btn-primary" type="submit">Search</button>
-          <a class="btn-light" href="{% url 'material_usage' %}">Clear</a>
+          <button class="btn-primary" type="submit">{% ui "Search" %}</button>
+          <a class="btn-light" href="{% url 'material_usage' %}">{% ui "Clear" %}</a>
         </div>
       </div>
     </form>
   </div>
 
   <div class="summary-pill">
-    Total Used: {{ total_used|floatformat:2 }}
+    {% ui "Total Used:" %} {{ total_used|floatformat:2 }}
   </div>
 
   <div class="usage-table-wrap">
     <table class="usage-table">
       <thead>
         <tr>
-          <th>Date</th>
-          <th>Material</th>
-          <th>Type</th>
-          <th>Qty Used</th>
-          <th>Unit</th>
-          <th>Record By</th>
-          <th>Note</th>
+          <th>{% ui "Date" %}</th>
+          <th>{% ui "Material" %}</th>
+          <th>{% ui "Type" %}</th>
+          <th>{% ui "Qty Used" %}</th>
+          <th>{% ui "Unit" %}</th>
+          <th>{% ui "Record By" %}</th>
+          <th>{% ui "Note" %}</th>
         </tr>
       </thead>
       <tbody>
@@ -359,9 +358,9 @@
           <tr>
             <td>{{ row.created_at|date:"Y-m-d H:i" }}</td>
             <td>{{ row.batch_item.item.name }}</td>
-            <td>{{ row.batch_item.item.get_item_type_display }}</td>
+            <td>{{ row.batch_item.item.get_item_type_display|ui }}</td>
             <td>{{ row.qty|floatformat:2 }}</td>
-            <td>{{ row.batch_item.item.get_unit_display }}</td>
+            <td>{{ row.batch_item.item.get_unit_display|ui }}</td>
             <td>
               {% if row.created_by %}
                 {{ row.created_by.username }}
@@ -373,7 +372,7 @@
           </tr>
         {% empty %}
           <tr>
-            <td colspan="7">No usage records found.</td>
+            <td colspan="7">{% ui "No usage records found." %}</td>
           </tr>
         {% endfor %}
       </tbody>

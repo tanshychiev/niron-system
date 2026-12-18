@@ -2,19 +2,19 @@
 
 {% block title %}{{ order.order_no }}{% endblock %}
 {% block page_title %}{{ order.order_no }}{% endblock %}
-{% block page_subtitle %}Order detail, grouped by design{% endblock %}
+{% block page_subtitle %}{% ui "Order detail, grouped by design" %}{% endblock %}
 
 {% block top_actions %}
-<a href="{% url 'order_list' %}" class="btn btn-light">Back to Orders</a>
-<a href="{% url 'order_edit' order.pk %}" class="btn btn-light">Edit Order</a>
+<a href="{% url 'order_list' %}" class="btn btn-light">{% ui "Back to Orders" %}</a>
+<a href="{% url 'order_edit' order.pk %}" class="btn btn-light">{% ui "Edit Order" %}</a>
 <a href="{% url 'order_invoice_png' order.pk %}" class="btn btn-light">
-    ⬇ Download PNG
+    {% ui "⬇ Download PNG" %}
 </a>
 
 <a href="{% url 'order_invoice_pdf' order.pk %}"
    class="btn btn-primary"
    onclick="this.innerText='Downloading PDF...';">
-    Download Invoice PDF
+    {% ui "Download Invoice PDF" %}
 </a>
 {% endblock %}
 
@@ -653,108 +653,108 @@
 
     <div class="detail-grid-2">
         <div class="detail-card">
-            <h3 class="detail-title">Order Info</h3>
+            <h3 class="detail-title">{% ui "Order Info" %}</h3>
 
             <div class="info-list">
                 <div class="info-row">
-                    <div class="info-label">Order No</div>
+                    <div class="info-label">{% ui "Order No" %}</div>
                     <div class="info-value">{{ order.order_no }}</div>
                 </div>
 
                 <div class="info-row">
-                    <div class="info-label">Customer</div>
+                    <div class="info-label">{% ui "Customer" %}</div>
                     <div class="info-value">{{ order.customer_name|default:"-" }}</div>
                 </div>
 
                 <div class="info-row">
-                    <div class="info-label">Phone</div>
+                    <div class="info-label">{% ui "Phone" %}</div>
                     <div class="info-value">{{ order.phone|default:"-" }}</div>
                 </div>
 
                 <div class="info-row">
-                    <div class="info-label">Location</div>
+                    <div class="info-label">{% ui "Location" %}</div>
                     <div class="info-value">{{ order.customer_location|default:"-" }}</div>
                 </div>
 
                 <div class="info-row">
-                    <div class="info-label">Type</div>
+                    <div class="info-label">{% ui "Type" %}</div>
                     <div class="info-value">
-                        <span class="status-badge">{{ order.get_order_type_display }}</span>
+                        <span class="status-badge">{{ order.get_order_type_display|ui }}</span>
                     </div>
                 </div>
 
                 <div class="info-row">
-                    <div class="info-label">Deadline</div>
+                    <div class="info-label">{% ui "Deadline" %}</div>
                     <div class="info-value">{{ order.deadline|default:"-" }}</div>
                 </div>
 
                 <div class="info-row">
-                    <div class="info-label">Status</div>
+                    <div class="info-label">{% ui "Status" %}</div>
                     <div class="info-value">
-                        <span class="status-badge">{{ order.get_status_display }}</span>
+                        <span class="status-badge">{{ order.get_status_display|ui }}</span>
                     </div>
                 </div>
 
                 <div class="info-row">
-                    <div class="info-label">Remark</div>
+                    <div class="info-label">{% ui "Remark" %}</div>
                     <div class="info-value">{{ order.remark|default:"-" }}</div>
                 </div>
             </div>
         </div>
 
         <div class="detail-card">
-            <h3 class="detail-title">Payment</h3>
+            <h3 class="detail-title">{% ui "Payment" %}</h3>
 
             <div class="info-list">
                 <div class="info-row">
-                    <div class="info-label">Subtotal</div>
+                    <div class="info-label">{% ui "Subtotal" %}</div>
                     <div class="info-value">${{ order.items_subtotal|floatformat:2 }}</div>
                 </div>
 
                 <div class="info-row">
-                    <div class="info-label">Delivery Fee</div>
+                    <div class="info-label">{% ui "Delivery Fee" %}</div>
                     <div class="info-value">${{ order.shipping_fee|floatformat:2 }}</div>
                 </div>
 
                 {% if order.discount_amount %}
                 <div class="info-row">
-                    <div class="info-label">Discount</div>
+                    <div class="info-label">{% ui "Discount" %}</div>
                     <div class="info-value">-${{ order.discount_amount|floatformat:2 }}</div>
                 </div>
                 {% endif %}
 
                 <div class="info-row">
-                    <div class="info-label">Total</div>
+                    <div class="info-label">{% ui "Total" %}</div>
                     <div class="info-value amount-strong">${{ order.total_amount|floatformat:2 }}</div>
                 </div>
 
                 <div class="info-row">
-                    <div class="info-label">Deposit</div>
+                    <div class="info-label">{% ui "Deposit" %}</div>
                     <div class="info-value">${{ order.deposit_amount }}</div>
                 </div>
 
                 <div class="info-row">
-                    <div class="info-label">Paid</div>
+                    <div class="info-label">{% ui "Paid" %}</div>
                     <div class="info-value">${{ order.paid_amount }}</div>
                 </div>
 
                 <div class="info-row">
-                    <div class="info-label">Balance</div>
+                    <div class="info-label">{% ui "Balance" %}</div>
                     <div class="info-value amount-strong">${{ order.balance_amount }}</div>
                 </div>
 
                 <div class="info-row">
-                    <div class="info-label">Total PCS</div>
+                    <div class="info-label">{% ui "Total PCS" %}</div>
                     <div class="info-value">{{ order.total_pcs }}</div>
                 </div>
 
                 <div class="info-row">
-                    <div class="info-label">Done PCS</div>
+                    <div class="info-label">{% ui "Done PCS" %}</div>
                     <div class="info-value">{{ order.done_pcs }}</div>
                 </div>
 
                 <div class="info-row">
-                    <div class="info-label">Remaining PCS</div>
+                    <div class="info-label">{% ui "Remaining PCS" %}</div>
                     <div class="info-value">{{ order.remaining_pcs }}</div>
                 </div>
             </div>
@@ -762,7 +762,7 @@
     </div>
 
     <div class="detail-card">
-        <h3 class="detail-title">Designs</h3>
+        <h3 class="detail-title">{% ui "Designs" %}</h3>
 
         <div class="design-stack">
             {% for design in order.designs.all %}
@@ -777,47 +777,47 @@
                     </div>
 
                     <div class="design-meta-box">
-                        <div class="design-mini">PCS: {{ design.total_pcs }}</div>
-                        <div class="design-mini">Done: {{ design.done_pcs }}</div>
-                        <div class="design-mini">Remaining: {{ design.remaining_pcs }}</div>
-                        <div class="design-mini">Amount: ${{ design.total_amount }}</div>
+                        <div class="design-mini">{% ui "PCS:" %} {{ design.total_pcs }}</div>
+                        <div class="design-mini">{% ui "Done:" %} {{ design.done_pcs }}</div>
+                        <div class="design-mini">{% ui "Remaining:" %} {{ design.remaining_pcs }}</div>
+                        <div class="design-mini">{% ui "Amount: $" %}{{ design.total_amount }}</div>
                     </div>
                 </div>
 
                 <div class="design-grid">
                     <div class="design-images">
-                        <div class="design-images-title">Design Images</div>
+                        <div class="design-images-title">{% ui "Design Images" %}</div>
 
                         <div class="design-image-grid">
                             {% for file in design.files.all %}
                             <a href="{{ file.image.url }}" class="design-image-card" target="_blank">
-                                <img src="{{ file.image.url }}" alt="Design image">
+                                <img src="{{ file.image.url }}" alt="{% ui "Design image" %}">
                                 <div class="design-image-name">{{ file.image.name }}</div>
                             </a>
                             {% empty %}
-                            <div class="empty-note">No design images.</div>
+                            <div class="empty-note">{% ui "No design images." %}</div>
                             {% endfor %}
                         </div>
                     </div>
 
                     <div class="design-items">
-                        <div class="design-items-title">Items</div>
+                        <div class="design-items-title">{% ui "Items" %}</div>
 
                         <div class="table-wrap">
                             <table class="detail-table">
                                 <thead>
                                     <tr>
-                                        <th>Mode</th>
-                                        <th>Description</th>
-                                        <th>Item</th>
-                                        <th>Color</th>
-                                        <th>Size</th>
-                                        <th>Film Meter</th>
-                                        <th>Qty</th>
-                                        <th>Done</th>
-                                        <th>Remaining</th>
-                                        <th>Unit Price</th>
-                                        <th>Total</th>
+                                        <th>{% ui "Mode" %}</th>
+                                        <th>{% ui "Description" %}</th>
+                                        <th>{% ui "Item" %}</th>
+                                        <th>{% ui "Color" %}</th>
+                                        <th>{% ui "Size" %}</th>
+                                        <th>{% ui "Film Meter" %}</th>
+                                        <th>{% ui "Qty" %}</th>
+                                        <th>{% ui "Done" %}</th>
+                                        <th>{% ui "Remaining" %}</th>
+                                        <th>{% ui "Unit Price" %}</th>
+                                        <th>{% ui "Total" %}</th>
                                     </tr>
                                 </thead>
 
@@ -826,7 +826,7 @@
                                     <tr>
                                         <td>
                                             <span class="item-type-badge">
-                                                {{ item.get_item_mode_display }}
+                                                {{ item.get_item_mode_display|ui }}
                                             </span>
                                         </td>
 
@@ -852,7 +852,7 @@
                                     {% empty %}
                                     <tr>
                                         <td colspan="11" class="empty-state">
-                                            No items in this design.
+                                            {% ui "No items in this design." %}
                                         </td>
                                     </tr>
                                     {% endfor %}
@@ -863,22 +863,22 @@
                 </div>
             </div>
             {% empty %}
-            <div class="empty-state">No designs found.</div>
+            <div class="empty-state">{% ui "No designs found." %}</div>
             {% endfor %}
         </div>
     </div>
 
     <div class="detail-card">
-        <h3 class="detail-title">Stock Deduction</h3>
+        <h3 class="detail-title">{% ui "Stock Deduction" %}</h3>
 
         <div class="table-wrap">
             <table class="detail-table">
                 <thead>
                     <tr>
-                        <th>Batch</th>
-                        <th>Item</th>
-                        <th>Consumed Qty</th>
-                        <th>Unit Cost</th>
+                        <th>{% ui "Batch" %}</th>
+                        <th>{% ui "Item" %}</th>
+                        <th>{% ui "Consumed Qty" %}</th>
+                        <th>{% ui "Unit Cost" %}</th>
                     </tr>
                 </thead>
 
@@ -893,7 +893,7 @@
                     {% empty %}
                     <tr>
                         <td colspan="4" class="empty-state">
-                            No stock consumption yet.
+                            {% ui "No stock consumption yet." %}
                         </td>
                     </tr>
                     {% endfor %}
@@ -903,7 +903,7 @@
     </div>
 
     <div class="detail-card">
-        <h3 class="detail-title">Edit History</h3>
+        <h3 class="detail-title">{% ui "Edit History" %}</h3>
 
         {% if order.history_logs.all %}
         <div class="history-list">
@@ -911,7 +911,7 @@
             <div class="history-item">
                 <div class="history-top">
                     <div>
-                        <span class="history-badge">{{ h.get_action_display }}</span>
+                        <span class="history-badge">{{ h.get_action_display|ui }}</span>
                     </div>
 
                     <div class="history-meta">
@@ -924,13 +924,13 @@
                 <div class="history-change">
                     {% if h.old_value %}
                     <div class="history-old">
-                        <strong>Old:</strong> {{ h.old_value }}
+                        <strong>{% ui "Old:" %}</strong> {{ h.old_value }}
                     </div>
                     {% endif %}
 
                     {% if h.new_value %}
                     <div class="history-new">
-                        <strong>New:</strong> {{ h.new_value }}
+                        <strong>{% ui "New:" %}</strong> {{ h.new_value }}
                     </div>
                     {% endif %}
                 </div>
@@ -942,7 +942,7 @@
             {% endfor %}
         </div>
         {% else %}
-        <div class="empty-state">No history yet.</div>
+        <div class="empty-state">{% ui "No history yet." %}</div>
         {% endif %}
     </div>
 

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
-{% block page_title %}{{ page_title|default:"Create Item" }}{% endblock %}
-{% block page_subtitle %}Create inventory item{% endblock %}
+{% block page_title %}{{ page_title|default:"Create Item"|ui }}{% endblock %}
+{% block page_subtitle %}{% ui "Create inventory item" %}{% endblock %}
 
 {% block content %}
 <style>
@@ -45,10 +45,10 @@
 <div class="page-wrap">
   <div class="page-head">
     <div>
-      <h1>{{ page_title|default:"Create Item" }}</h1>
-      <p class="sub">Create Shirt, Tote Bag, or printing material item</p>
+      <h1>{{ page_title|default:"Create Item"|ui }}</h1>
+      <p class="sub">{% ui "Create Shirt, Tote Bag, or printing material item" %}</p>
     </div>
-    <a href="{% url 'inventory_item_list' %}" class="btn-secondary">Item List</a>
+    <a href="{% url 'inventory_item_list' %}" class="btn-secondary">{% ui "Item List" %}</a>
   </div>
 
   <div class="form-card">
@@ -60,31 +60,31 @@
       {% endif %}
 
       <div class="field">
-        <label>Item Name</label>
+        <label>{% ui "Item Name" %}</label>
         {{ form.name }}
       </div>
 
       <div class="field">
-        <label>Item Type</label>
+        <label>{% ui "Item Type" %}</label>
         {{ form.item_type }}
       </div>
 
       <div class="help-box" id="typeHelp"></div>
 
       <div class="field">
-        <label>Unit</label>
+        <label>{% ui "Unit" %}</label>
         {{ form.unit }}
       </div>
 
       <div class="field" id="imageField">
-        <label>Image for Tote Bag / Material Item</label>
+        <label>{% ui "Image for Tote Bag / Material Item" %}</label>
 
         <div id="dropZone" class="drop-zone">
           {{ form.image }}
 
           <div class="drop-content" id="dropText">
-            <p><strong>Click, Drag, or Paste Image</strong></p>
-            <p class="hint">Ctrl+V / Drag file here</p>
+            <p><strong>{% ui "Click, Drag, or Paste Image" %}</strong></p>
+            <p class="hint">{% ui "Ctrl+V / Drag file here" %}</p>
           </div>
 
           <div id="previewWrapper">
@@ -95,13 +95,13 @@
 
         {% if object.image %}
           <div class="current-image" id="currentImageBox">
-            <img src="{{ object.image.url }}" alt="Current image">
+            <img src="{{ object.image.url }}" alt="{% ui "Current image" %}">
           </div>
         {% endif %}
       </div>
 
       <div class="preview-panel" id="previewPanel">
-        <div class="preview-title">Shirt Style Preview</div>
+        <div class="preview-title">{% ui "Shirt Style Preview" %}</div>
 
         <div class="shirt-preview-card">
           <div id="stylePreview" class="shirt-preview style-OVERSIZE">
@@ -115,46 +115,46 @@
         </div>
 
         <div class="field">
-          <label>Shirt Style</label>
+          <label>{% ui "Shirt Style" %}</label>
           {{ form.sample_style }}
           <datalist id="shirt-style-suggestions">
             {% for style in shirt_style_suggestions %}<option value="{{ style }}"></option>{% endfor %}
           </datalist>
-          <div class="shirt-style-hint">Choose a suggested style or enter a new name. Existing styles are suggested automatically on future items.</div>
-          <div class="shirt-style-presets" aria-label="Quick shirt styles">
+          <div class="shirt-style-hint">{% ui "Choose a suggested style or enter a new name. Existing styles are suggested automatically on future items." %}</div>
+          <div class="shirt-style-presets" aria-label="{% ui "Quick shirt styles" %}">
             <button type="button" class="shirt-style-preset" data-shirt-style="OVERSIZE">Oversize</button>
             <button type="button" class="shirt-style-preset" data-shirt-style="POLO">Polo</button>
             <button type="button" class="shirt-style-preset" data-shirt-style="BOXY">Boxy</button>
             <button type="button" class="shirt-style-preset" data-shirt-style="Regular">Regular</button>
-            <button type="button" class="shirt-style-preset" data-shirt-style="Long Sleeve">Long Sleeve</button>
+            <button type="button" class="shirt-style-preset" data-shirt-style="Long Sleeve">{% ui "Long Sleeve" %}</button>
           </div>
           <div class="shirt-style-preview-note" id="stylePreviewNote" aria-live="polite"></div>
         </div>
       </div>
 
       <div class="field">
-        <label>Status</label>
+        <label>{% ui "Status" %}</label>
         <div class="status-switch">
           <input type="radio" name="is_active" id="statusActive" value="on" {% if form.instance.is_active %}checked{% endif %}>
-          <label for="statusActive" class="status-option">🟢 Active</label>
+          <label for="statusActive" class="status-option">{% ui "🟢 Active" %}</label>
 
           <input type="radio" name="is_active" id="statusInactive" value="" {% if not form.instance.is_active %}checked{% endif %}>
-          <label for="statusInactive" class="status-option">🔴 Inactive</label>
+          <label for="statusInactive" class="status-option">{% ui "🔴 Inactive" %}</label>
         </div>
-        <div class="status-help">Inactive item will not show in Stock In.</div>
+        <div class="status-help">{% ui "Inactive item will not show in Stock In." %}</div>
       </div>
 
       <div class="actions">
-        <button type="submit" class="btn-primary">{{ submit_label|default:"Save Item" }}</button>
-        <a href="{% url 'inventory_item_list' %}" class="btn-secondary">Cancel</a>
+        <button type="submit" class="btn-primary">{{ submit_label|default:"Save Item" |ui }}</button>
+        <a href="{% url 'inventory_item_list' %}" class="btn-secondary">{% ui "Cancel" %}</a>
       </div>
     </form>
 
     {% if object %}
       <form method="post" action="{% url 'inventory_item_delete' object.id %}" style="margin-top:12px;">
         {% csrf_token %}
-        <button type="submit" class="btn-danger" onclick="return confirm('Delete this item? If it already has stock or orders, system will block delete.')">
-          Delete Item
+        <button type="submit" class="btn-danger" onclick="return confirm('{% ui "Delete this item? If it already has stock or orders, system will block delete." %}')">
+          {% ui "Delete Item" %}
         </button>
       </form>
     {% endif %}
@@ -217,7 +217,7 @@
       if (isShirt()) {
         if (previewPanel) previewPanel.style.display = "block";
         if (imageField) imageField.style.display = "none";
-        if (typeHelp) typeHelp.textContent = "Shirt: uses Color + Shirt Size and shirt style.";
+        if (typeHelp) typeHelp.textContent = "{% ui_js "Shirt: uses Color + Shirt Size and shirt style." %}";
         clearImage();
       } else if (isToteBag()) {
         if (previewPanel) previewPanel.style.display = "none";
@@ -226,7 +226,7 @@
       } else {
         if (previewPanel) previewPanel.style.display = "none";
         if (imageField) imageField.style.display = "block";
-        if (typeHelp) typeHelp.textContent = "Printing/material item: quantity stock without Color + Size variants.";
+        if (typeHelp) typeHelp.textContent = "{% ui_js "Printing/material item: quantity stock without Color + Size variants." %}";
       }
     }
 

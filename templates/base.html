@@ -5,7 +5,8 @@
 {% static 'img/niron-app-icon-512.png' as niron_icon_512_url %}
 {% static 'niron/manifest.webmanifest' as niron_manifest_url %}
 <!DOCTYPE html>
-<html lang="en">
+{% get_current_language as niron_lang %}
+<html lang="{{ niron_lang }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -22,7 +23,7 @@
     <link rel="manifest" href="{{ niron_manifest_url }}?v=20260712-1">
     <link rel="preload" as="image" href="{{ niron_logo_url }}?v=20260712-1">
 
-    <title>{% block title %}Niron System{% endblock %}</title>
+    <title>{% block title %}{% ui "Niron System" %}{% endblock %}</title>
 
     <style>
         :root {
@@ -1338,9 +1339,10 @@
 
     </style>
     {% block extra_css %}{% endblock %}
+{% include 'language_styles.html' %}
 </head>
 <body>
-    <div class="niron-page-loader" id="nironPageLoader" role="status" aria-live="polite" aria-label="Loading Niron System">
+    <div class="niron-page-loader" id="nironPageLoader" role="status" aria-live="polite" aria-label="{% ui "Loading Niron System" %}">
         <div class="niron-loader-card">
             <div class="niron-loader-logo-wrap">
                 <span class="niron-loader-ring" aria-hidden="true"></span>
@@ -1357,7 +1359,7 @@
                 <span class="niron-loader-fallback" aria-hidden="true">N</span>
             </div>
             <div class="niron-loader-title">NIRON</div>
-            <div class="niron-loader-text">Loading your workspace</div>
+            <div class="niron-loader-text">{% ui "Loading your workspace" %}</div>
             <div class="niron-loader-dots" aria-hidden="true">
                 <span></span><span></span><span></span>
             </div>
@@ -1366,13 +1368,13 @@
     <noscript><style>.niron-page-loader{display:none!important;}</style></noscript>
 
     <div class="layout">
-        <aside class="sidebar" id="appSidebar" aria-label="Main navigation">
+        <aside class="sidebar" id="appSidebar" aria-label="{% ui "Main navigation" %}">
             <div class="sidebar-head">
-                <a href="/" class="brand" aria-label="Niron home">
+                <a href="/" class="brand" aria-label="{% ui "Niron home" %}">
                     <span class="brand-logo">
                         <img
                             src="{{ niron_logo_url }}?v=20260620-4"
-                            alt="Niron Logo"
+                            alt="{% ui "Niron Logo" %}"
                             width="54"
                             height="54"
                             loading="eager"
@@ -1383,11 +1385,11 @@
                     </span>
                     <span class="brand-copy">
                         <span class="brand-name">Niron</span>
-                        <span class="brand-sub">Custom Printing Portal</span>
+                        <span class="brand-sub">{% ui "Custom Printing Portal" %}</span>
                     </span>
                 </a>
 
-                <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close menu">
+                <button class="sidebar-close" id="sidebarClose" type="button" aria-label="{% ui "Close menu" %}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                         <path d="M6 6l12 12M18 6 6 18"/>
                     </svg>
@@ -1395,7 +1397,7 @@
             </div>
 
             <div class="sidebar-scroll">
-                <div class="nav-caption">Management</div>
+                <div class="nav-caption">{% ui "Management" %}</div>
 
                 {# Workflow navigation: all existing functions kept, only reorganized #}
                 {% url 'production_dashboard' as production_dashboard_url %}
@@ -1420,7 +1422,7 @@
                                 <path d="M7 12h10M7 16h7"/>
                             </svg>
                         </span>
-                        <span class="nav-label">Orders</span>
+                        <span class="nav-label">{% ui "Orders" %}</span>
                         <span class="nav-arrow" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg>
                         </span>
@@ -1430,7 +1432,7 @@
                         {% if perms.orders.view_order %}
                         <a class="nav-link" href="/orders/">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></span>
-                            <span>Order List</span>
+                            <span>{% ui "Order List" %}</span>
                         </a>
                         {% endif %}
 
@@ -1442,21 +1444,21 @@
                                     <path d="M12 8v8M8 12h8"/>
                                 </svg>
                             </span>
-                            <span>Create Order</span>
+                            <span>{% ui "Create Order" %}</span>
                         </a>
                         {% endif %}
 
                         {% if perms.orders.view_order %}
                         <a class="nav-link" href="/orders/production/">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><path d="M4 17h16M6 17V9l4 3V8l4 3V6l4 3v8"/><path d="M8 20h8"/></svg></span>
-                            <span>Production List</span>
+                            <span>{% ui "Production List" %}</span>
                         </a>
                         {% endif %}
 
                         {% if perms.orders.change_order %}
                         <a class="nav-link" href="/orders/customer-payments/">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span>
-                            <span>Customer Payments</span>
+                            <span>{% ui "Customer Payments" %}</span>
                         </a>
                         {% endif %}
                     </div>
@@ -1472,7 +1474,7 @@
                                 <path d="M8 20v-4h3v4M15 14h3M15 17h3"/>
                             </svg>
                         </span>
-                        <span class="nav-label">Production</span>
+                        <span class="nav-label">{% ui "Production" %}</span>
                         <span class="nav-arrow" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="m7 10 5 5 5-5"/>
@@ -1489,7 +1491,7 @@
                                     <path d="M12 8v8M8 12h8"/>
                                 </svg>
                             </span>
-                            <span>Create Production</span>
+                            <span>{% ui "Create Production" %}</span>
                         </a>
                         {% endif %}
 
@@ -1500,7 +1502,7 @@
                                     <path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>
                                 </svg>
                             </span>
-                            <span>Production List</span>
+                            <span>{% ui "Production List" %}</span>
                         </a>
                         {% endif %}
 
@@ -1511,7 +1513,7 @@
                                     <path d="M4 7h16v10H4zM8 11h8M12 7V4M9 4h6"/>
                                 </svg>
                             </span>
-                            <span>Sewing Returns</span>
+                            <span>{% ui "Sewing Returns" %}</span>
                         </a>
                         {% endif %}
                     </div>
@@ -1524,7 +1526,7 @@
                         <span class="nav-main-icon icon-inventory" aria-hidden="true">
                             <svg viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5-8 4.5-8-4.5Z"/><path d="M4 7.5v9L12 21l8-4.5v-9M12 12v9"/></svg>
                         </span>
-                        <span class="nav-label">Inventory</span>
+                        <span class="nav-label">{% ui "Inventory" %}</span>
                         <span class="nav-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg></span>
                     </button>
 
@@ -1532,49 +1534,49 @@
                         {% if perms.inventory.view_inventorybatch %}
                         <a class="nav-link" href="{% url 'inventory_list' %}">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><path d="M4 7h16v13H4zM7 4h10v3M8 11h8M8 15h5"/></svg></span>
-                            <span>Stock</span>
+                            <span>{% ui "Stock" %}</span>
                         </a>
                         {% endif %}
 
                         {% if perms.inventory.add_inventorybatch %}
                         <a class="nav-link" href="{% url 'inventory_batch_create' %}">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
-                            <span>Stock In</span>
+                            <span>{% ui "Stock In" %}</span>
                         </a>
                         {% endif %}
 
                         {% if perms.inventory.view_inventorybatch %}
                         <a class="nav-link" href="{% url 'inventory_stock_in_list' %}">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/></svg></span>
-                            <span>Stock In List</span>
+                            <span>{% ui "Stock In List" %}</span>
                         </a>
                         {% endif %}
 
                         {% if perms.inventory.add_inventoryadjustment %}
                         <a class="nav-link" href="{% url 'stock_damage' %}">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><path d="M12 3 3 20h18L12 3Z"/><path d="M12 9v4M12 17h.01"/></svg></span>
-                            <span>Stock Damage</span>
+                            <span>{% ui "Stock Damage" %}</span>
                         </a>
                         {% endif %}
 
                         {% if perms.inventory.add_inventoryadjustment %}
                         <a class="nav-link" href="{% url 'material_usage' %}">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><path d="M12 3s5 5.2 5 10a5 5 0 0 1-10 0c0-4.8 5-10 5-10Z"/><path d="M10 15c.6.8 1.2 1.2 2 1.2"/></svg></span>
-                            <span>Material Usage</span>
+                            <span>{% ui "Material Usage" %}</span>
                         </a>
                         {% endif %}
 
                         {% if perms.inventory.view_physicalstockrequest %}
                         <a class="nav-link" href="{% url 'physical_request_list' %}">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6zM9 8h6M9 12h6M9 16h6"/></svg></span>
-                            <span>Request Inventory</span>
+                            <span>{% ui "Request Inventory" %}</span>
                         </a>
                         {% endif %}
 
                         {% if perms.inventory.add_stockledger %}
                         <a class="nav-link" href="{% url 'stock_confirm' %}">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16.5 9"/></svg></span>
-                            <span>Stock Check</span>
+                            <span>{% ui "Stock Check" %}</span>
                         </a>
                         {% endif %}
 
@@ -1591,7 +1593,7 @@
                                 <path d="m3 7 5-4 5 5 7-5"/>
                             </svg>
                         </span>
-                        <span class="nav-label">Finance</span>
+                        <span class="nav-label">{% ui "Finance" %}</span>
                         <span class="nav-arrow" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg>
                         </span>
@@ -1601,49 +1603,49 @@
                         {% if perms.finance.view_expense_summary_nav %}
                         <a class="nav-link" href="/finance/expenses/">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h5M8 16h8"/></svg></span>
-                            <span>Expense Summary</span>
+                            <span>{% ui "Expense Summary" %}</span>
                         </a>
                         {% endif %}
                         {% if perms.finance.view_other_expense_nav %}
                         <a class="nav-link" href="/finance/expenses/other/">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></span>
-                            <span>Other Expense</span>
+                            <span>{% ui "Other Expense" %}</span>
                         </a>
                         {% endif %}
                         {% if perms.finance.view_batch_expense_nav %}
                         <a class="nav-link" href="/finance/expenses/batch/">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><path d="M4 7h16v13H4zM7 4h10v3M8 11h8M8 15h8"/></svg></span>
-                            <span>Stock In Expense</span>
+                            <span>{% ui "Stock In Expense" %}</span>
                         </a>
                         {% endif %}
                         {% if perms.finance.view_operating_expense_nav %}
                         <a class="nav-link" href="/finance/expenses/operating/">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21h-4v-.1A1.7 1.7 0 0 0 8.5 19.4a1.7 1.7 0 0 0-1.9.3l-.1.1L3.7 17l.1-.1A1.7 1.7 0 0 0 4.1 15a1.7 1.7 0 0 0-.6-1A1.7 1.7 0 0 0 2.4 13H2V9h.4A1.7 1.7 0 0 0 4.1 8a1.7 1.7 0 0 0-.3-1.9L3.7 6 6.5 3.2l.1.1A1.7 1.7 0 0 0 8.5 3a1.7 1.7 0 0 0 1-.6A1.7 1.7 0 0 0 9.9 1H14v.1A1.7 1.7 0 0 0 15 3a1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 5.4l-.1.1A1.7 1.7 0 0 0 19.4 7a1.7 1.7 0 0 0 .6 1 1.7 1.7 0 0 0 1.1.4H22v4h-.9a1.7 1.7 0 0 0-1.7 2.6Z"/></svg></span>
-                            <span>Operating Expense</span>
+                            <span>{% ui "Operating Expense" %}</span>
                         </a>
                         {% endif %}
                         {% if perms.production.view_productionexpense and production_expense_list_url %}
                         <a class="nav-link" href="{{ production_expense_list_url }}">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 14h4M16 13v3M14.5 14.5h3"/></svg></span>
-                            <span>Production Expenses</span>
+                            <span>{% ui "Production Expenses" %}</span>
                         </a>
                         {% endif %}
                         {% if perms.production.manage_production_payments and production_sewer_payment_url %}
                         <a class="nav-link" href="{{ production_sewer_payment_url }}">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span>
-                            <span>Sewing Partner Payments</span>
+                            <span>{% ui "Sewing Partner Payments" %}</span>
                         </a>
                         {% endif %}
                         {% if user.is_superuser and production_staff_payment_url %}
                         <a class="nav-link" href="{{ production_staff_payment_url }}">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 10 0v1M16 9h5M18 6l3 3-3 3"/></svg></span>
-                            <span>Staff Salary & Commission</span>
+                            <span>{% ui "Staff Salary & Commission" %}</span>
                         </a>
                         {% endif %}
                         {% if perms.finance.view_profit_dashboard_nav %}
                         <a class="nav-link" href="/finance/profit-dashboard/">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/><path d="m4 7 5-4 5 5 6-5"/></svg></span>
-                            <span>Revenue & Profit</span>
+                            <span>{% ui "Revenue & Profit" %}</span>
                         </a>
                         {% endif %}
                     </div>
@@ -1654,15 +1656,15 @@
                 <div class="nav-group">
                     <button class="nav-toggle" type="button" data-target="menu-partners" aria-expanded="false">
                         <span class="nav-main-icon icon-users" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 10 0v1M16 7h5M18.5 4.5v5"/></svg></span>
-                        <span class="nav-label">Partners</span>
+                        <span class="nav-label">{% ui "Partners" %}</span>
                         <span class="nav-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg></span>
                     </button>
                     <div class="nav-submenu" id="menu-partners">
                         {% if perms.production.view_productionsupplier and production_supplier_list_url %}
-                        <a class="nav-link" href="{{ production_supplier_list_url }}"><span class="nav-mini-icon"><svg viewBox="0 0 24 24"><path d="M3 7h18v13H3zM7 7V4h10v3M7 12h10M7 16h6"/></svg></span><span>Suppliers</span></a>
+                        <a class="nav-link" href="{{ production_supplier_list_url }}"><span class="nav-mini-icon"><svg viewBox="0 0 24 24"><path d="M3 7h18v13H3zM7 7V4h10v3M7 12h10M7 16h6"/></svg></span><span>{% ui "Suppliers" %}</span></a>
                         {% endif %}
                         {% if perms.production.view_sewingpartner and production_partner_list_url %}
-                        <a class="nav-link" href="{{ production_partner_list_url }}"><span class="nav-mini-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 7h5M18.5 4.5v5"/></svg></span><span>Sewing Partners</span></a>
+                        <a class="nav-link" href="{{ production_partner_list_url }}"><span class="nav-mini-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 7h5M18.5 4.5v5"/></svg></span><span>{% ui "Sewing Partners" %}</span></a>
                         {% endif %}
                     </div>
                 </div>
@@ -1678,7 +1680,7 @@
                                 <path d="M16 5.5a3.5 3.5 0 0 1 0 7M17.5 14a5 5 0 0 1 4 4.8V20"/>
                             </svg>
                         </span>
-                        <span class="nav-label">Customers</span>
+                        <span class="nav-label">{% ui "Customers" %}</span>
                         <span class="nav-arrow" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg>
                         </span>
@@ -1687,7 +1689,7 @@
                     <div class="nav-submenu" id="menu-customers">
                         <a class="nav-link" href="/customers/">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 5-5h1a5 5 0 0 1 5 5v1M16 7h5M18.5 4.5v5"/></svg></span>
-                            <span>Customer List</span>
+                            <span>{% ui "Customer List" %}</span>
                         </a>
                     </div>
                 </div>
@@ -1702,7 +1704,7 @@
                                 <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21h-4v-.1A1.7 1.7 0 0 0 8.5 19.4a1.7 1.7 0 0 0-1.9.3l-.1.1L3.7 17l.1-.1A1.7 1.7 0 0 0 4.1 15a1.7 1.7 0 0 0-.6-1A1.7 1.7 0 0 0 2.4 13H2V9h.4A1.7 1.7 0 0 0 4.1 8a1.7 1.7 0 0 0-.3-1.9L3.7 6 6.5 3.2l.1.1A1.7 1.7 0 0 0 8.5 3a1.7 1.7 0 0 0 1-.6A1.7 1.7 0 0 0 9.9 1H14v.1A1.7 1.7 0 0 0 15 3a1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 5.4l-.1.1A1.7 1.7 0 0 0 19.4 7a1.7 1.7 0 0 0 .6 1 1.7 1.7 0 0 0 1.1.4H22v4h-.9a1.7 1.7 0 0 0-1.7 2.6Z"/>
                             </svg>
                         </span>
-                        <span class="nav-label">Product Setup</span>
+                        <span class="nav-label">{% ui "Product Setup" %}</span>
                         <span class="nav-arrow" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg>
                         </span>
@@ -1712,25 +1714,25 @@
                         {% if perms.inventory.view_inventoryitem %}
                         <a class="nav-link" href="/inventory/items/">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5-8 4.5-8-4.5Z"/><path d="M4 7.5v9L12 21l8-4.5v-9M12 12v9"/></svg></span>
-                            <span>Item List</span>
+                            <span>{% ui "Item List" %}</span>
                         </a>
                         {% endif %}
                         {% if perms.inventory.view_color %}
                         <a class="nav-link" href="/inventory/colors/">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.7 0 2.4-1.3 1.8-2.2-.6-.9-.1-2.1 1.1-2.1H17a4 4 0 0 0 4-4C21 7.3 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14" cy="7" r="1"/><circle cx="17" cy="10" r="1"/></svg></span>
-                            <span>Color List</span>
+                            <span>{% ui "Color List" %}</span>
                         </a>
                         {% endif %}
                         {% if perms.inventory.view_size %}
                         <a class="nav-link" href="/inventory/sizes/">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h5V4M15 20v-5h5"/><path d="M9 15 15 9"/></svg></span>
-                            <span>Size List</span>
+                            <span>{% ui "Size List" %}</span>
                         </a>
                         {% endif %}
                         {% if perms.production.view_fabrictype %}
                         <a class="nav-link" href="{% url 'production_fabric_type_list' %}">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4zM7 9h10M7 13h7"/></svg></span>
-                            <span>Fabric Types</span>
+                            <span>{% ui "Fabric Types" %}</span>
                         </a>
                         {% endif %}
                     </div>
@@ -1747,7 +1749,7 @@
                                 <path d="M16 4.5a3.5 3.5 0 0 1 0 7M17 14a5 5 0 0 1 4.5 5V20"/>
                             </svg>
                         </span>
-                        <span class="nav-label">Settings & Access</span>
+                        <span class="nav-label">{% ui "Settings & Access" %}</span>
                         <span class="nav-arrow" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg>
                         </span>
@@ -1757,19 +1759,19 @@
                         {% if perms.auth.view_user %}
                         <a class="nav-link" href="{% url 'user_list' %}">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 5-5h1a5 5 0 0 1 5 5v1M16 8h5M18.5 5.5v5"/></svg></span>
-                            <span>User List</span>
+                            <span>{% ui "User List" %}</span>
                         </a>
                         {% endif %}
                         {% if perms.auth.view_group %}
                         <a class="nav-link" href="{% url 'role_list' %}">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.8 3 8 7 10 4-2 7-5.2 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
-                            <span>Roles</span>
+                            <span>{% ui "Roles" %}</span>
                         </a>
                         {% endif %}
                         {% if perms.auth.view_permission %}
                         <a class="nav-link" href="{% url 'permission_list' %}">
                             <span class="nav-mini-icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M15 12v2"/></svg></span>
-                            <span>Permissions</span>
+                            <span>{% ui "Permissions" %}</span>
                         </a>
                         {% endif %}
                     </div>
@@ -1783,9 +1785,9 @@
                     <span class="profile-avatar">{{ user.username|first|upper }}</span>
                     <span class="profile-copy">
                         <span class="profile-name">{{ user.get_full_name|default:user.username }}</span>
-                        <span class="profile-role">Niron staff account</span>
+                        <span class="profile-role">{% ui "Niron staff account" %}</span>
                     </span>
-                    <a class="logout-link" href="/logout/" aria-label="Logout" title="Logout">
+                    <a class="logout-link" href="/logout/" aria-label="{% ui "Logout" %}" title="{% ui "Logout" %}">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M10 17l5-5-5-5M15 12H3"/>
                             <path d="M14 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5"/>
@@ -1805,7 +1807,7 @@
                         class="mobile-menu-btn"
                         id="mobileMenuButton"
                         type="button"
-                        aria-label="Open menu"
+                        aria-label="{% ui "Open menu" %}"
                         aria-controls="appSidebar"
                         aria-expanded="false"
                     >
@@ -1814,10 +1816,10 @@
                         </svg>
                     </button>
 
-                    <a href="/" class="mobile-brand-logo" aria-label="Niron home">
+                    <a href="/" class="mobile-brand-logo" aria-label="{% ui "Niron home" %}">
                         <img
                             src="{{ niron_logo_url }}?v=20260620-4"
-                            alt="Niron Logo"
+                            alt="{% ui "Niron Logo" %}"
                             width="40"
                             height="40"
                             loading="eager"
@@ -1829,15 +1831,16 @@
 
                     <div style="min-width:0;">
                         <div class="topbar-title">
-                            {% block topbar_title %}Niron System{% endblock %}
+                            {% block topbar_title %}{% ui "Niron System" %}{% endblock %}
                         </div>
                         <div class="topbar-subtitle">
-                            {% block topbar_subtitle %}Custom printing management platform{% endblock %}
+                            {% block topbar_subtitle %}{% ui "Custom printing management platform" %}{% endblock %}
                         </div>
                     </div>
                 </div>
 
                 <div class="topbar-right">
+                    {% include 'language_switch.html' %}
                     {% block top_actions %}{% endblock %}
 
                     {% if user.is_authenticated %}
@@ -1852,10 +1855,10 @@
             <div class="content-wrap">
                 <section class="hero">
                     <h1 class="hero-title">
-                        {% block page_title %}Niron System{% endblock %}
+                        {% block page_title %}{% ui "Niron System" %}{% endblock %}
                     </h1>
                     <div class="hero-subtitle">
-                        {% block page_subtitle %}Clean custom printing management{% endblock %}
+                        {% block page_subtitle %}{% ui "Clean custom printing management" %}{% endblock %}
                     </div>
                 </section>
 
@@ -1866,7 +1869,7 @@
                         <div class="flash-icon">
                             {% if message.tags == "error" or message.tags == "warning" %}!{% else %}✓{% endif %}
                         </div>
-                        <div class="flash-text">{{ message }}</div>
+                        <div class="flash-text">{{ message|ui }}</div>
                     </div>
                     {% endfor %}
                 </div>
@@ -1878,36 +1881,36 @@
     </div>
 
     <!-- Phone bottom navigation -->
-    <nav class="mobile-bottom-nav" aria-label="Phone navigation">
+    <nav class="mobile-bottom-nav" aria-label="{% ui "Phone navigation" %}">
         {% if perms.inventory.view_inventorybatch %}
         <a class="mobile-nav-item" href="{% url 'inventory_list' %}" data-mobile-section="inventory">
             <svg viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5-8 4.5-8-4.5Z"/><path d="M4 7.5v9L12 21l8-4.5v-9M12 12v9"/></svg>
-            <span>Inventory</span>
+            <span>{% ui "Inventory" %}</span>
         </a>
         {% endif %}
 
         {% if perms.orders.view_order %}
         <a class="mobile-nav-item" href="/orders/" data-mobile-section="orders">
             <svg viewBox="0 0 24 24"><path d="M7 3.5h10v4H7z"/><path d="M5 5.5H4a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-13a1 1 0 0 0-1-1h-1"/><path d="M7 12h10M7 16h7"/></svg>
-            <span>Orders</span>
+            <span>{% ui "Orders" %}</span>
         </a>
         {% elif perms.orders.add_order %}
         <a class="mobile-nav-item" href="/orders/new/" data-mobile-section="orders">
             <svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M12 8v8M8 12h8"/></svg>
-            <span>New Order</span>
+            <span>{% ui "New Order" %}</span>
         </a>
         {% endif %}
 
         {% if perms.customers.view_customer %}
         <a class="mobile-nav-item" href="/customers/" data-mobile-section="customers">
             <svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2.5 20v-1.5A5.5 5.5 0 0 1 8 13h2a5.5 5.5 0 0 1 5.5 5.5V20"/><path d="M16 5.5a3.5 3.5 0 0 1 0 7M17.5 14a5 5 0 0 1 4 4.8V20"/></svg>
-            <span>Customers</span>
+            <span>{% ui "Customers" %}</span>
         </a>
         {% endif %}
 
-        <button class="mobile-nav-item" id="mobileMoreButton" type="button" aria-label="Open all menu">
+        <button class="mobile-nav-item" id="mobileMoreButton" type="button" aria-label="{% ui "Open all menu" %}">
             <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
-            <span>Menu</span>
+            <span>{% ui "Menu" %}</span>
         </button>
     </nav>
 

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block page_title %}{{ page_title_text }}{% endblock %}
-{% block page_subtitle %}Receive several fabric types in one save while keeping every physical roll separate{% endblock %}
+{% block page_title %}{{ page_title_text|ui }}{% endblock %}
+{% block page_subtitle %}{% ui "Receive several fabric types in one save while keeping every physical roll separate" %}{% endblock %}
 
 {% block content %}
 <style>
@@ -417,10 +417,10 @@
     <main class="fabric-main">
       <div class="page-top">
         <div class="page-title">
-          <h1>{{ page_title_text|default:"Fabric Stock In" }}</h1>
-          <p>Receive multiple fabric types and keep every physical roll separate.</p>
+          <h1>{{ page_title_text|default:"Fabric Stock In"|ui }}</h1>
+          <p>{% ui "Receive multiple fabric types and keep every physical roll separate." %}</p>
         </div>
-        <a class="btn-light" href="{% url 'production_material_stock' %}">← Material Stock</a>
+        <a class="btn-light" href="{% url 'production_material_stock' %}">{% ui "← Material Stock" %}</a>
       </div>
 
       {% if is_multi_create %}
@@ -432,8 +432,8 @@
             <div class="panel-title">
               <span class="panel-icon">⌁</span>
               <div>
-                <h2>Batch information</h2>
-                <small>Shared supplier and received date for all fabric types</small>
+                <h2>{% ui "Batch information" %}</h2>
+                <small>{% ui "Shared supplier and received date for all fabric types" %}</small>
               </div>
             </div>
           </div>
@@ -459,11 +459,11 @@
             <div class="panel-title">
               <span class="panel-icon">▦</span>
               <div>
-                <h2>Fabric types</h2>
-                <small>Choose each fabric master, colour, roll count and cost in one batch</small>
+                <h2>{% ui "Fabric types" %}</h2>
+                <small>{% ui "Choose each fabric master, colour, roll count and cost in one batch" %}</small>
               </div>
             </div>
-            <button type="button" class="btn-light" id="add-row">＋ Add Fabric</button>
+            <button type="button" class="btn-light" id="add-row">{% ui "＋ Add Fabric" %}</button>
           </div>
 
           {{ line_formset.management_form }}
@@ -477,7 +477,7 @@
             <div class="fabric-line receipt-line">
               <div class="fabric-line-head">
                 <span class="line-number">{{ forloop.counter }}</span>
-                <button type="button" class="remove-row">Remove</button>
+                <button type="button" class="remove-row">{% ui "Remove" %}</button>
               </div>
 
               {% if line_form.errors %}
@@ -486,43 +486,43 @@
 
               <div class="fabric-line-grid {% if not can_view_cost %}no-cost{% endif %}">
                 <div class="field">
-                  <label>Fabric Type</label>
+                  <label>{% ui "Fabric Type" %}</label>
                   {{ line_form.fabric_type }}
                 </div>
 
                 <div class="field">
-                  <label>Colour</label>
+                  <label>{% ui "Colour" %}</label>
                   {{ line_form.color }}
                 </div>
 
                 <div class="field">
-                  <label>Roll Count</label>
+                  <label>{% ui "Roll Count" %}</label>
                   {{ line_form.roll_count }}
                 </div>
                 <div class="field">
-                  <label>Borib (KG) · same colour</label>
+                  <label>{% ui "Borib (KG) · same colour" %}</label>
                   {{ line_form.borib_kg }}
                 </div>
 
                 {% if can_view_cost %}
                 <div class="field cost-field">
-                  <label>Goods Cost</label>
+                  <label>{% ui "Goods Cost" %}</label>
                   {{ line_form.total_goods_cost }}
                 </div>
 
                 <div class="field cost-field">
-                  <label>Shipping</label>
+                  <label>{% ui "Shipping" %}</label>
                   {{ line_form.shipping_cost }}
                 </div>
 
                 <div class="field cost-field">
-                  <label>Extra Cost</label>
+                  <label>{% ui "Extra Cost" %}</label>
                   {{ line_form.extra_cost }}
                 </div>
                 {% endif %}
 
                 <div class="field note-field">
-                  <label>Note</label>
+                  <label>{% ui "Note" %}</label>
                   {{ line_form.note }}
                 </div>
 
@@ -537,48 +537,48 @@
           <div class="fabric-line receipt-line">
             <div class="fabric-line-head">
               <span class="line-number"></span>
-              <button type="button" class="remove-row">Remove</button>
+              <button type="button" class="remove-row">{% ui "Remove" %}</button>
             </div>
 
             <div class="fabric-line-grid {% if not can_view_cost %}no-cost{% endif %}">
               <div class="field">
-                <label>Fabric Type</label>
+                <label>{% ui "Fabric Type" %}</label>
                 {{ line_formset.empty_form.fabric_type }}
               </div>
 
               <div class="field">
-                <label>Colour</label>
+                <label>{% ui "Colour" %}</label>
                 {{ line_formset.empty_form.color }}
               </div>
 
               <div class="field">
-                <label>Roll Count</label>
+                <label>{% ui "Roll Count" %}</label>
                 {{ line_formset.empty_form.roll_count }}
               </div>
               <div class="field">
-                <label>Borib (KG) · same colour</label>
+                <label>{% ui "Borib (KG) · same colour" %}</label>
                 {{ line_formset.empty_form.borib_kg }}
               </div>
 
               {% if can_view_cost %}
               <div class="field cost-field">
-                <label>Goods Cost</label>
+                <label>{% ui "Goods Cost" %}</label>
                 {{ line_formset.empty_form.total_goods_cost }}
               </div>
 
               <div class="field cost-field">
-                <label>Shipping</label>
+                <label>{% ui "Shipping" %}</label>
                 {{ line_formset.empty_form.shipping_cost }}
               </div>
 
               <div class="field cost-field">
-                <label>Extra Cost</label>
+                <label>{% ui "Extra Cost" %}</label>
                 {{ line_formset.empty_form.extra_cost }}
               </div>
               {% endif %}
 
               <div class="field note-field">
-                <label>Note</label>
+                <label>{% ui "Note" %}</label>
                 {{ line_formset.empty_form.note }}
               </div>
 
@@ -589,22 +589,22 @@
 
         {% if not can_view_cost %}
         <div class="cost-protected">
-          <strong>Cost is protected.</strong>
-          You can record fabric, colour and physical rolls. Purchase cost is available only to authorised managers or accounting.
+          <strong>{% ui "Cost is protected." %}</strong>
+          {% ui "You can record fabric, colour and physical rolls. Purchase cost is available only to authorised managers or accounting." %}
         </div>
         {% endif %}
 
         <div class="form-actions">
           <div class="action-group">
-            <button type="button" class="btn-light" id="add-row-bottom">＋ Add Fabric</button>
-            <a class="btn-light" href="{% url 'production_material_stock' %}">Cancel</a>
+            <button type="button" class="btn-light" id="add-row-bottom">{% ui "＋ Add Fabric" %}</button>
+            <a class="btn-light" href="{% url 'production_material_stock' %}">{% ui "Cancel" %}</a>
           </div>
 
           <div class="action-group">
             <span style="font-size:10px;color:var(--fabric-muted)">
-              <strong id="fabric-row-count">0</strong> fabric types
+              <strong id="fabric-row-count">0</strong> {% ui "fabric types" %}
             </span>
-            <button type="submit" class="btn-primary">Save All Fabric Receipts</button>
+            <button type="submit" class="btn-primary">{% ui "Save All Fabric Receipts" %}</button>
           </div>
         </div>
       </form>
@@ -618,8 +618,8 @@
             <div class="panel-title">
               <span class="panel-icon">🧵</span>
               <div>
-                <h2>Fabric receipt</h2>
-                <small>Record one fabric receipt</small>
+                <h2>{% ui "Fabric receipt" %}</h2>
+                <small>{% ui "Record one fabric receipt" %}</small>
               </div>
             </div>
           </div>
@@ -631,7 +631,7 @@
           <div class="header-grid">
             {% for field in form %}
             <div class="field {% if field.name == 'note' %}full{% endif %}">
-              <label>{{ field.label }}</label>
+              <label>{{ field.label|ui }}</label>
               {{ field }}
               {% if field.help_text %}
               <small>{{ field.help_text }}</small>
@@ -643,11 +643,11 @@
 
         {% if receipt and edit_rolls %}
         <section class="panel">
-          <h2>Correct fabric roll weights (KG)</h2>
-          <p>Enter the actual received KG for each roll. Already consumed fabric is preserved.</p>
+          <h2>{% ui "Correct fabric roll weights (KG)" %}</h2>
+          <p>{% ui "Enter the actual received KG for each roll. Already consumed fabric is preserved." %}</p>
           {% for roll in edit_rolls %}
           <div class="field" style="margin:10px 0;max-width:360px">
-            <label for="roll_{{ roll.pk }}">{{ roll.roll_code }} — available {{ roll.remaining_qty }} KG</label>
+            <label for="roll_{{ roll.pk }}">{{ roll.roll_code }} {% ui "— available" %} {{ roll.remaining_qty }} {% ui "KG" %}</label>
             <input id="roll_{{ roll.pk }}" name="roll_weight_{{ roll.pk }}" type="number" min="0.001" step="0.001" required value="{{ roll.original_qty }}" class="form-control">
           </div>
           {% endfor %}
@@ -655,10 +655,10 @@
         {% endif %}
         <div class="form-actions">
           <div class="action-group">
-            <a class="btn-light" href="{% url 'production_material_stock' %}">Cancel</a>
+            <a class="btn-light" href="{% url 'production_material_stock' %}">{% ui "Cancel" %}</a>
           </div>
           <div class="action-group">
-            <button type="submit" class="btn-primary">Save Fabric Receipt</button>
+            <button type="submit" class="btn-primary">{% ui "Save Fabric Receipt" %}</button>
           </div>
         </div>
       </form>
@@ -667,35 +667,35 @@
 
     <aside class="fabric-side">
       <div class="fabric-side-card">
-        <h3 class="side-title">Live batch summary</h3>
+        <h3 class="side-title">{% ui "Live batch summary" %}</h3>
 
         <div class="summary-grid">
           <div class="summary-box">
-            <span>Fabric types</span>
+            <span>{% ui "Fabric types" %}</span>
             <strong id="summary-rows">0</strong>
           </div>
           <div class="summary-box">
-            <span>Total rolls</span>
+            <span>{% ui "Total rolls" %}</span>
             <strong id="summary-rolls">0</strong>
           </div>
         </div>
 
         <div class="side-lines">
           <div class="side-line">
-            <span>Mode</span>
-            <strong>{% if is_multi_create %}Batch{% else %}Single{% endif %}</strong>
+            <span>{% ui "Mode" %}</span>
+            <strong>{% if is_multi_create %}{% ui "Batch" %}{% else %}{% ui "Single" %}{% endif %}</strong>
           </div>
           <div class="side-line">
-            <span>Cost access</span>
-            <strong>{% if can_view_cost %}Allowed{% else %}Protected{% endif %}</strong>
+            <span>{% ui "Cost access" %}</span>
+            <strong>{% if can_view_cost %}{% ui "Allowed" %}{% else %}{% ui "Protected" %}{% endif %}</strong>
           </div>
         </div>
       </div>
 
       <div class="fabric-side-card">
-        <h3 class="side-title">How it works</h3>
+        <h3 class="side-title">{% ui "How it works" %}</h3>
         <div class="help">
-          Each fabric line creates its own receipt. Roll count keeps every physical fabric roll separate so it can continue to work correctly in Production.
+          {% ui "Each fabric line creates its own receipt. Roll count keeps every physical fabric roll separate so it can continue to work correctly in Production." %}
         </div>
       </div>
     </aside>

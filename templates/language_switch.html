@@ -1,0 +1,10 @@
+{% get_current_language as current_language %}
+<form class="niron-language" action="{% url 'set_language' %}" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    {% if current_language == 'km' %}
+        <button type="submit" name="language" value="en" lang="en" aria-label="Switch to English">English</button>
+    {% else %}
+        <button type="submit" name="language" value="km" lang="km" aria-label="ប្ដូរទៅភាសាខ្មែរ">ខ្មែរ</button>
+    {% endif %}
+</form>

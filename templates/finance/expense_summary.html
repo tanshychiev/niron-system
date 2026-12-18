@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 
-{% block title %}Expense Summary{% endblock %}
-{% block page_title %}{{ page_title_text }}{% endblock %}
-{% block page_subtitle %}{{ page_subtitle_text }}{% endblock %}
-{% block topbar_title %}Finance{% endblock %}
-{% block topbar_subtitle %}All expense activity{% endblock %}
+{% block title %}{% ui "Expense Summary" %}{% endblock %}
+{% block page_title %}{{ page_title_text|ui }}{% endblock %}
+{% block page_subtitle %}{{ page_subtitle_text|ui }}{% endblock %}
+{% block topbar_title %}{% ui "Finance" %}{% endblock %}
+{% block topbar_subtitle %}{% ui "All expense activity" %}{% endblock %}
 
 {% block content %}
 <style>
@@ -143,39 +143,39 @@
 
 <div class="summary-grid">
     <div class="stat-card">
-        <div class="stat-label">Total Expense</div>
+        <div class="stat-label">{% ui "Total Expense" %}</div>
         <div class="stat-value">${{ total_expense|floatformat:2 }}</div>
     </div>
 
     <div class="filter-card">
         <form method="get" class="filter-grid">
             <div>
-                <label class="field-label">Date From</label>
+                <label class="field-label">{% ui "Date From" %}</label>
                 {{ form.date_from }}
             </div>
 
             <div>
-                <label class="field-label">Date To</label>
+                <label class="field-label">{% ui "Date To" %}</label>
                 {{ form.date_to }}
             </div>
 
             <div>
-                <label class="field-label">Type</label>
+                <label class="field-label">{% ui "Type" %}</label>
                 {{ form.expense_type }}
             </div>
 
             <div>
-                <label class="field-label">Record By</label>
+                <label class="field-label">{% ui "Record By" %}</label>
                 {{ form.created_by }}
             </div>
 
             <div>
-                <label class="field-label">Keyword</label>
+                <label class="field-label">{% ui "Keyword" %}</label>
                 {{ form.keyword }}
             </div>
 
             <div>
-                <button type="submit" class="btn-primary" style="width:100%;">Search</button>
+                <button type="submit" class="btn-primary" style="width:100%;">{% ui "Search" %}</button>
             </div>
 
             <div class="download-btn">
@@ -184,7 +184,7 @@
                     class="btn-light"
                     style="width:100%; display:inline-flex; justify-content:center;"
                 >
-                    Download Excel
+                    {% ui "Download Excel" %}
                 </a>
             </div>
         </form>
@@ -194,8 +194,8 @@
 <div class="table-card">
     <div class="expense-toolbar">
         <div>
-            <h3>Expense Activity</h3>
-            <div class="sub-text">Filter by type, date, record by, keyword, and export the current result</div>
+            <h3>{% ui "Expense Activity" %}</h3>
+            <div class="sub-text">{% ui "Filter by type, date, record by, keyword, and export the current result" %}</div>
         </div>
     </div>
 
@@ -203,12 +203,12 @@
         <table class="app-table">
             <thead>
                 <tr>
-                    <th>Date</th>
-                    <th>Type</th>
-                    <th>Title</th>
-                    <th>Amount</th>
-                    <th>Record By</th>
-                    <th>Note</th>
+                    <th>{% ui "Date" %}</th>
+                    <th>{% ui "Type" %}</th>
+                    <th>{% ui "Title" %}</th>
+                    <th>{% ui "Amount" %}</th>
+                    <th>{% ui "Record By" %}</th>
+                    <th>{% ui "Note" %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -217,11 +217,11 @@
                     <td>{{ row.created_at|date:"d M Y H:i" }}</td>
                     <td>
                         {% if row.expense_type == "OTHER" %}
-                            <span class="badge-soft badge-other">Other Expense</span>
+                            <span class="badge-soft badge-other">{% ui "Other Expense" %}</span>
                         {% elif row.expense_type == "BATCH" %}
-                            <span class="badge-soft badge-batch">Stock In Expense</span>
+                            <span class="badge-soft badge-batch">{% ui "Stock In Expense" %}</span>
                         {% else %}
-                            <span class="badge-soft badge-operating">Operating Expense</span>
+                            <span class="badge-soft badge-operating">{% ui "Operating Expense" %}</span>
                         {% endif %}
                     </td>
                     <td>
@@ -229,9 +229,9 @@
                             {% if row.expense_type == "BATCH" and row.batch %}
                                 {{ row.batch }}
                             {% elif row.expense_type == "OPERATING" %}
-                                {{ row.get_category_display }}
+                                {{ row.get_category_display|ui }}
                             {% else %}
-                                Other Expense
+                                {% ui "Other Expense" %}
                             {% endif %}
                         </div>
                     </td>
@@ -248,7 +248,7 @@
                 {% empty %}
                 <tr>
                     <td colspan="6" style="text-align:center; color:var(--muted); padding:36px 12px;">
-                        No expense activity found.
+                        {% ui "No expense activity found." %}
                     </td>
                 </tr>
                 {% endfor %}

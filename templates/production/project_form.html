@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block page_title %}{% if is_edit %}Edit Production Order{% else %}Create Production Order{% endif %}{% endblock %}
-{% block page_subtitle %}Choose one fabric, add colours, and enter the size plan{% endblock %}
+{% block page_title %}{% if is_edit %}{% ui "Edit Production Order" %}{% else %}{% ui "Create Production Order" %}{% endif %}{% endblock %}
+{% block page_subtitle %}{% ui "Choose one fabric, add colours, and enter the size plan" %}{% endblock %}
 {% block content %}
 <style>
 .prod-create{max-width:1280px;margin:0 auto;padding-bottom:90px}
@@ -25,8 +25,8 @@
 
 <div class="prod-create">
   <div class="prod-hero">
-    <h1>{% if is_edit %}Edit {{ project.project_no }}{% else %}Create Production Order{% endif %}</h1>
-    <p>{% if is_edit %}Update product information, colours and planned size quantities.{% else %}Choose one finished item and fabric, then add every colour and size quantity in the same order.{% endif %}</p>
+    <h1>{% if is_edit %}{% ui "Edit" %} {{ project.project_no }}{% else %}{% ui "Create Production Order" %}{% endif %}</h1>
+    <p>{% if is_edit %}{% ui "Update product information, colours and planned size quantities." %}{% else %}{% ui "Choose one finished item and fabric, then add every colour and size quantity in the same order." %}{% endif %}</p>
   </div>
 
   <form method="post" id="production-project-form">
@@ -35,13 +35,13 @@
       <main>
         <section class="prod-card">
           <div class="section-head">
-            <div class="section-title"><span class="section-icon">1</span><div><h2>Project information</h2><small>One product and one fabric type per project</small></div></div>
+            <div class="section-title"><span class="section-icon">1</span><div><h2>{% ui "Project information" %}</h2><small>{% ui "One product and one fabric type per project" %}</small></div></div>
           </div>
           <div class="form-grid">
             {% for field in form %}
               {% if field.name != 'colors' %}
                 <div class="field {% if field.name == 'note' %}full{% endif %}">
-                  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  <label for="{{ field.id_for_label }}">{{ field.label|ui }}</label>
                   {{ field }}
                   {% if field.help_text %}<div class="summary-note">{{ field.help_text }}</div>{% endif %}
                   {% for e in field.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
@@ -53,27 +53,27 @@
 
         <section class="prod-card">
           <div class="section-head">
-            <div class="section-title"><span class="section-icon">2</span><div><h2>Choose colours</h2><small>Tap a colour card to include it in this project</small></div></div>
-            <span class="color-count"><span id="selected-color-count">0</span> selected</span>
+            <div class="section-title"><span class="section-icon">2</span><div><h2>{% ui "Choose colours" %}</h2><small>{% ui "Tap a colour card to include it in this project" %}</small></div></div>
+            <span class="color-count"><span id="selected-color-count">0</span> {% ui "selected" %}</span>
           </div>
           <div class="native-color-inputs">{{ form.colors }}</div>
           <div class="color-picker-launch">
             <div class="selected-colors" id="selected-colors">
-              <span class="selected-empty">No colour selected yet</span>
+              <span class="selected-empty">{% ui "No colour selected yet" %}</span>
             </div>
-            <button class="btn-choose-colors" type="button" id="open-color-modal">+ Choose colours</button>
+            <button class="btn-choose-colors" type="button" id="open-color-modal">{% ui "+ Choose colours" %}</button>
           </div>
           {% for e in form.colors.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
         </section>
 
         <section class="prod-card">
           <div class="section-head">
-            <div class="section-title"><span class="section-icon">3</span><div><h2>Size plan</h2><small>Only selected colours appear below</small></div></div>
+            <div class="section-title"><span class="section-icon">3</span><div><h2>{% ui "Size plan" %}</h2><small>{% ui "Only selected colours appear below" %}</small></div></div>
           </div>
 
           <div id="plan-empty" class="plan-empty">
-            <strong>No colour selected</strong>
-            Choose at least one colour above to enter its size quantities.
+            <strong>{% ui "No colour selected" %}</strong>
+            {% ui "Choose at least one colour above to enter its size quantities." %}
           </div>
 
           <div class="plan-stack" id="plan-stack">
@@ -81,7 +81,7 @@
               <div class="color-plan color-row" data-color="{{ row.color.id }}" data-color-name="{{ row.color.name }}" style="display:none">
                 <div class="color-plan-head">
                   <div class="color-name"><span class="color-dot" style="background:{{ row.color.hex_code|default:'#D1D5DB' }}"></span>{{ row.color.name }}</div>
-                  <span class="row-total-badge"><span class="row-total">0</span> pcs</span>
+                  <span class="row-total-badge"><span class="row-total">0</span> {% ui "pcs" %}</span>
                 </div>
                 <div class="size-grid">
                   {% for cell in row.sizes %}
@@ -99,21 +99,21 @@
 
       <aside>
         <section class="prod-card summary-card">
-          <div class="summary-top"><h3>Project summary</h3><span class="summary-status" id="summary-status">Draft</span></div>
+          <div class="summary-top"><h3>{% ui "Project summary" %}</h3><span class="summary-status" id="summary-status">{% ui "Draft" %}</span></div>
           <div class="summary-list">
-            <div class="summary-item"><span class="summary-label">Finished item</span><span class="summary-value" id="summary-item">Not selected</span></div>
-            <div class="summary-item"><span class="summary-label">Fabric</span><span class="summary-value" id="summary-fabric">Not selected</span></div>
-            <div class="summary-item"><span class="summary-label">Colours</span><span class="summary-value" id="summary-colours">0</span></div>
+            <div class="summary-item"><span class="summary-label">{% ui "Finished item" %}</span><span class="summary-value" id="summary-item">{% ui "Not selected" %}</span></div>
+            <div class="summary-item"><span class="summary-label">{% ui "Fabric" %}</span><span class="summary-value" id="summary-fabric">{% ui "Not selected" %}</span></div>
+            <div class="summary-item"><span class="summary-label">{% ui "Colours" %}</span><span class="summary-value" id="summary-colours">0</span></div>
           </div>
-          <div class="summary-total"><span>Total planned quantity</span><strong><span id="grand-total">0</span> pcs</strong></div>
-          <div class="summary-note">The project will remain a draft until cutting begins. Quantities can be adjusted later before cutting is confirmed.</div>
+          <div class="summary-total"><span>{% ui "Total planned quantity" %}</span><strong><span id="grand-total">0</span> {% ui "pcs" %}</strong></div>
+          <div class="summary-note">{% ui "The project will remain a draft until cutting begins. Quantities can be adjusted later before cutting is confirmed." %}</div>
         </section>
       </aside>
     </div>
 
     <div class="action-bar">
-      <a class="btn-cancel" href="{% url 'production_project_list' %}">Cancel</a>
-      <button class="btn-create" type="submit">{% if is_edit %}Save Changes{% else %}Create Order{% endif %}</button>
+      <a class="btn-cancel" href="{% url 'production_project_list' %}">{% ui "Cancel" %}</a>
+      <button class="btn-create" type="submit">{% if is_edit %}{% ui "Save Changes" %}{% else %}{% ui "Create Order" %}{% endif %}</button>
     </div>
   </form>
 </div>
@@ -121,8 +121,8 @@
 <div class="color-modal-backdrop" id="color-modal-backdrop"></div>
 <div class="color-modal" id="color-modal" role="dialog" aria-modal="true" aria-labelledby="color-modal-title">
   <div class="color-modal-head">
-    <div><h3 id="color-modal-title">Choose colours</h3><p>Select all colours included in this production project.</p></div>
-    <button class="color-modal-close" type="button" id="close-color-modal" aria-label="Close">×</button>
+    <div><h3 id="color-modal-title">{% ui "Choose colours" %}</h3><p>{% ui "Select all colours included in this production project." %}</p></div>
+    <button class="color-modal-close" type="button" id="close-color-modal" aria-label="{% ui "Close" %}">×</button>
   </div>
   <div class="color-palette" id="color-palette">
     {% for row in color_matrix %}
@@ -134,10 +134,10 @@
     {% endfor %}
   </div>
   <div class="color-modal-foot">
-    <span class="modal-selection-count"><span id="modal-selected-count">0</span> selected</span>
+    <span class="modal-selection-count"><span id="modal-selected-count">0</span> {% ui "selected" %}</span>
     <div class="modal-actions">
-      <button class="modal-btn secondary" type="button" id="clear-colors">Clear</button>
-      <button class="modal-btn primary" type="button" id="apply-colors">Apply colours</button>
+      <button class="modal-btn secondary" type="button" id="clear-colors">{% ui "Clear" %}</button>
+      <button class="modal-btn primary" type="button" id="apply-colors">{% ui "Apply colours" %}</button>
     </div>
   </div>
 </div>
@@ -155,7 +155,7 @@
   let draftSelection = new Set();
 
   function selectedIds(){ return new Set(colorInputs.filter(i => i.checked).map(i => String(i.value))); }
-  function optionText(select){ if(!select || !select.value) return 'Not selected'; return select.options[select.selectedIndex]?.text || 'Not selected'; }
+  function optionText(select){ if(!select || !select.value) return '{% ui_js "Not selected" %}'; return select.options[select.selectedIndex]?.text || '{% ui_js "Not selected" %}'; }
   function inputFor(id){ return colorInputs.find(i => String(i.value) === String(id)); }
   function cardFor(id){ return paletteCards.find(c => String(c.dataset.colorId) === String(id)); }
 
@@ -176,7 +176,7 @@
   }
   function renderSelectedChips(selected){
     selectedWrap.innerHTML = '';
-    if(!selected.size){ selectedWrap.innerHTML = '<span class="selected-empty">No colour selected yet</span>'; return; }
+    if(!selected.size){ selectedWrap.innerHTML = '<span class="selected-empty">{% ui_js "No colour selected yet" %}</span>'; return; }
     selected.forEach(id => {
       const card = cardFor(id); if(!card) return;
       const chip = document.createElement('span'); chip.className = 'selected-chip';

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{% ui "Sales Ranking" %} · Niron{% endblock %}
+{% block page_title %}{% ui "Sales Ranking" %}{% endblock %}
+{% block topbar_title %}{% ui "Orders" %}{% endblock %}
+{% block page_subtitle %}{{ selected_month }}{% endblock %}
+{% block content %}
+<style>
+.ranking {display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.ranking section,.sales-period{background:white;border:1px solid #ecdfce;border-radius:16px;padding:16px;overflow:auto}
+.ranking .wide{grid-column:1/-1}
+.ranking h3{margin:0 0 10px;color:#684225}
+.ranking table{width:100%;border-collapse:collapse}
+.ranking th,.ranking td{padding:10px;text-align:right;border-bottom:1px solid #f3ebdf;white-space:nowrap}
+.ranking :is(th,td):first-child{text-align:left}
+.ranking th{background:#faf4e7}
+.sales-period{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.sales-period button,.sales-period input{border:1px solid #dec9ae;border-radius:8px;padding:8px 12px;background:#fff}
+.sales-period button{background:#764e30;color:white;cursor:pointer}
+</style>
+<form class="sales-period" method="get">
+<label>{% ui "Month" %} <input type="month" name="month" value="{{ selected_month }}" required></label>
+<button>{% ui "Apply" %}</button>
+<strong>{% ui "Total Orders" %} {{ total_orders }}</strong>
+<strong>{% ui "Revenue" %} ${{ total_revenue|floatformat:2 }}</strong>
+<strong>{% ui "Average Order" %} ${{ avg_order|floatformat:2 }}</strong>
+<strong>{% ui "Shirt Sales" %} {{ shirt_pcs }}</strong>
+</form>
+<div class="ranking">
+{% for group in "12345" %}
+<section>
+<h3>{% if group == '1' %}{% ui "Service" %}{% elif group == '2' %}{% ui "Shop" %}{% elif group == '3' %}{% ui "Shirt Style" %}{% elif group == '4' %}{% ui "Color" %}{% else %}{% ui "Size" %}{% endif %}</h3>
+<table><thead><tr><th>{% ui "Name" %}</th><th>{% if group == '1' or group == '2' %}{% ui "Orders" %}{% else %}{% ui "PCS" %}{% endif %}</th><th>{% ui "Revenue" %}</th></tr></thead>
+<tbody>
+{% if group == '1' %}{% include 'orders/_ranking_rows.html' with rows=service_rows services=True only %}
+{% elif group == '2' %}{% include 'orders/_ranking_rows.html' with rows=order_type_rows only %}
+{% elif group == '3' %}{% include 'orders/_ranking_rows.html' with rows=style_rows only %}
+{% elif group == '4' %}{% include 'orders/_ranking_rows.html' with rows=color_rows only %}
+{% else %}{% include 'orders/_ranking_rows.html' with rows=size_rows only %}{% endif %}
+</tbody></table></section>
+{% endfor %}
+<section class="wide"><h3>{% ui "Stock Decision" %}</h3>
+<table><thead><tr><th>{% ui "Shirt Style" %}</th><th>{% ui "Color" %}</th><th>{% ui "Size" %}</th><th>{% ui "Shirt Sales" %}</th><th>{% ui "Stock" %}</th><th>{% ui "Status" %}</th></tr></thead>
+<tbody>{% for row in stock_action_rows %}<tr><td>{{ row.style }}</td><td>{{ row.color }}</td><td>{{ row.size }}</td><td>{{ row.pcs }}</td><td>{{ row.stock }}</td><td>{{ row.stock_status|ui }}</td></tr>{% empty %}<tr><td colspan="6">{% ui "No sales in this period." %}</td></tr>{% endfor %}</tbody></table>
+</section></div>
+{% endblock %}

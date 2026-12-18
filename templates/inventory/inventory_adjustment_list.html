@@ -1,24 +1,24 @@
 {% extends "base.html" %}
 
-{% block page_title %}Adjustment History{% endblock %}
-{% block page_subtitle %}All stock corrections and stock take logs{% endblock %}
+{% block page_title %}{% ui "Adjustment History" %}{% endblock %}
+{% block page_subtitle %}{% ui "All stock corrections and stock take logs" %}{% endblock %}
 
 {% block content %}
 <div class="table-card">
   <table class="app-table">
     <thead>
       <tr>
-        <th>Date</th>
-        <th>Batch</th>
-        <th>Item</th>
-        <th>Color</th>
-        <th>Size</th>
-        <th>Type</th>
-        <th>Qty</th>
-        <th>Before</th>
-        <th>After</th>
-        <th>Reason</th>
-        <th>By</th>
+        <th>{% ui "Date" %}</th>
+        <th>{% ui "Batch" %}</th>
+        <th>{% ui "Item" %}</th>
+        <th>{% ui "Color" %}</th>
+        <th>{% ui "Size" %}</th>
+        <th>{% ui "Type" %}</th>
+        <th>{% ui "Qty" %}</th>
+        <th>{% ui "Before" %}</th>
+        <th>{% ui "After" %}</th>
+        <th>{% ui "Reason" %}</th>
+        <th>{% ui "By" %}</th>
       </tr>
     </thead>
     <tbody>
@@ -29,7 +29,7 @@
           <td>{{ a.batch_item.item.name }}</td>
           <td>{{ a.batch_item.color.name|default:"-" }}</td>
           <td>{{ a.batch_item.size.name|default:"-" }}</td>
-          <td>{{ a.get_adjustment_type_display }}</td>
+          <td>{{ a.get_adjustment_type_display|ui }}</td>
           <td>{{ a.qty }}</td>
           <td>{{ a.qty_before }}</td>
           <td>{{ a.qty_after }}</td>
@@ -38,7 +38,7 @@
         </tr>
       {% empty %}
         <tr>
-          <td colspan="11">No adjustments found.</td>
+          <td colspan="11">{% ui "No adjustments found." %}</td>
         </tr>
       {% endfor %}
     </tbody>

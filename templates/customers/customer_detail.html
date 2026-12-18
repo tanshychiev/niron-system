@@ -1,27 +1,27 @@
 {% extends "base.html" %}
 
-{% block title %}Customer Detail{% endblock %}
+{% block title %}{% ui "Customer Detail" %}{% endblock %}
 {% block page_title %}{{ customer.name }}{% endblock %}
-{% block page_subtitle %}Customer order history{% endblock %}
+{% block page_subtitle %}{% ui "Customer order history" %}{% endblock %}
 
 {% block top_actions %}
-<a href="{% url 'customer_list' %}" class="btn btn-light">← Back</a>
+<a href="{% url 'customer_list' %}" class="btn btn-light">{% ui "← Back" %}</a>
 {% endblock %}
 
 {% block content %}
 <div class="summary-grid">
   <div class="summary-card">
-    <div class="summary-label">Phone</div>
+    <div class="summary-label">{% ui "Phone" %}</div>
     <div class="summary-value">{{ customer.phone|default:"-" }}</div>
   </div>
 
   <div class="summary-card">
-    <div class="summary-label">Total Orders</div>
+    <div class="summary-label">{% ui "Total Orders" %}</div>
     <div class="summary-value">{{ total_orders }}</div>
   </div>
 
   <div class="summary-card">
-    <div class="summary-label">Total Paid</div>
+    <div class="summary-label">{% ui "Total Paid" %}</div>
     <div class="summary-value">${{ total_paid }}</div>
   </div>
 </div>
@@ -31,12 +31,12 @@
     <table class="app-table">
       <thead>
         <tr>
-          <th>Order No</th>
-          <th>Created</th>
-          <th>Status</th>
-          <th>Total</th>
-          <th>Paid</th>
-          <th>Action</th>
+          <th>{% ui "Order No" %}</th>
+          <th>{% ui "Created" %}</th>
+          <th>{% ui "Status" %}</th>
+          <th>{% ui "Total" %}</th>
+          <th>{% ui "Paid" %}</th>
+          <th>{% ui "Action" %}</th>
         </tr>
       </thead>
       <tbody>
@@ -44,14 +44,14 @@
         <tr>
           <td>{{ order.order_no }}</td>
           <td>{{ order.created_at|date:"Y-m-d H:i" }}</td>
-          <td>{{ order.get_status_display }}</td>
+          <td>{{ order.get_status_display|ui }}</td>
           <td>${{ order.total_amount }}</td>
           <td>${{ order.paid_amount }}</td>
-          <td><a href="{% url 'order_detail' order.id %}" class="btn btn-light">View</a></td>
+          <td><a href="{% url 'order_detail' order.id %}" class="btn btn-light">{% ui "View" %}</a></td>
         </tr>
         {% empty %}
         <tr>
-          <td colspan="6" style="text-align:center;padding:30px;">No orders yet.</td>
+          <td colspan="6" style="text-align:center;padding:30px;">{% ui "No orders yet." %}</td>
         </tr>
         {% endfor %}
       </tbody>

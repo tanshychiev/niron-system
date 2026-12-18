@@ -1,10 +1,11 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+{% get_current_language as niron_lang %}
+<html lang="{{ niron_lang }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fabric Roll Labels</title>
+<title>{% ui "Fabric Roll Labels" %}</title>
 
 <style>
 *{box-sizing:border-box}
@@ -673,32 +674,34 @@ body{
 }
 </style>
 
+{% include 'language_styles.html' %}
 </head>
 
 <body>
+{% if not print_mode and request %}{% include 'language_switch.html' %}{% endif %}
 
 <div class="toolbar">
   <div>
-    <strong>Fabric Roll Labels</strong>
-    <small>{{ labels|length }} label(s) · select only what you want to print</small>
+    <strong>{% ui "Fabric Roll Labels" %}</strong>
+    <small>{{ labels|length }} {% ui "label(s) · select only what you want to print" %}</small>
   </div>
 
   <div class="toolbar-actions">
     <div class="selected-box">
-      <b id="selectedCount">0</b> selected
+      <b id="selectedCount">0</b> {% ui "selected" %}
     </div>
 
-    <button type="button" class="btn" id="selectAll">Select All</button>
-    <button type="button" class="btn" id="clearAll">Clear</button>
+    <button type="button" class="btn" id="selectAll">{% ui "Select All" %}</button>
+    <button type="button" class="btn" id="clearAll">{% ui "Clear" %}</button>
 
     {% if back_receipt_id %}
-      <a class="btn" href="{% url 'production_fabric_receipt_detail' back_receipt_id %}">Back to Detail</a>
+      <a class="btn" href="{% url 'production_fabric_receipt_detail' back_receipt_id %}">{% ui "Back to Detail" %}</a>
     {% else %}
-      <a class="btn" href="{% url 'inventory_stock_in_list' %}">Back to Stock In</a>
+      <a class="btn" href="{% url 'inventory_stock_in_list' %}">{% ui "Back to Stock In" %}</a>
     {% endif %}
 
     <button type="button" class="btn btn-gold" id="printSelected" disabled>
-      Print Selected
+      {% ui "Print Selected" %}
     </button>
   </div>
 </div>
@@ -714,30 +717,30 @@ body{
         <img class="niron-label-logo"
              src="{% static 'img/niron-logo.png' %}"
              alt="Niron">
-        <div class="title">FABRIC ROLL</div>
+        <div class="title">{% ui "FABRIC ROLL" %}</div>
       </div>
 
       <div class="code">{{ item.roll.roll_code }}</div>
 
       <div class="grid">
         <div class="cell">
-          <div class="k">Supplier</div>
+          <div class="k">{% ui "Supplier" %}</div>
           <div class="v">{{ item.roll.receipt.supplier }}</div>
         </div>
 
         <div class="cell">
-          <div class="k">Color</div>
+          <div class="k">{% ui "Color" %}</div>
           <div class="v">{{ item.roll.receipt.color.name }}</div>
         </div>
 
         <div class="cell">
-          <div class="k">Stock In Date</div>
+          <div class="k">{% ui "Stock In Date" %}</div>
           <div class="v">{{ item.roll.receipt.received_date|date:"d-M-Y" }}</div>
         </div>
 
         <div class="cell">
-          <div class="k">Original Weight</div>
-          <div class="v">{{ item.roll.original_qty|floatformat:2 }} KG</div>
+          <div class="k">{% ui "Original Weight" %}</div>
+          <div class="v">{{ item.roll.original_qty|floatformat:2 }} {% ui "KG" %}</div>
         </div>
       </div>
 
@@ -750,24 +753,24 @@ body{
 
       <div class="roll-line">
         <div class="roll-block">
-          <div class="k">Roll No. / This Color Batch</div>
+          <div class="k">{% ui "Roll No. / This Color Batch" %}</div>
           <div class="v">{{ item.roll_no_text }}/{{ item.roll_total_text }}</div>
         </div>
 
         <div class="fabric-name">
-          <small>Fabric</small>
+          <small>{% ui "Fabric" %}</small>
           {{ item.roll.receipt.fabric_name }}
         </div>
       </div>
     </section>
 
     <button type="button" class="print-one-btn" data-print-one>
-      Print This
+      {% ui "Print This" %}
     </button>
   </div>
 
 {% empty %}
-  <div style="background:#fff;padding:30px;border-radius:12px">No labels found.</div>
+  <div style="background:#fff;padding:30px;border-radius:12px">{% ui "No labels found." %}</div>
 {% endfor %}
 
 </div>

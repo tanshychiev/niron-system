@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 
-{% block page_title %}Sewing Returns{% endblock %}
+{% block page_title %}{% ui "Sewing Returns" %}{% endblock %}
 {% block page_subtitle %}
-Pay the sewer only after the full production project is received
+{% ui "Pay the sewer only after the full production project is received" %}
 {% endblock %}
 
 {% block content %}
@@ -1819,96 +1819,96 @@ Pay the sewer only after the full production project is received
 <div class="sew-page">
   <div class="summary-grid">
     <div class="summary-card">
-      <span>Projects</span>
+      <span>{% ui "Projects" %}</span>
       <strong>{{ total_projects }}</strong>
-      <small>production projects</small>
+      <small>{% ui "production projects" %}</small>
     </div>
 
     <div class="summary-card">
-      <span>Total Sent</span>
+      <span>{% ui "Total Sent" %}</span>
       <strong>{{ total_sent }}</strong>
-      <small>pcs sent to sewer</small>
+      <small>{% ui "pcs sent to sewer" %}</small>
     </div>
 
     <div class="summary-card">
-      <span>Total Received</span>
+      <span>{% ui "Total Received" %}</span>
       <strong>{{ total_received }}</strong>
-      <small>good pcs received</small>
+      <small>{% ui "good pcs received" %}</small>
     </div>
 
     <div class="summary-card">
-      <span>Still in Sewing</span>
+      <span>{% ui "Still in Sewing" %}</span>
       <strong>{{ total_in_sewing }}</strong>
-      <small>pcs not returned</small>
+      <small>{% ui "pcs not returned" %}</small>
     </div>
 
     <div class="summary-card unpaid">
-      <span>Unpaid Cloth</span>
+      <span>{% ui "Unpaid Cloth" %}</span>
       <strong>{{ total_unpaid_good }}</strong>
-      <small>received pcs ready to pay</small>
+      <small>{% ui "received pcs ready to pay" %}</small>
     </div>
   </div>
 
   <form method="get" class="filter-card">
     <div class="filter-grid">
       <div class="filter-field">
-        <label>Status</label>
+        <label>{% ui "Status" %}</label>
         <select name="status">
           <option value="all"
                   {% if status_filter == "all" %}selected{% endif %}>
-            All Status
+            {% ui "All Status" %}
           </option>
           <option value="unpaid"
                   {% if status_filter == "unpaid" %}selected{% endif %}>
-            Unpaid
+            {% ui "Unpaid" %}
           </option>
           <option value="paid"
                   {% if status_filter == "paid" %}selected{% endif %}>
-            Paid
+            {% ui "Paid" %}
           </option>
           <option value="sent"
                   {% if status_filter == "sent" %}selected{% endif %}>
-            Sent / Still Sewing
+            {% ui "Sent / Still Sewing" %}
           </option>
           <option value="received"
                   {% if status_filter == "received" %}selected{% endif %}>
-            Fully Received
+            {% ui "Fully Received" %}
           </option>
         </select>
       </div>
 
       <div class="filter-field">
-        <label>Date type</label>
+        <label>{% ui "Date type" %}</label>
         <select name="date_type">
           <option value="sent"
                   {% if date_type == "sent" %}selected{% endif %}>
-            Date Sent
+            {% ui "Date Sent" %}
           </option>
           <option value="received"
                   {% if date_type == "received" %}selected{% endif %}>
-            Date Received
+            {% ui "Date Received" %}
           </option>
         </select>
       </div>
 
       <div class="filter-field">
-        <label>From</label>
+        <label>{% ui "From" %}</label>
         <input type="date"
                name="date_from"
                value="{{ date_from }}">
       </div>
 
       <div class="filter-field">
-        <label>To</label>
+        <label>{% ui "To" %}</label>
         <input type="date"
                name="date_to"
                value="{{ date_to }}">
       </div>
 
-      <button class="btn-primary" type="submit">Search</button>
+      <button class="btn-primary" type="submit">{% ui "Search" %}</button>
       <a class="btn-light"
          href="{% url 'production_return_list' %}">
-        Reset
+        {% ui "Reset" %}
       </a>
     </div>
   </form>
@@ -1917,16 +1917,16 @@ Pay the sewer only after the full production project is received
   <div class="payment-bar">
     <div class="selection-overview">
       <div class="selection-stat">
-        <span>Selected Projects</span>
-        <strong id="selectedProjectText">0 projects</strong>
-        <small id="selectedProjectListText">No project selected</small>
+        <span>{% ui "Selected Projects" %}</span>
+        <strong id="selectedProjectText">{% ui "0 projects" %}</strong>
+        <small id="selectedProjectListText">{% ui "No project selected" %}</small>
       </div>
 
       <div class="selection-stat">
-        <span>Total Selected Cloths</span>
-        <strong id="selectedClothTotal">0 pcs</strong>
+        <span>{% ui "Total Selected Cloths" %}</span>
+        <strong id="selectedClothTotal">{% ui "0 pcs" %}</strong>
         <small id="selectedProjectSub">
-          Select completed projects for the same sewer.
+          {% ui "Select completed projects for the same sewer." %}
         </small>
       </div>
     </div>
@@ -1935,7 +1935,7 @@ Pay the sewer only after the full production project is received
             class="btn-primary"
             id="openPaymentModal"
             disabled>
-      Continue to Payment
+      {% ui "Continue to Payment" %}
     </button>
   </div>
 
@@ -1955,7 +1955,7 @@ Pay the sewer only after the full production project is received
       <div class="project-head"
            data-project-select-area>
         <label class="project-select"
-               title="{% if row.can_pay %}Select this project for payment{% else %}{{ row.payment_lock_reason }}{% endif %}">
+               title="{% if row.can_pay %}{% ui "Select this project for payment" %}{% else %}{{ row.payment_lock_reason|ui }}{% endif %}">
           <input type="checkbox"
                  class="project-pay-check"
                  value="{{ row.project.id }}"
@@ -1977,10 +1977,10 @@ Pay the sewer only after the full production project is received
           </div>
 
           <div class="project-meta">
-            <span>Sewer: <strong>{{ row.payee_name }}</strong></span>
-            <span>{{ row.children|length }} colour batch{{ row.children|length|pluralize }}</span>
+            <span>{% ui "Sewer:" %} <strong>{{ row.payee_name }}</strong></span>
+            <span>{{ row.children|length }} {% ui "colour batch" %}{{ row.children|length|pluralize }}</span>
             {% if row.latest_received %}
-            <span>Last received:
+            <span>{% ui "Last received:" %}
               <strong>{{ row.latest_received|date:"d M Y" }}</strong>
             </span>
             {% endif %}
@@ -1989,13 +1989,13 @@ Pay the sewer only after the full production project is received
 
         <div class="project-status">
           {% if row.is_paid %}
-            <span class="status-pill status-paid">✓ Paid</span>
+            <span class="status-pill status-paid">{% ui "✓ Paid" %}</span>
           {% elif row.can_pay %}
-            <span class="status-pill status-ready">Ready to Pay</span>
+            <span class="status-pill status-ready">{% ui "Ready to Pay" %}</span>
           {% else %}
-            <span class="status-pill status-wait">Not Ready</span>
+            <span class="status-pill status-wait">{% ui "Not Ready" %}</span>
             <small class="lock-reason">
-              {{ row.payment_lock_reason }}
+              {{ row.payment_lock_reason|ui }}
             </small>
           {% endif %}
         </div>
@@ -2003,22 +2003,22 @@ Pay the sewer only after the full production project is received
 
       <div class="project-totals">
         <div class="project-total">
-          <span>Sent</span>
+          <span>{% ui "Sent" %}</span>
           <strong>{{ row.sent_total }}</strong>
         </div>
 
         <div class="project-total">
-          <span>Received</span>
+          <span>{% ui "Received" %}</span>
           <strong>{{ row.received_total }}</strong>
         </div>
 
         <div class="project-total">
-          <span>Remaining</span>
+          <span>{% ui "Remaining" %}</span>
           <strong>{{ row.remaining_total }}</strong>
         </div>
 
         <div class="project-total ready">
-          <span>Unpaid Cloth</span>
+          <span>{% ui "Unpaid Cloth" %}</span>
           <strong>{{ row.unpaid_good }}</strong>
         </div>
       </div>
@@ -2027,7 +2027,7 @@ Pay the sewer only after the full production project is received
               class="project-children-toggle"
               data-children-toggle>
         <span>
-          View {{ row.children|length }} sewing colour record{{ row.children|length|pluralize }}
+          {% ui "View" %} {{ row.children|length }} {% ui "sewing colour record" %}{{ row.children|length|pluralize }}
         </span>
         <span class="toggle-arrow">⌄</span>
       </button>
@@ -2036,15 +2036,15 @@ Pay the sewer only after the full production project is received
         <table class="child-table">
           <thead>
             <tr>
-              <th>Sewing No.</th>
-              <th>Colour</th>
-              <th>Date Sent</th>
-              <th>Date Received</th>
-              <th>Sewer</th>
-              <th>Sent</th>
-              <th>Received</th>
-              <th>Remaining</th>
-              <th>Payment</th>
+              <th>{% ui "Sewing No." %}</th>
+              <th>{% ui "Colour" %}</th>
+              <th>{% ui "Date Sent" %}</th>
+              <th>{% ui "Date Received" %}</th>
+              <th>{% ui "Sewer" %}</th>
+              <th>{% ui "Sent" %}</th>
+              <th>{% ui "Received" %}</th>
+              <th>{% ui "Remaining" %}</th>
+              <th>{% ui "Payment" %}</th>
             </tr>
           </thead>
           <tbody>
@@ -2072,13 +2072,13 @@ Pay the sewer only after the full production project is received
               <td>{{ child.remaining }}</td>
               <td>
                 {% if child.is_paid %}
-                  <span class="status-pill status-paid">Paid</span>
+                  <span class="status-pill status-paid">{% ui "Paid" %}</span>
                 {% elif child.has_unpaid %}
                   <span class="status-pill status-wait">
-                    Unpaid · {{ child.unpaid_good }} pcs
+                    {% ui "Unpaid ·" %} {{ child.unpaid_good }} {% ui "pcs" %}
                   </span>
                 {% else %}
-                  <span class="status-pill status-wait">Waiting</span>
+                  <span class="status-pill status-wait">{% ui "Waiting" %}</span>
                 {% endif %}
               </td>
             </tr>
@@ -2088,7 +2088,7 @@ Pay the sewer only after the full production project is received
       </div>
     </article>
     {% empty %}
-      <div class="empty">No sewing project found.</div>
+      <div class="empty">{% ui "No sewing project found." %}</div>
     {% endfor %}
   </div>
 
@@ -2099,8 +2099,8 @@ Pay the sewer only after the full production project is received
     <div class="modal-card">
       <div class="payment-modal-header">
         <div>
-          <h2>Pay Sewing Projects</h2>
-          <p>Check the selected projects, enter the cost per cloth, then confirm payment.</p>
+          <h2>{% ui "Pay Sewing Projects" %}</h2>
+          <p>{% ui "Check the selected projects, enter the cost per cloth, then confirm payment." %}</p>
         </div>
       </div>
 
@@ -2112,24 +2112,24 @@ Pay the sewer only after the full production project is received
 
         <div class="modal-summary">
           <div>
-            <span>Projects</span>
-            <strong id="modalProjectNo">0 selected</strong>
+            <span>{% ui "Projects" %}</span>
+            <strong id="modalProjectNo">{% ui "0 selected" %}</strong>
             <small id="modalProjectList">-</small>
           </div>
           <div>
-            <span>Sewer</span>
+            <span>{% ui "Sewer" %}</span>
             <strong id="modalPayee">-</strong>
           </div>
           <div>
-            <span>Received to Pay</span>
-            <strong><span id="modalQty">0</span> pcs</strong>
+            <span>{% ui "Received to Pay" %}</span>
+            <strong><span id="modalQty">0</span> {% ui "pcs" %}</strong>
           </div>
         </div>
 
         <div class="payment-entry-card">
         <div class="modal-form-grid">
           <div class="modal-field">
-            <label>Currency</label>
+            <label>{% ui "Currency" %}</label>
             <select name="payment_currency"
                     id="paymentCurrency">
               <option value="USD">USD ($)</option>
@@ -2138,16 +2138,16 @@ Pay the sewer only after the full production project is received
           </div>
 
           <div class="modal-field">
-            <label id="pricePerClothLabel">Price per cloth (USD)</label>
+            <label id="pricePerClothLabel">{% ui "Price per cloth (USD)" %}</label>
             {{ payment_form.price_per_piece }}
             <small class="currency-help"
                    id="currencyHelp">
-              Saved in USD
+              {% ui "Saved in USD" %}
             </small>
           </div>
 
           <div class="modal-field full">
-            <label>Payment date</label>
+            <label>{% ui "Payment date" %}</label>
             {{ payment_form.payment_date }}
           </div>
 
@@ -2155,14 +2155,14 @@ Pay the sewer only after the full production project is received
             <button type="button"
                     class="additional-cost-toggle"
                     id="toggleAdditionalCost">
-              <span>＋ Add Additional Cost</span>
-              <small>Optional transport, rush fee, or other sewing cost</small>
+              <span>{% ui "＋ Add Additional Cost" %}</span>
+              <small>{% ui "Optional transport, rush fee, or other sewing cost" %}</small>
             </button>
 
             <div class="additional-cost-field"
                  id="additionalCostField"
                  hidden>
-              <label>Additional cost</label>
+              <label>{% ui "Additional cost" %}</label>
               <input type="number"
                      name="additional_cost"
                      id="additionalCostInput"
@@ -2174,7 +2174,7 @@ Pay the sewer only after the full production project is received
           </div>
 
           <div class="modal-field full">
-            <label>Note</label>
+            <label>{% ui "Note" %}</label>
             {{ payment_form.note }}
           </div>
         </div>
@@ -2184,14 +2184,14 @@ Pay the sewer only after the full production project is received
         <div class="simple-payment-equation">
           <div class="equation-part quantity-part">
             <strong id="equationQty">0</strong>
-            <span>pcs</span>
+            <span>{% ui "pcs" %}</span>
           </div>
 
           <div class="equation-symbol">×</div>
 
           <div class="equation-part">
             <strong id="equationPrice">$0.00</strong>
-            <span>per cloth</span>
+            <span>{% ui "per cloth" %}</span>
           </div>
 
           <div class="equation-symbol"
@@ -2202,7 +2202,7 @@ Pay the sewer only after the full production project is received
                id="equationAdditionalWrap"
                hidden>
             <strong id="equationAdditional">$0.00</strong>
-            <span>additional cost</span>
+            <span>{% ui "additional cost" %}</span>
           </div>
 
           <div class="equation-symbol">=</div>
@@ -2212,7 +2212,7 @@ Pay the sewer only after the full production project is received
               <span id="paymentTotalCurrency">$</span>
               <span id="paymentTotal">0.00</span>
             </strong>
-            <span>Total Payment</span>
+            <span>{% ui "Total Payment" %}</span>
           </div>
         </div>
 
@@ -2224,12 +2224,12 @@ Pay the sewer only after the full production project is received
           <button type="button"
                   class="btn-light"
                   id="closePaymentModal">
-            Cancel
+            {% ui "Cancel" %}
           </button>
           <button type="submit"
                   class="btn-primary"
                   id="confirmProjectPayment">
-            Confirm Paid
+            {% ui "Confirm Paid" %}
           </button>
         </div>
       </form>
@@ -2325,11 +2325,11 @@ Pay the sewer only after the full production project is received
 
     if(!selected.length){
       if(selectedText) selectedText.textContent = '0 projects';
-      if(selectedProjectListText) selectedProjectListText.textContent = 'No project selected';
+      if(selectedProjectListText) selectedProjectListText.textContent = '{% ui_js "No project selected" %}';
       if(selectedClothTotal) selectedClothTotal.textContent = '0 pcs';
       if(selectedSub){
         selectedSub.textContent =
-          'Select completed projects for the same sewer.';
+          '{% ui_js "Select completed projects for the same sewer." %}';
       }
       if(openButton) openButton.disabled = true;
       return;
@@ -2352,7 +2352,7 @@ Pay the sewer only after the full production project is received
     }
 
     if(selectedSub){
-      selectedSub.textContent = 'Sewer: ' + payee;
+      selectedSub.textContent = '{% ui_js "Sewer:" %} ' + payee;
     }
 
     if(openButton) openButton.disabled = false;
@@ -2427,7 +2427,7 @@ Pay the sewer only after the full production project is received
     if(currencyHelp){
       currencyHelp.textContent = currency === 'KHR'
         ? '1 USD = 4,000 KHR · Saved automatically in USD'
-        : 'Saved in USD';
+        : '{% ui_js "Saved in USD" %}';
     }
 
     if(paymentTotalCurrency){
@@ -2632,9 +2632,9 @@ Pay the sewer only after the full production project is received
     if(!projectCards.length) return;
 
     const definitions = [
-      {key:'ready',label:'Ready to Pay'},
-      {key:'waiting',label:'Not Ready'},
-      {key:'paid',label:'Paid'}
+      {key:'ready',label:'{% ui_js "Ready to Pay" %}'},
+      {key:'waiting',label:'{% ui_js "Not Ready" %}'},
+      {key:'paid',label:'{% ui_js "Paid" %}'}
     ];
 
     const fragment = document.createDocumentFragment();

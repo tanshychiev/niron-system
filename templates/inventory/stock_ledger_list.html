@@ -4,54 +4,53 @@
 <div class="ledger-page">
   <div class="ledger-head">
     <div>
-      <h1>Stock History</h1>
+      <h1>{% ui "Stock History" %}</h1>
       <p>
-        Track every stock movement, including automatic stock additions from Production / Sewing Returns, by date, reference, staff, and remark.
-        Use “From Last Correct” after stock has been counted correctly.
+        {% ui "Track every stock movement, including automatic stock additions from Production / Sewing Returns, by date, reference, staff, and remark. Use “From Last Correct” after stock has been counted correctly." %}
       </p>
     </div>
 
     <div class="head-actions">
-      <a href="{% url 'inventory_list' %}" class="btn-light">← Inventory List</a>
-      <a href="{% url 'inventory_material_history' %}" class="btn-light">Fabric &amp; Borib History / Costs</a>
+      <a href="{% url 'inventory_list' %}" class="btn-light">{% ui "← Inventory List" %}</a>
+      <a href="{% url 'inventory_material_history' %}" class="btn-light">{% ui "Fabric & Borib History / Costs" %}</a>
     </div>
   </div>
 
   {% if variant_summary %}
-    <section class="inventory-reconcile" aria-label="Current available stock for selected variant">
+    <section class="inventory-reconcile" aria-label="{% ui "Current available stock for selected variant" %}">
       <div class="reconcile-main">
-        <span class="reconcile-kicker">Current stock — ALL batches combined</span>
-        <strong class="reconcile-total">{{ variant_summary.net|floatformat:"-2" }} <small>pcs</small></strong>
-        <span class="reconcile-caption">This is the same net stock calculation used by Inventory List.</span>
+        <span class="reconcile-kicker">{% ui "Current stock — ALL batches combined" %}</span>
+        <strong class="reconcile-total">{{ variant_summary.net|floatformat:"-2" }} <small>{% ui "pcs" %}</small></strong>
+        <span class="reconcile-caption">{% ui "This is the same net stock calculation used by Inventory List." %}</span>
       </div>
       <div class="reconcile-breakdown">
-        <div><span>Other / positive batches</span><strong>+{{ variant_summary.positive|floatformat:"-2" }}</strong></div>
-        <div><span>Shortage / negative batches</span><strong>{{ variant_summary.shortage|floatformat:"-2" }}</strong></div>
-        <div class="reconcile-net"><span>Net available</span><strong>{{ variant_summary.net|floatformat:"-2" }}</strong></div>
+        <div><span>{% ui "Other / positive batches" %}</span><strong>+{{ variant_summary.positive|floatformat:"-2" }}</strong></div>
+        <div><span>{% ui "Shortage / negative batches" %}</span><strong>{{ variant_summary.shortage|floatformat:"-2" }}</strong></div>
+        <div class="reconcile-net"><span>{% ui "Net available" %}</span><strong>{{ variant_summary.net|floatformat:"-2" }}</strong></div>
       </div>
-      <p class="reconcile-explain"><strong>Why History “After” can differ:</strong> Each row's Before / After is the balance of <em>only that row's stock batch</em>. Inventory List combines all active batches for the same item, color and size, including shortage batches. The History rows are transaction snapshots, not a live total. Review negative shortage quantities before making any physical count correction.</p>
+      <p class="reconcile-explain"><strong>{% ui "Why History “After” can differ:" %}</strong> {% ui "Each row's Before / After is the balance of" %} <em>{% ui "only that row's stock batch" %}</em>{% ui ". Inventory List combines all active batches for the same item, color and size, including shortage batches. The History rows are transaction snapshots, not a live total. Review negative shortage quantities before making any physical count correction." %}</p>
     </section>
   {% endif %}
 
   {% if batch_item %}
     <div class="variant-box">
       <div>
-        <div class="variant-label">Selected Stock Row</div>
+        <div class="variant-label">{% ui "Selected Stock Row" %}</div>
         <h2>
           {{ batch_item.item.name }}
           {% if batch_item.color %}/ {{ batch_item.color.name }}{% endif %}
           {% if batch_item.size %}/ {{ batch_item.size.name }}{% endif %}
         </h2>
-        <p>Batch: {{ batch_item.batch.batch_no }} · Current Qty: {{ batch_item.qty_remaining|floatformat:0 }}</p>
+        <p>{% ui "Batch:" %} {{ batch_item.batch.batch_no }} {% ui "· Current Qty:" %} {{ batch_item.qty_remaining|floatformat:0 }}</p>
       </div>
 
       <div class="variant-actions">
-        <a href="{% url 'correct_stock_count' batch_item.id %}" class="btn-dark">✓ Correct Count</a>
+        <a href="{% url 'correct_stock_count' batch_item.id %}" class="btn-dark">{% ui "✓ Correct Count" %}</a>
 
         {% if only_correct_forward %}
-          <a href="{% url 'stock_ledger_by_batch_item' batch_item.id %}" class="btn-light">Show All</a>
+          <a href="{% url 'stock_ledger_by_batch_item' batch_item.id %}" class="btn-light">{% ui "Show All" %}</a>
         {% else %}
-          <a href="{% url 'stock_ledger_by_batch_item' batch_item.id %}?from_correct=1" class="btn-light">From Last Correct</a>
+          <a href="{% url 'stock_ledger_by_batch_item' batch_item.id %}?from_correct=1" class="btn-light">{% ui "From Last Correct" %}</a>
         {% endif %}
       </div>
     </div>
@@ -59,14 +58,14 @@
 
   {% if last_correct %}
     <div class="correct-alert">
-      <strong>Last Correct Checkpoint:</strong>
+      <strong>{% ui "Last Correct Checkpoint:" %}</strong>
       {{ last_correct.created_at|date:"d/m/Y H:i" }}
-      · Qty {{ last_correct.qty_after|floatformat:0 }}
+      {% ui "· Qty" %} {{ last_correct.qty_after|floatformat:0 }}
       · {{ last_correct.correct_remark|default:last_correct.remark }}
     </div>
   {% elif only_correct_forward %}
     <div class="warning-alert">
-      No correct checkpoint found yet. Please use Correct Count first.
+      {% ui "No correct checkpoint found yet. Please use Correct Count first." %}
     </div>
   {% endif %}
 
@@ -74,34 +73,34 @@
     <form method="get" class="filter-card">
       <div class="filter-grid">
         <div>
-          <label>Search Invoice / Batch / Remark</label>
-          <input type="text" name="q" value="{{ keyword|default:'' }}" placeholder="Order, PROD-RET-..., stock batch, remark">
+          <label>{% ui "Search Invoice / Batch / Remark" %}</label>
+          <input type="text" name="q" value="{{ keyword|default:'' }}" placeholder="{% ui "Order, PROD-RET-..., stock batch, remark" %}">
         </div>
 
         <div>
-          <label>Movement</label>
+          <label>{% ui "Movement" %}</label>
           <select name="movement_type">
-            <option value="">All</option>
+            <option value="">{% ui "All" %}</option>
             {% for value,label in movement_choices %}
-              <option value="{{ value }}" {% if movement_type == value %}selected{% endif %}>{{ label }}</option>
+              <option value="{{ value }}" {% if movement_type == value %}selected{% endif %}>{{ label|ui }}</option>
             {% endfor %}
           </select>
         </div>
 
         <div>
-          <label>Date From</label>
+          <label>{% ui "Date From" %}</label>
           <input type="date" name="date_from" value="{{ date_from|default:'' }}">
         </div>
 
         <div>
-          <label>Date To</label>
+          <label>{% ui "Date To" %}</label>
           <input type="date" name="date_to" value="{{ date_to|default:'' }}">
         </div>
 
         <div>
-          <label>Item</label>
+          <label>{% ui "Item" %}</label>
           <select name="item">
-            <option value="">All Items</option>
+            <option value="">{% ui "All Items" %}</option>
             {% for item in items %}
               <option value="{{ item.id }}" {% if selected_item_id|stringformat:"s" == item.id|stringformat:"s" %}selected{% endif %}>
                 {{ item.code }} - {{ item.name }}
@@ -111,9 +110,9 @@
         </div>
 
         <div>
-          <label>Color</label>
+          <label>{% ui "Color" %}</label>
           <select name="color">
-            <option value="">All Colors</option>
+            <option value="">{% ui "All Colors" %}</option>
             {% for color in colors %}
               <option value="{{ color.id }}" {% if selected_color_id|stringformat:"s" == color.id|stringformat:"s" %}selected{% endif %}>
                 {{ color.name }}
@@ -123,9 +122,9 @@
         </div>
 
         <div>
-          <label>Size</label>
+          <label>{% ui "Size" %}</label>
           <select name="size">
-            <option value="">All Sizes</option>
+            <option value="">{% ui "All Sizes" %}</option>
             {% for size in sizes %}
               <option value="{{ size.id }}" {% if selected_size_id|stringformat:"s" == size.id|stringformat:"s" %}selected{% endif %}>
                 {{ size.name }}
@@ -137,22 +136,22 @@
         <div class="check-row">
           <label class="checkbox-label">
             <input type="checkbox" name="from_correct" value="1" {% if only_correct_forward %}checked{% endif %}>
-            From Last Correct
+            {% ui "From Last Correct" %}
           </label>
         </div>
       </div>
 
       <div class="filter-actions">
-        <button type="submit" class="btn-dark">Search</button>
-        <a href="{% url 'stock_ledger_list' %}" class="btn-light">Reset</a>
+        <button type="submit" class="btn-dark">{% ui "Search" %}</button>
+        <a href="{% url 'stock_ledger_list' %}" class="btn-light">{% ui "Reset" %}</a>
       </div>
     </form>
   {% endif %}
 
   {% if variant_summary %}
     <div class="history-table-note" role="note">
-      <span><strong>Current combined inventory: {{ variant_summary.net|floatformat:"-2" }} pcs.</strong> The “After (batch)” column below is <strong>not</strong> the total available inventory.</span>
-      <a href="{% url 'inventory_list' %}">Compare Inventory List</a>
+      <span><strong>{% ui "Current combined inventory:" %} {{ variant_summary.net|floatformat:"-2" }} {% ui "pcs." %}</strong> {% ui "The “After (batch)” column below is" %} <strong>{% ui "not" %}</strong> {% ui "the total available inventory." %}</span>
+      <a href="{% url 'inventory_list' %}">{% ui "Compare Inventory List" %}</a>
     </div>
   {% endif %}
   <div class="table-card">
@@ -160,18 +159,18 @@
       <table class="ledger-table">
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Item</th>
-            <th>Color</th>
-            <th>Size</th>
-            <th>Type</th>
-            <th>Invoice / Ref</th>
-            <th class="text-end" title="Balance of this stock batch before this transaction">Before (batch)</th>
-            <th class="text-end in-col">IN</th>
-            <th class="text-end out-col">OUT</th>
-            <th class="text-end" title="Balance of this stock batch after this transaction; not the combined inventory total">After (batch)</th>
-            <th>By</th>
-            <th>Remark</th>
+            <th>{% ui "Date" %}</th>
+            <th>{% ui "Item" %}</th>
+            <th>{% ui "Color" %}</th>
+            <th>{% ui "Size" %}</th>
+            <th>{% ui "Type" %}</th>
+            <th>{% ui "Invoice / Ref" %}</th>
+            <th class="text-end" title="{% ui "Balance of this stock batch before this transaction" %}">{% ui "Before (batch)" %}</th>
+            <th class="text-end in-col">{% ui "IN" %}</th>
+            <th class="text-end out-col">{% ui "OUT" %}</th>
+            <th class="text-end" title="{% ui "Balance of this stock batch after this transaction; not the combined inventory total" %}">{% ui "After (batch)" %}</th>
+            <th>{% ui "By" %}</th>
+            <th>{% ui "Remark" %}</th>
           </tr>
         </thead>
 
@@ -206,12 +205,12 @@
 
               <td>
                 {% if row.movement_type == "STOCK_IN" and row.batch_no|slice:":5" == "PROD-" %}
-                  <span class="type-pill type-{{ row.movement_type }}">Production / Sewing Return</span>
+                  <span class="type-pill type-{{ row.movement_type }}">{% ui "Production / Sewing Return" %}</span>
                 {% else %}
-                  <span class="type-pill type-{{ row.movement_type }}">{{ row.get_movement_type_display }}</span>
+                  <span class="type-pill type-{{ row.movement_type }}">{{ row.get_movement_type_display|ui }}</span>
                 {% endif %}
                 {% if row.is_correct_checkpoint %}
-                  <div class="correct-mini">Checkpoint</div>
+                  <div class="correct-mini">{% ui "Checkpoint" %}</div>
                 {% endif %}
               </td>
 
@@ -227,9 +226,9 @@
                 {% endif %}
 
                 {% if row.batch_no %}
-                  <div class="muted">Batch: {{ row.batch_no }}</div>
+                  <div class="muted">{% ui "Batch:" %} {{ row.batch_no }}</div>
                   {% if row.movement_type == "STOCK_IN" and row.batch_no|slice:":5" == "PROD-" %}
-                    <div class="muted">Automatically received from Production</div>
+                    <div class="muted">{% ui "Automatically received from Production" %}</div>
                   {% endif %}
                 {% endif %}
               </td>
@@ -252,26 +251,26 @@
                 {% endif %}
               </td>
 
-              <td class="text-end after-col" title="Batch {{ row.batch_no }} only — not all batches">{{ row.qty_after|floatformat:2 }}<div class="muted">batch only</div></td>
+              <td class="text-end after-col" title="Batch {{ row.batch_no }} only — not all batches">{{ row.qty_after|floatformat:2 }}<div class="muted">{% ui "batch only" %}</div></td>
 
               <td>
                 {% if row.created_by %}
                   {{ row.created_by.username }}
                 {% else %}
-                  System
+                  {% ui "System" %}
                 {% endif %}
               </td>
 
               <td>
                 {{ row.remark|default:"-" }}
                 {% if row.correct_remark %}
-                  <div class="muted">Correct: {{ row.correct_remark }}</div>
+                  <div class="muted">{% ui "Correct:" %} {{ row.correct_remark }}</div>
                 {% endif %}
               </td>
             </tr>
           {% empty %}
             <tr>
-              <td colspan="12" class="empty-td">No ledger record found.</td>
+              <td colspan="12" class="empty-td">{% ui "No ledger record found." %}</td>
             </tr>
           {% endfor %}
         </tbody>

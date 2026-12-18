@@ -1,22 +1,22 @@
 {% extends "base.html" %}
 
-{% block page_title %}Adjust Stock{% endblock %}
-{% block page_subtitle %}Create stock correction record{% endblock %}
+{% block page_title %}{% ui "Adjust Stock" %}{% endblock %}
+{% block page_subtitle %}{% ui "Create stock correction record" %}{% endblock %}
 
 {% block content %}
 <div class="grid-2">
   <div class="info-card">
-    <h3 class="card-title">Stock Row</h3>
-    <p><strong>Batch:</strong> {{ batch_item.batch.batch_no }}</p>
-    <p><strong>Item:</strong> {{ batch_item.item.name }}</p>
-    <p><strong>Color:</strong> {{ batch_item.color.name|default:"-" }}</p>
-    <p><strong>Size:</strong> {{ batch_item.size.name|default:"-" }}</p>
-    <p><strong>Qty Received:</strong> {{ batch_item.qty_received }}</p>
-    <p><strong>Qty Remaining:</strong> {{ batch_item.qty_remaining }}</p>
+    <h3 class="card-title">{% ui "Stock Row" %}</h3>
+    <p><strong>{% ui "Batch:" %}</strong> {{ batch_item.batch.batch_no }}</p>
+    <p><strong>{% ui "Item:" %}</strong> {{ batch_item.item.name }}</p>
+    <p><strong>{% ui "Color:" %}</strong> {{ batch_item.color.name|default:"-" }}</p>
+    <p><strong>{% ui "Size:" %}</strong> {{ batch_item.size.name|default:"-" }}</p>
+    <p><strong>{% ui "Qty Received:" %}</strong> {{ batch_item.qty_received }}</p>
+    <p><strong>{% ui "Qty Remaining:" %}</strong> {{ batch_item.qty_remaining }}</p>
   </div>
 
   <div class="form-card">
-    <h3 class="card-title">Adjustment Form</h3>
+    <h3 class="card-title">{% ui "Adjustment Form" %}</h3>
 
     {% if form.errors %}
       <div class="alert alert-danger">{{ form.errors }}</div>
@@ -26,31 +26,31 @@
       {% csrf_token %}
 
       <div class="field">
-        <label>Adjustment Type</label>
+        <label>{% ui "Adjustment Type" %}</label>
         {{ form.adjustment_type }}
       </div>
 
       <div class="field">
-        <label>Qty</label>
+        <label>{% ui "Qty" %}</label>
         {{ form.qty }}
       </div>
 
       <div class="field">
-        <label>Stock Take Final Qty</label>
+        <label>{% ui "Stock Take Final Qty" %}</label>
         {{ form.stocktake_final_qty }}
         <small style="display:block;margin-top:6px;color:var(--muted);">
-          Use this only for stock take.
+          {% ui "Use this only for stock take." %}
         </small>
       </div>
 
       <div class="field">
-        <label>Reason</label>
+        <label>{% ui "Reason" %}</label>
         {{ form.reason }}
       </div>
 
       <div class="actions">
-        <button type="submit" class="btn-primary">Save Adjustment</button>
-        <a href="{% url 'inventory_batch_detail' batch_item.batch.id %}" class="btn-secondary">Cancel</a>
+        <button type="submit" class="btn-primary">{% ui "Save Adjustment" %}</button>
+        <a href="{% url 'inventory_batch_detail' batch_item.batch.id %}" class="btn-secondary">{% ui "Cancel" %}</a>
       </div>
     </form>
   </div>

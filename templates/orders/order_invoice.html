@@ -1,10 +1,11 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+{% get_current_language as niron_lang %}
+<html lang="{{ niron_lang }}">
 <head>
 <base href="{{ request.scheme }}://{{ request.get_host }}/">
 <meta charset="UTF-8">
-<title>Invoice {{ order.order_no }}</title>
+<title>{% ui "Invoice" %} {{ order.order_no }}</title>
 
 <style>
 @page {
@@ -348,9 +349,11 @@ html, body {
     }
 }
 </style>
+{% include 'language_styles.html' %}
 </head>
 
 <body>
+{% if not print_mode and request %}{% include 'language_switch.html' %}{% endif %}
 <div class="invoice-page">
 
     <!-- HEADER -->
@@ -363,12 +366,12 @@ html, body {
                     Niron
                 {% endif %}
             </div>
-            <div class="subtitle">Custom Printing Invoice</div>
-            <div class="subtitle"><strong>Address:</strong> House No. 741, Street K5, Tuol Sangke I, Russey Keo, Phnom Penh, Cambodia.</div>
+            <div class="subtitle">{% ui "Custom Printing Invoice" %}</div>
+            <div class="subtitle"><strong>{% ui "Address:" %}</strong> {% ui "House No. 741, Street K5, Tuol Sangke I, Russey Keo, Phnom Penh, Cambodia." %}</div>
         </div>
 
         <div class="invoice-title">
-            <h1>Invoice</h1>
+            <h1>{% ui "Invoice" %}</h1>
             <div class="invoice-no">{{ order.order_no }}</div>
         </div>
     </div>
@@ -376,18 +379,18 @@ html, body {
     <!-- CUSTOMER / ORDER INFO -->
     <div class="info-grid">
         <div class="info-box">
-            <div class="box-title">Customer</div>
-            <div class="info-line"><strong>Name:</strong> {{ order.customer_name|default:"-" }}</div>
-            <div class="info-line"><strong>Phone:</strong> {{ order.phone|default:"-" }}</div>
-            <div class="info-line"><strong>Location:</strong> {{ order.customer_location|default:"-" }}</div>
-            <div class="info-line"><strong>Remark:</strong> {{ order.remark|default:"-" }}</div>
+            <div class="box-title">{% ui "Customer" %}</div>
+            <div class="info-line"><strong>{% ui "Name:" %}</strong> {{ order.customer_name|default:"-" }}</div>
+            <div class="info-line"><strong>{% ui "Phone:" %}</strong> {{ order.phone|default:"-" }}</div>
+            <div class="info-line"><strong>{% ui "Location:" %}</strong> {{ order.customer_location|default:"-" }}</div>
+            <div class="info-line"><strong>{% ui "Remark:" %}</strong> {{ order.remark|default:"-" }}</div>
         </div>
 
         <div class="info-box">
-            <div class="box-title">Order Info</div>
-            <div class="info-line"><strong>Service Type:</strong> {{ order.get_service_type_display|default:"-" }}</div>
-            <div class="info-line"><strong>Deadline:</strong> {{ order.deadline|date:"Y-m-d"|default:"-" }}</div>
-            <div class="info-line"><strong>Created:</strong> {{ order.created_at|date:"Y-m-d" }}</div>
+            <div class="box-title">{% ui "Order Info" %}</div>
+            <div class="info-line"><strong>{% ui "Service Type:" %}</strong> {{ order.get_service_type_display|default:"-"|ui }}</div>
+            <div class="info-line"><strong>{% ui "Deadline:" %}</strong> {{ order.deadline|date:"Y-m-d"|default:"-" }}</div>
+            <div class="info-line"><strong>{% ui "Created:" %}</strong> {{ order.created_at|date:"Y-m-d" }}</div>
         </div>
     </div>
 
@@ -396,17 +399,17 @@ html, body {
     <div class="design-card">
         <div class="design-top-line">
             <div class="design-badge">{{ design.display_name }}</div>
-            <div class="service-pill">Service: {{ order.get_service_type_display }}</div>
+            <div class="service-pill">{% ui "Service:" %} {{ order.get_service_type_display|ui }}</div>
         </div>
 
         <div class="design-content">
             <div class="design-img-wrap">
                 {% for file in design.files.all %}
                     {% if forloop.first %}
-                        <img src="{{ file.image.url }}" alt="Design Image">
+                        <img src="{{ file.image.url }}" alt="{% ui "Design Image" %}">
                     {% endif %}
                 {% empty %}
-                    <div class="no-image">No design image</div>
+                    <div class="no-image">{% ui "No design image" %}</div>
                 {% endfor %}
             </div>
 
@@ -414,39 +417,39 @@ html, body {
                 <thead>
                     {% if order.service_type == "FILM_ONLY" %}
                     <tr>
-                        <th>Description</th>
-                        <th>Film Item</th>
-                        <th class="text-center">Film Meter</th>
-                        <th class="text-right">Unit Price</th>
-                        <th class="text-right">Total</th>
+                        <th>{% ui "Description" %}</th>
+                        <th>{% ui "Film Item" %}</th>
+                        <th class="text-center">{% ui "Film Meter" %}</th>
+                        <th class="text-right">{% ui "Unit Price" %}</th>
+                        <th class="text-right">{% ui "Total" %}</th>
                     </tr>
 
                     {% elif order.service_type == "PRINT_HEATPRESS" %}
                     <tr>
-                        <th>Description</th>
-                        <th class="text-center">Qty</th>
-                        <th class="text-right">Unit Price</th>
-                        <th class="text-right">Total</th>
+                        <th>{% ui "Description" %}</th>
+                        <th class="text-center">{% ui "Qty" %}</th>
+                        <th class="text-right">{% ui "Unit Price" %}</th>
+                        <th class="text-right">{% ui "Total" %}</th>
                     </tr>
 
                     {% elif order.service_type == "RETAIL" %}
                     <tr>
-                        <th>Item / Material</th>
-                        <th>Color</th>
-                        <th>Size</th>
-                        <th class="text-center">Qty</th>
-                        <th class="text-right">Unit Price</th>
-                        <th class="text-right">Total</th>
+                        <th>{% ui "Item / Material" %}</th>
+                        <th>{% ui "Color" %}</th>
+                        <th>{% ui "Size" %}</th>
+                        <th class="text-center">{% ui "Qty" %}</th>
+                        <th class="text-right">{% ui "Unit Price" %}</th>
+                        <th class="text-right">{% ui "Total" %}</th>
                     </tr>
 
                     {% else %}
                     <tr>
-                        <th>Shirt Item</th>
-                        <th>Color</th>
-                        <th>Size</th>
-                        <th class="text-center">Qty</th>
-                        <th class="text-right">Unit Price</th>
-                        <th class="text-right">Total</th>
+                        <th>{% ui "Shirt Item" %}</th>
+                        <th>{% ui "Color" %}</th>
+                        <th>{% ui "Size" %}</th>
+                        <th class="text-center">{% ui "Qty" %}</th>
+                        <th class="text-right">{% ui "Unit Price" %}</th>
+                        <th class="text-right">{% ui "Total" %}</th>
                     </tr>
                     {% endif %}
                 </thead>
@@ -511,11 +514,11 @@ html, body {
                     {% empty %}
                     <tr>
                         {% if order.service_type == "FILM_ONLY" %}
-                            <td colspan="5">No items in this design.</td>
+                            <td colspan="5">{% ui "No items in this design." %}</td>
                         {% elif order.service_type == "PRINT_HEATPRESS" %}
-                            <td colspan="4">No items in this design.</td>
+                            <td colspan="4">{% ui "No items in this design." %}</td>
                         {% else %}
-                            <td colspan="6">No items in this design.</td>
+                            <td colspan="6">{% ui "No items in this design." %}</td>
                         {% endif %}
                     </tr>
                     {% endfor %}
@@ -528,48 +531,48 @@ html, body {
     <!-- NOTES LEFT / PAYMENT TOTALS RIGHT -->
     <div class="bottom-section">
         <div class="invoice-note">
-            <strong>Note</strong>
+            <strong>{% ui "Note" %}</strong>
             <ul>
-                <li>This quotation is valid for 7 days from the date of issue. Please note that prices may vary for future orders.</li>
-                <li>Printing color and quality may vary ±8–10%.</li>
-                <li>All project information has been confirmed by the customer before payment.</li>
-                <li>No refunds after payment confirmation.</li>
+                <li>{% ui "This quotation is valid for 7 days from the date of issue. Please note that prices may vary for future orders." %}</li>
+                <li>{% ui "Printing color and quality may vary ±8–10%." %}</li>
+                <li>{% ui "All project information has been confirmed by the customer before payment." %}</li>
+                <li>{% ui "No refunds after payment confirmation." %}</li>
             </ul>
         </div>
 
         <!-- SUMMARY -->
         <div class="summary">
             <div class="summary-row">
-                <span>Subtotal</span>
+                <span>{% ui "Subtotal" %}</span>
                 <span>${{ order.items_subtotal|floatformat:2 }}</span>
             </div>
             <div class="summary-row">
-                <span>Delivery Fee</span>
+                <span>{% ui "Delivery Fee" %}</span>
                 <span>${{ order.shipping_fee|floatformat:2 }}</span>
             </div>
             {% if order.discount_amount %}
             <div class="summary-row">
-                <span>Discount</span>
+                <span>{% ui "Discount" %}</span>
                 <span>-${{ order.discount_amount|floatformat:2 }}</span>
             </div>
             {% endif %}
             <div class="summary-row">
-                <span>Total</span>
+                <span>{% ui "Total" %}</span>
                 <span>${{ order.total_amount|floatformat:2 }}</span>
             </div>
 
             <div class="summary-row">
-                <span>Deposit</span>
+                <span>{% ui "Deposit" %}</span>
                 <span>${{ order.deposit_amount|floatformat:2 }}</span>
             </div>
 
             <div class="summary-row">
-                <span>Paid</span>
+                <span>{% ui "Paid" %}</span>
                 <span>${{ order.paid_amount|floatformat:2 }}</span>
             </div>
 
             <div class="balance-row">
-                <span>Balance</span>
+                <span>{% ui "Balance" %}</span>
                 <span>${{ order.balance_amount|floatformat:2 }}</span>
             </div>
         </div>
@@ -582,11 +585,11 @@ html, body {
 
                 <!-- SELLER SIGNATURE -->
                 <div class="sign-block">
-                    <div class="sign-label">Seller Signature:</div>
+                    <div class="sign-label">{% ui "Seller Signature:" %}</div>
 
                     <div class="signature-img-wrap">
                         {% if signature_url %}
-                            <img src="{{ signature_url }}" class="signature-img" alt="Seller Signature">
+                            <img src="{{ signature_url }}" class="signature-img" alt="{% ui "Seller Signature" %}">
                         {% endif %}
                     </div>
 
@@ -594,7 +597,7 @@ html, body {
 
                     <div class="issue-info">
                         <div>
-                            <strong>Issue by:</strong>
+                            <strong>{% ui "Issue by:" %}</strong>
                             {% if printed_by %}
                                 {% if printed_by.get_full_name %}
                                     {{ printed_by.get_full_name }}
@@ -611,21 +614,21 @@ html, body {
                                 -
                             {% endif %}
                         </div>
-                        <div><strong>Date:</strong> {% now "Y-m-d" %}</div>
+                        <div><strong>{% ui "Date:" %}</strong> {% now "Y-m-d" %}</div>
                     </div>
                 </div>
 
                 <!-- CUSTOMER SIGNATURE -->
                 <div class="sign-block">
-                    <div class="sign-label">Customer Signature:</div>
+                    <div class="sign-label">{% ui "Customer Signature:" %}</div>
 
                     <div class="customer-blank-space"></div>
 
                     <div class="sign-line"></div>
 
                     <div class="issue-info blank-info">
-                        <div><strong>Issue by:</strong> -</div>
-                        <div><strong>Date:</strong> -</div>
+                        <div><strong>{% ui "Issue by:" %}</strong> -</div>
+                        <div><strong>{% ui "Date:" %}</strong> -</div>
                     </div>
                 </div>
 

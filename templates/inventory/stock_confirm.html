@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 
-{% block title %}Stock Count | Niron{% endblock %}
-{% block page_title %}Stock Count{% endblock %}
+{% block title %}{% ui "Stock Count | Niron" %}{% endblock %}
+{% block page_title %}{% ui "Stock Count" %}{% endblock %}
 {% block page_subtitle %}
-Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty when system stock is wrong.
+{% ui "Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty when system stock is wrong." %}
 {% endblock %}
 
 {% block content %}
@@ -11,34 +11,34 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
 <div class="result-report {% if last_report.wrong %}has-wrong{% endif %}">
   <div class="report-title">
     <div>
-      <span class="report-kicker">Latest Stock Count Report</span>
-      <h3>{{ last_report.total }} type{{ last_report.total|pluralize }} confirmed</h3>
+      <span class="report-kicker">{% ui "Latest Stock Count Report" %}</span>
+      <h3>{{ last_report.total }} {% ui "type" %}{{ last_report.total|pluralize }} {% ui "confirmed" %}</h3>
     </div>
 
     <div class="report-links">
-      <a href="{% url 'stock_summary_report' %}" class="btn-light">View Count Report</a>
-      <a href="{% url 'stock_history' %}" class="btn-light">Count History</a>
+      <a href="{% url 'stock_summary_report' %}" class="btn-light">{% ui "View Count Report" %}</a>
+      <a href="{% url 'stock_history' %}" class="btn-light">{% ui "Count History" %}</a>
     </div>
   </div>
 
   <div class="report-counts">
     <div class="report-count total-count">
-      <span>Total Confirmed</span>
+      <span>{% ui "Total Confirmed" %}</span>
       <strong>{{ last_report.total }}</strong>
     </div>
     <div class="report-count correct-count">
-      <span>Correct</span>
+      <span>{% ui "Correct" %}</span>
       <strong>{{ last_report.correct }}</strong>
     </div>
     <div class="report-count wrong-count">
-      <span>Updated / Wrong</span>
+      <span>{% ui "Updated / Wrong" %}</span>
       <strong>{{ last_report.wrong }}</strong>
     </div>
   </div>
 
   {% if last_report.wrong_rows %}
   <div class="wrong-list">
-    <div class="wrong-list-title">Updated quantities</div>
+    <div class="wrong-list-title">{% ui "Updated quantities" %}</div>
     {% for wrong in last_report.wrong_rows %}
     <div class="wrong-line">
       <strong>{{ wrong.label }}</strong>
@@ -47,7 +47,7 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
     {% endfor %}
 
     {% if last_report.wrong_more_count %}
-    <div class="wrong-more">+ {{ last_report.wrong_more_count }} more wrong item(s)</div>
+    <div class="wrong-more">+ {{ last_report.wrong_more_count }} {% ui "more wrong item(s)" %}</div>
     {% endif %}
   </div>
   {% endif %}
@@ -60,21 +60,21 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
 
   <div class="confirm-toolbar">
     <div class="summary-pills">
-      <span><strong>{{ product_count }}</strong> products</span>
-      <span><strong>{{ shirt_count }}</strong> cloth sizes</span>
-      <span><strong>{{ material_count }}</strong> materials</span>
-      <span><strong>{{ fabric_count|default:0 }}</strong> fabrics</span>
+      <span><strong>{{ product_count }}</strong> {% ui "products" %}</span>
+      <span><strong>{{ shirt_count }}</strong> {% ui "cloth sizes" %}</span>
+      <span><strong>{{ material_count }}</strong> {% ui "materials" %}</span>
+      <span><strong>{{ fabric_count|default:0 }}</strong> {% ui "fabrics" %}</span>
     </div>
 
     <div class="toolbar-actions">
       <label class="select-all-control" for="select-all-rows">
         <input type="checkbox" id="select-all-rows">
         <span class="mini-check">✓</span>
-        <span>Select Visible</span>
+        <span>{% ui "Select Visible" %}</span>
       </label>
 
-      <a href="{% url 'stock_summary_report' %}" class="btn-light">Count Report</a>
-      <a href="{% url 'stock_history' %}" class="btn-light">Count History</a>
+      <a href="{% url 'stock_summary_report' %}" class="btn-light">{% ui "Count Report" %}</a>
+      <a href="{% url 'stock_history' %}" class="btn-light">{% ui "Count History" %}</a>
 
       <button
         type="submit"
@@ -82,40 +82,40 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
         id="confirm-selected-button"
         disabled
       >
-        Review & Confirm Selected
+        {% ui "Review & Confirm Selected" %}
       </button>
     </div>
     <div class="stock-tools">
-      <input id="stock-search" type="search" placeholder="Search product, code, color, size..." aria-label="Search stock">
-      <select id="stock-filter" data-native-select aria-label="Filter stock">
-        <option value="all">All stock</option><option value="positive">In stock</option>
-        <option value="zero">All zero</option><option value="negative">Negative stock</option>
-        <option value="nonzero">Hide all-zero products</option>
+      <input id="stock-search" type="search" placeholder="{% ui "Search product, code, color, size..." %}" aria-label="{% ui "Search stock" %}">
+      <select id="stock-filter" data-native-select aria-label="{% ui "Filter stock" %}">
+        <option value="all">{% ui "All stock" %}</option><option value="positive">{% ui "In stock" %}</option>
+        <option value="zero">{% ui "All zero" %}</option><option value="negative">{% ui "Negative stock" %}</option>
+        <option value="nonzero">{% ui "Hide all-zero products" %}</option>
       </select>
-      <select id="stock-sort" data-native-select aria-label="Sort stock">
-        <option value="original">Original order</option><option value="zero-last">All-zero products last</option>
-        <option value="asc">Quantity: low to high</option><option value="desc">Quantity: high to low</option>
+      <select id="stock-sort" data-native-select aria-label="{% ui "Sort stock" %}">
+        <option value="original">{% ui "Original order" %}</option><option value="zero-last">{% ui "All-zero products last" %}</option>
+        <option value="asc">{% ui "Quantity: low to high" %}</option><option value="desc">{% ui "Quantity: high to low" %}</option>
       </select>
-      <select id="stock-print-scope" data-native-select aria-label="Print scope">
-        <option value="visible">Print filtered stock</option><option value="all">Print all stock</option>
-        <option value="selected">Print selected stock</option>
+      <select id="stock-print-scope" data-native-select aria-label="{% ui "Print scope" %}">
+        <option value="visible">{% ui "Print filtered stock" %}</option><option value="all">{% ui "Print all stock" %}</option>
+        <option value="selected">{% ui "Print selected stock" %}</option>
       </select>
-      <button type="button" class="btn-light" id="stock-print">Print PDF</button>
+      <button type="button" class="btn-light" id="stock-print">{% ui "Print PDF" %}</button>
       <span id="stock-visible-count" aria-live="polite"></span>
       <span id="stock-restore-status" role="status" hidden></span>
     </div>
   </div>
 
   <div class="confirm-help">
-    <span><strong>Correct:</strong> leave Real Qty unchanged, then tick the size.</span>
-    <span><strong>Wrong:</strong> enter the real quantity, then tick the size.</span>
-    <span><strong>Fabric:</strong> confirm full rolls and partial fabric separately.</span>
+    <span><strong>{% ui "Correct:" %}</strong> {% ui "leave Real Qty unchanged, then tick the size." %}</span>
+    <span><strong>{% ui "Wrong:" %}</strong> {% ui "enter the real quantity, then tick the size." %}</span>
+    <span><strong>{% ui "Fabric:" %}</strong> {% ui "confirm full rolls and partial fabric separately." %}</span>
   </div>
 
   <div class="section-heading">
     <div>
-      <h2>Cloth Stock</h2>
-      <p>Tick the whole product, or tick only S, M, L and leave XL unticked for later.</p>
+      <h2>{% ui "Cloth Stock" %}</h2>
+      <p>{% ui "Tick the whole product, or tick only S, M, L and leave XL unticked for later." %}</p>
     </div>
   </div>
 
@@ -150,7 +150,7 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
 
       <div class="group-title">
         <h2>{{ group.item_name }}</h2>
-        <p>{{ group.item_code }} · {{ group.style_label }}</p>
+        <p>{{ group.item_code }} · {{ group.style_label|ui }}</p>
       </div>
 
       <label class="group-select">
@@ -160,14 +160,14 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
           data-group="{{ group.group_field_key }}"
         >
         <span class="product-check-box">✓</span>
-        <span>Tick Visible Sizes</span>
+        <span>{% ui "Tick Visible Sizes" %}</span>
       </label>
     </div>
 
     <div class="stock-list">
       {% for row in group.rows %}
       <div class="stock-row" data-row="{{ row.field_key }}">
-        <label class="row-select" title="Tick this size">
+        <label class="row-select" title="{% ui "Tick this size" %}">
           <input
             type="checkbox"
             name="selected_keys"
@@ -181,22 +181,22 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
         </label>
 
         <div class="size-box">
-          <span>Size</span>
+          <span>{% ui "Size" %}</span>
           <strong>{{ row.size_name }}</strong>
         </div>
 
         <div class="qty-box">
-          <span>System Qty</span>
+          <span>{% ui "System Qty" %}</span>
           <strong>{{ row.current_qty|floatformat:"-2" }}</strong>
-          <small class="qty-state" data-state-for="{{ row.field_key }}">Not selected</small>
+          <small class="qty-state" data-state-for="{{ row.field_key }}">{% ui "Not selected" %}</small>
         </div>
 
         <div class="last-box">
-          <span>Last Confirmed</span>
+          <span>{% ui "Last Confirmed" %}</span>
           {% if row.last_confirmed_at %}
             <strong>{{ row.last_confirmed_at|date:"d M Y, H:i" }}</strong>
             <small>
-              by
+              {% ui "by" %}
               {% if row.last_confirmed_by %}
                 {{ row.last_confirmed_by.get_full_name|default:row.last_confirmed_by.username }}
               {% else %}
@@ -204,12 +204,12 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
               {% endif %}
             </small>
           {% else %}
-            <strong>Not confirmed yet</strong>
+            <strong>{% ui "Not confirmed yet" %}</strong>
           {% endif %}
         </div>
 
         <div class="real-box">
-          <label for="qty-{{ row.field_key }}">Real Qty</label>
+          <label for="qty-{{ row.field_key }}">{% ui "Real Qty" %}</label>
           <input
             id="qty-{{ row.field_key }}"
             type="number"
@@ -224,12 +224,12 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
         </div>
 
         <div class="note-box">
-          <label for="note-{{ row.field_key }}">Note</label>
+          <label for="note-{{ row.field_key }}">{% ui "Note" %}</label>
           <input
             id="note-{{ row.field_key }}"
             type="text"
             name="note_{{ row.field_key }}"
-            placeholder="Optional note"
+            placeholder="{% ui "Optional note" %}"
           >
         </div>
 
@@ -238,7 +238,7 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
     </div>
   </section>
   {% empty %}
-  <div class="empty-card">No active cloth stock was found.</div>
+  <div class="empty-card">{% ui "No active cloth stock was found." %}</div>
   {% endfor %}
 
 
@@ -246,8 +246,8 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
 
   <div class="section-heading fabric-heading">
     <div>
-      <h2>Fabric Stock</h2>
-      <p>Each fabric/color is one row. Full rolls are counted together; only incomplete rolls appear as children.</p>
+      <h2>{% ui "Fabric Stock" %}</h2>
+      <p>{% ui "Each fabric/color is one row. Full rolls are counted together; only incomplete rolls appear as children." %}</p>
     </div>
   </div>
 
@@ -258,19 +258,19 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
       <div class="fabric-card material-card fabric-parent-card" data-row="{{ group.field_key }}">
         <div class="material-top">
           <div class="material-picture fabric-picture">
-            <div class="fabric-placeholder">FABRIC</div>
+            <div class="fabric-placeholder">{% ui "FABRIC" %}</div>
           </div>
 
           <div class="material-title">
-            <span>Full Rolls</span>
+            <span>{% ui "Full Rolls" %}</span>
             <h3>{{ group.fabric_name }}</h3>
             <p>
               <span class="color-dot" style="background:{{ group.color_hex }}"></span>
-              {{ group.color_name }} · {{ group.full_roll_count }} complete roll{{ group.full_roll_count|pluralize }}
+              {{ group.color_name }} · {{ group.full_roll_count }} {% ui "complete roll" %}{{ group.full_roll_count|pluralize }}
             </p>
           </div>
 
-          <label class="row-select material-row-select" title="Tick this fabric roll group">
+          <label class="row-select material-row-select" title="{% ui "Tick this fabric roll group" %}">
             <input
               type="checkbox"
               name="selected_keys"
@@ -280,27 +280,27 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
               data-label="{{ group.fabric_name }} / {{ group.color_name }} / Full rolls" data-print-unit="rolls"
             >
             <span class="row-check-box">✓</span>
-            <span class="tick-label">Tick</span>
+            <span class="tick-label">{% ui "Tick" %}</span>
           </label>
         </div>
 
         <div class="material-metrics">
           <div class="material-system-box">
-            <span>System Roll Count</span>
+            <span>{% ui "System Roll Count" %}</span>
             <strong>{{ group.full_roll_count }}</strong>
-            <small class="qty-state" data-state-for="{{ group.field_key }}">Not selected</small>
+            <small class="qty-state" data-state-for="{{ group.field_key }}">{% ui "Not selected" %}</small>
           </div>
 
           <div>
-            <span>Physical Rows</span>
-            <strong>{{ group.full_roll_count }} full roll{{ group.full_roll_count|pluralize }}</strong>
-            <small>{% if group.partial_count %}+ {{ group.partial_count }} partial child{% endif %}</small>
+            <span>{% ui "Physical Rows" %}</span>
+            <strong>{{ group.full_roll_count }} {% ui "full roll" %}{{ group.full_roll_count|pluralize }}</strong>
+            <small>{% if group.partial_count %}+ {{ group.partial_count }} {% ui "partial child" %}{% endif %}</small>
           </div>
         </div>
 
         <div class="material-fields">
           <div>
-            <label for="fabric-group-qty-{{ group.field_key }}">Real Full Roll Count</label>
+            <label for="fabric-group-qty-{{ group.field_key }}">{% ui "Real Full Roll Count" %}</label>
             <input
               id="fabric-group-qty-{{ group.field_key }}"
               type="number"
@@ -316,12 +316,12 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
           </div>
 
           <div>
-            <label for="fabric-group-note-{{ group.field_key }}">Note</label>
+            <label for="fabric-group-note-{{ group.field_key }}">{% ui "Note" %}</label>
             <input
               id="fabric-group-note-{{ group.field_key }}"
               type="text"
               name="note_{{ group.field_key }}"
-              placeholder="Optional note for this roll count"
+              placeholder="{% ui "Optional note for this roll count" %}"
             >
           </div>
         </div>
@@ -331,8 +331,8 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
       {% if group.partial_rows %}
       <div class="partial-children">
         <div class="partial-children-title">
-          <strong>Incomplete Roll{{ group.partial_count|pluralize }}</strong>
-          <span>{{ group.partial_count }} child row{{ group.partial_count|pluralize }}</span>
+          <strong>{% ui "Incomplete Roll" %}{{ group.partial_count|pluralize }}</strong>
+          <span>{{ group.partial_count }} {% ui "child row" %}{{ group.partial_count|pluralize }}</span>
         </div>
 
         <div class="fabric-grid partial-fabric-grid">
@@ -340,16 +340,16 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
           <div class="fabric-card material-card partial-fabric-card" data-row="{{ row.field_key }}">
             <div class="material-top">
               <div class="material-picture fabric-picture">
-                <div class="fabric-placeholder">PARTIAL</div>
+                <div class="fabric-placeholder">{% ui "PARTIAL" %}</div>
               </div>
 
               <div class="material-title">
-                <span>Incomplete Roll</span>
+                <span>{% ui "Incomplete Roll" %}</span>
                 <h3>{{ row.fabric_code }}</h3>
                 <p>{{ group.fabric_name }} · {{ group.color_name }}</p>
               </div>
 
-              <label class="row-select material-row-select" title="Tick this partial fabric">
+              <label class="row-select material-row-select" title="{% ui "Tick this partial fabric" %}">
                 <input
                   type="checkbox"
                   name="selected_keys"
@@ -359,26 +359,26 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
                   data-label="{{ group.fabric_name }} / {{ group.color_name }} / {{ row.fabric_code }} / Partial" data-print-unit="kg"
                 >
                 <span class="row-check-box">✓</span>
-                <span class="tick-label">Tick</span>
+                <span class="tick-label">{% ui "Tick" %}</span>
               </label>
             </div>
 
             <div class="material-metrics">
               <div class="material-system-box">
-                <span>Remaining Qty</span>
+                <span>{% ui "Remaining Qty" %}</span>
                 <strong>{{ row.current_qty|floatformat:"-3" }}</strong>
-                <small class="qty-state" data-state-for="{{ row.field_key }}">Not selected</small>
+                <small class="qty-state" data-state-for="{{ row.field_key }}">{% ui "Not selected" %}</small>
               </div>
               <div>
-                <span>Original Roll Qty</span>
+                <span>{% ui "Original Roll Qty" %}</span>
                 <strong>{{ row.original_qty|floatformat:"-3" }}</strong>
-                <small>Incomplete physical roll</small>
+                <small>{% ui "Incomplete physical roll" %}</small>
               </div>
             </div>
 
             <div class="material-fields">
               <div>
-                <label for="fabric-qty-{{ row.field_key }}">Real Remaining Qty</label>
+                <label for="fabric-qty-{{ row.field_key }}">{% ui "Real Remaining Qty" %}</label>
                 <input
                   id="fabric-qty-{{ row.field_key }}"
                   type="number"
@@ -394,12 +394,12 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
               </div>
 
               <div>
-                <label for="fabric-note-{{ row.field_key }}">Note</label>
+                <label for="fabric-note-{{ row.field_key }}">{% ui "Note" %}</label>
                 <input
                   id="fabric-note-{{ row.field_key }}"
                   type="text"
                   name="note_{{ row.field_key }}"
-                  placeholder="Optional partial-roll note"
+                  placeholder="{% ui "Optional partial-roll note" %}"
                 >
               </div>
             </div>
@@ -410,14 +410,14 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
       {% endif %}
     </section>
     {% empty %}
-    <div class="empty-card">No active fabric stock was found.</div>
+    <div class="empty-card">{% ui "No active fabric stock was found." %}</div>
     {% endfor %}
   </div>
 
   <div class="section-heading material-heading">
     <div>
-      <h2>Material Stock</h2>
-      <p>Tick only the materials you physically checked.</p>
+      <h2>{% ui "Material Stock" %}</h2>
+      <p>{% ui "Tick only the materials you physically checked." %}</p>
     </div>
   </div>
 
@@ -429,17 +429,17 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
           {% if row.image_url %}
             <img src="{{ row.image_url }}" alt="{{ row.item_name }}">
           {% else %}
-            <div class="material-placeholder">NO IMAGE</div>
+            <div class="material-placeholder">{% ui "NO IMAGE" %}</div>
           {% endif %}
         </div>
 
         <div class="material-title">
-          <span>{{ row.item_type_label }}</span>
+          <span>{{ row.item_type_label|ui }}</span>
           <h3>{{ row.item_name }}</h3>
           <p>{{ row.item_code }} · {{ row.unit }}</p>
         </div>
 
-        <label class="row-select material-row-select" title="Tick this material">
+        <label class="row-select material-row-select" title="{% ui "Tick this material" %}">
           <input
             type="checkbox"
             name="selected_keys"
@@ -449,23 +449,23 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
             data-label="{{ row.item_name }} / {{ row.unit }}" data-print-unit="{{ row.unit }}"
           >
           <span class="row-check-box">✓</span>
-          <span class="tick-label">Tick</span>
+          <span class="tick-label">{% ui "Tick" %}</span>
         </label>
       </div>
 
       <div class="material-metrics">
         <div class="material-system-box">
-          <span>System Qty</span>
+          <span>{% ui "System Qty" %}</span>
           <strong>{{ row.current_qty|floatformat:"-2" }}</strong>
-          <small class="qty-state" data-state-for="{{ row.field_key }}">Not selected</small>
+          <small class="qty-state" data-state-for="{{ row.field_key }}">{% ui "Not selected" %}</small>
         </div>
 
         <div>
-          <span>Last Confirmed</span>
+          <span>{% ui "Last Confirmed" %}</span>
           {% if row.last_confirmed_at %}
             <strong>{{ row.last_confirmed_at|date:"d M Y, H:i" }}</strong>
             <small>
-              by
+              {% ui "by" %}
               {% if row.last_confirmed_by %}
                 {{ row.last_confirmed_by.get_full_name|default:row.last_confirmed_by.username }}
               {% else %}
@@ -473,14 +473,14 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
               {% endif %}
             </small>
           {% else %}
-            <strong>Not confirmed yet</strong>
+            <strong>{% ui "Not confirmed yet" %}</strong>
           {% endif %}
         </div>
       </div>
 
       <div class="material-fields">
         <div>
-          <label for="material-qty-{{ row.field_key }}">Real Qty</label>
+          <label for="material-qty-{{ row.field_key }}">{% ui "Real Qty" %}</label>
           <input
             id="material-qty-{{ row.field_key }}"
             type="number"
@@ -495,25 +495,25 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
         </div>
 
         <div>
-          <label for="material-note-{{ row.field_key }}">Note</label>
+          <label for="material-note-{{ row.field_key }}">{% ui "Note" %}</label>
           <input
             id="material-note-{{ row.field_key }}"
             type="text"
             name="note_{{ row.field_key }}"
-            placeholder="Optional note"
+            placeholder="{% ui "Optional note" %}"
           >
         </div>
       </div>
 
     </div>
     {% empty %}
-    <div class="empty-card">No active material stock was found.</div>
+    <div class="empty-card">{% ui "No active material stock was found." %}</div>
     {% endfor %}
   </div>
 </form>
 
 <div class="review-modal" id="review-modal" aria-hidden="true">
-  <button type="button" class="review-backdrop" data-close-review aria-label="Close review"></button>
+  <button type="button" class="review-backdrop" data-close-review aria-label="{% ui "Close review" %}"></button>
 
   <section
     class="review-dialog"
@@ -523,32 +523,32 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
   >
     <div class="review-head">
       <div>
-        <span>Final Check</span>
-        <h3 id="review-title">Confirm selected stock types?</h3>
+        <span>{% ui "Final Check" %}</span>
+        <h3 id="review-title">{% ui "Confirm selected stock types?" %}</h3>
       </div>
 
-      <button type="button" class="review-close" data-close-review aria-label="Close">×</button>
+      <button type="button" class="review-close" data-close-review aria-label="{% ui "Close" %}">×</button>
     </div>
 
     <div class="review-counts">
       <div>
-        <span>Selected</span>
+        <span>{% ui "Selected" %}</span>
         <strong id="review-total">0</strong>
       </div>
 
       <div class="review-correct">
-        <span>Confirm Correct</span>
+        <span>{% ui "Confirm Correct" %}</span>
         <strong id="review-correct">0</strong>
       </div>
 
       <div class="review-updated">
-        <span>Update / Wrong</span>
+        <span>{% ui "Update / Wrong" %}</span>
         <strong id="review-updated">0</strong>
       </div>
     </div>
 
     <div class="review-changes" id="review-changes-section">
-      <div class="review-section-title">Quantity changes</div>
+      <div class="review-section-title">{% ui "Quantity changes" %}</div>
       <div class="review-change-list" id="review-change-list"></div>
     </div>
 
@@ -556,11 +556,11 @@ Tick only the sizes you checked. Leave unticked sizes for later. Change Real Qty
 
     <div class="review-actions">
       <button type="button" class="review-back-button" data-close-review>
-        Back & Edit
+        {% ui "Back & Edit" %}
       </button>
 
       <button type="button" class="review-confirm-button" id="review-confirm-button">
-        Confirm Selected
+        {% ui "Confirm Selected" %}
       </button>
     </div>
   </section>
@@ -732,24 +732,26 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   function printStock() {
     const chosen=printScope.value==="all"?rowCheckboxes:printScope.value==="selected"?rowCheckboxes.filter(cb=>cb.checked):visibleCheckboxes();
-    if(!chosen.length){alert("No stock items to print.");return;}
+    if(!chosen.length){alert("{% ui_js "No stock items to print." %}");return;}
     const included=new Set(chosen);
     const popup=window.open("","_blank");
-    if(!popup){alert("Allow pop-ups to print the stock sheet.");return;}
+    if(!popup){alert("{% ui_js "Allow pop-ups to print the stock sheet." %}");return;}
     const doc=popup.document;
     doc.open();
-    doc.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Niron — Stock Count</title><style>@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box}body{font:10pt Arial,sans-serif;color:#111;margin:0}h1{font-size:15pt;margin:0 0 2mm}h2{font-size:11pt;margin:3mm 0 1mm}p{margin:0 0 2mm;font-size:9pt}table{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:3mm}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}th,td{border:0.5pt solid #777;text-align:center;padding:1.1mm .65mm;height:6.4mm;overflow-wrap:anywhere}th{font-size:8pt;font-weight:bold;background:#eee}td{font-size:9pt}.product{text-align:left;width:24%}.size-start{border-left:1.5pt solid #111}.size-end{border-right:1.5pt solid #111}.actual{background:white}.handline{display:block;margin:2mm auto 0;width:85%;height:2mm;border-bottom:0.5pt solid #777}.not-applicable{color:#777}.other-name{width:58%;text-align:left}.unit{width:12%}.sign{font-size:9pt;margin-top:3mm} @media screen{body{padding:12px}table{max-width:1100px}}</style></head><body></body></html>');
+    doc.write('<!doctype html>{% get_current_language as niron_lang %}
+<html lang="{{ niron_lang }}"><head><meta charset="utf-8"><title>Niron — Stock Count</title><style>@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box}body{font:10pt Arial,sans-serif;color:#111;margin:0}h1{font-size:15pt;margin:0 0 2mm}h2{font-size:11pt;margin:3mm 0 1mm}p{margin:0 0 2mm;font-size:9pt}table{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:3mm}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}th,td{border:0.5pt solid #777;text-align:center;padding:1.1mm .65mm;height:6.4mm;overflow-wrap:anywhere}th{font-size:8pt;font-weight:bold;background:#eee}td{font-size:9pt}.product{text-align:left;width:24%}.size-start{border-left:1.5pt solid #111}.size-end{border-right:1.5pt solid #111}.actual{background:white}.handline{display:block;margin:2mm auto 0;width:85%;height:2mm;border-bottom:0.5pt solid #777}.not-applicable{color:#777}.other-name{width:58%;text-align:left}.unit{width:12%}.sign{font-size:9pt;margin-top:3mm} @media screen{body{padding:12px}table{max-width:1100px}}</style>{% include 'language_styles.html' %}
+</head><body></body></html>');
     doc.close();
     function el(tag,text,cls,parent){
       const e=doc.createElement(tag);if(text!==null)e.textContent=text;if(cls)e.className=cls;if(parent)parent.appendChild(e);return e;
     }
     el("h1","NIRON — STOCK COUNT","",doc.body);
-    el("p","Date: "+new Date().toLocaleDateString("en-GB")+"     |     Staff: ________________________","",doc.body);
+    el("p","{% ui_js "Date:" %} "+new Date().toLocaleDateString("en-GB")+"     |     Staff: ________________________","",doc.body);
     const printable=clothCards.map(card=>({card,rows:cardRows(card).filter(cb=>included.has(cb))})).filter(item=>item.rows.length);
     // Respect current displayed sort order.
     printable.sort((a,b)=>a.card.compareDocumentPosition(b.card)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
     if(printable.length){
-      el("h2","Cloth stock","",doc.body);
+      el("h2","{% ui_js "Cloth stock" %}","",doc.body);
       const sizes=[...new Set(printable.flatMap(item=>item.rows.map(sizeOf)))].sort((a,b)=>stockSizeOrder(a)-stockSizeOrder(b)||a.localeCompare(b));
       const table=el("table",null,"",doc.body);
       const head=el("thead",null,"",table), first=el("tr",null,"",head), second=el("tr",null,"",head);
@@ -787,7 +789,7 @@ document.addEventListener("DOMContentLoaded", function () {
         el("span",null,"handline",el("td",null,"size-end actual",row));
       }
     }
-    printOther("Fabric stock",chosen.filter(cb=>cb.closest(".fabric-card")));
+    printOther("{% ui_js "Fabric stock" %}",chosen.filter(cb=>cb.closest(".fabric-card")));
     printOther("Materials",chosen.filter(cb=>cb.closest(".material-card")&&!cb.closest(".fabric-card")));
     el("p","Checked by: ________________________    Signature: ________________________","sign",doc.body);
     popup.focus();
@@ -846,9 +848,9 @@ document.addEventListener("DOMContentLoaded", function () {
         differenceText.textContent =
           `${formatQty(systemQty)} → ${formatQty(realQty)} (${sign}${formatQty(difference)})`;
       } else if (realQty !== null) {
-        differenceText.textContent = "Same as system";
+        differenceText.textContent = "{% ui_js "Same as system" %}";
       } else {
-        differenceText.textContent = "Enter a valid quantity";
+        differenceText.textContent = "{% ui_js "Enter a valid quantity" %}";
       }
 
       differenceText.classList.toggle("is-change", changed);
@@ -856,13 +858,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (state && checkbox) {
       if (!checkbox.checked) {
-        state.textContent = "Not selected";
+        state.textContent = "{% ui_js "Not selected" %}";
         state.className = "qty-state";
       } else if (changed) {
         state.textContent = `Selected · Update ${formatQty(systemQty)} → ${formatQty(realQty)}`;
         state.className = "qty-state is-update";
       } else {
-        state.textContent = "Selected · Confirm correct";
+        state.textContent = "{% ui_js "Selected · Confirm correct" %}";
         state.className = "qty-state is-correct";
       }
     }
@@ -878,7 +880,7 @@ document.addEventListener("DOMContentLoaded", function () {
     submitButton.disabled = selected.length === 0;
     submitButton.textContent = selected.length
       ? `Review & Confirm Selected (${selected.length})`
-      : "Review & Confirm Selected";
+      : "{% ui_js "Review & Confirm Selected" %}";
 
     submitButton.classList.toggle("has-updates", updatedCount > 0);
     const hiddenCount = selected.filter(cb=>cb.closest("[hidden]")).length;
@@ -1037,7 +1039,7 @@ document.addEventListener("DOMContentLoaded", function () {
       savePending();
       // Prevent a second submit while the normal Django POST is in flight.
       reviewConfirmButton.disabled = true;
-      submitButton.textContent = "Confirming...";
+      submitButton.textContent = "{% ui_js "Confirming..." %}";
       return;
     }
 
@@ -1046,7 +1048,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const selected = rowCheckboxes.filter((checkbox) => checkbox.checked);
 
     if (!selected.length) {
-      alert("Tick at least one cloth size, fabric, or material first.");
+      alert("{% ui_js "Tick at least one cloth size, fabric, or material first." %}");
       return;
     }
 

@@ -144,3 +144,24 @@ SESSION_COOKIE_AGE = 60 * 60 * 12
 SESSION_SAVE_EVERY_REQUEST = True
 
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
+
+# Niron Khmer language
+LANGUAGES = (("en", "English"), ("km", "ខ្មែរ"))
+LANGUAGE_CODE = "en"
+LANGUAGE_COOKIE_AGE = 31536000
+LANGUAGE_COOKIE_SAMESITE = "Lax"
+FORM_RENDERER = "config.niron_language.FormRenderer"
+FORMAT_MODULE_PATH = "config.formats"
+MIDDLEWARE = list(MIDDLEWARE)
+if "django.middleware.locale.LocaleMiddleware" not in MIDDLEWARE:
+    MIDDLEWARE.insert(
+        MIDDLEWARE.index("django.contrib.sessions.middleware.SessionMiddleware") + 1,
+        "django.middleware.locale.LocaleMiddleware",
+    )
+for backend in TEMPLATES:
+    if backend["BACKEND"] == "django.template.backends.django.DjangoTemplates":
+        options = backend.setdefault("OPTIONS", {})
+        options["builtins"] = list(dict.fromkeys([
+            *options.get("builtins", []),
+            "config.niron_language", "django.templatetags.i18n",
+        ]))

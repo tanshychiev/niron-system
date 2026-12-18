@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+{% get_current_language as niron_lang %}
+<html lang="{{ niron_lang }}">
 <head>
 <meta charset="UTF-8">
-<title>Fabric Roll Labels - {{ group_ref }}</title>
+<title>{% ui "Fabric Roll Labels -" %} {{ group_ref }}</title>
 <style>
 @page{size:100mm 100mm;margin:0}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -18,27 +19,29 @@ html,body{margin:0;padding:0;background:#fff;font-family:Arial,sans-serif;color:
 .planned{margin-top:3mm;font-size:8pt;color:#996200;font-weight:800}
 @media screen{body{background:#eee}.label{margin:8px auto;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.12)}}
 </style>
+{% include 'language_styles.html' %}
 </head>
 <body>
+{% if not print_mode and request %}{% include 'language_switch.html' %}{% endif %}
 {% for label in labels %}
 <section class="label">
   <div class="top">
-    <div class="brand">NIRON FABRIC</div>
-    <div class="batch">Purchase Batch<br><strong>{{ anchor.receipt_no }}</strong></div>
+    <div class="brand">{% ui "NIRON FABRIC" %}</div>
+    <div class="batch">{% ui "Purchase Batch" %}<br><strong>{{ anchor.receipt_no }}</strong></div>
   </div>
   <div class="code">{{ label.code }}</div>
   <div class="meta">
-    <b>Supplier</b><span>{{ label.receipt.supplier|default:"-" }}</span>
-    <b>Fabric</b><span>{{ label.receipt.fabric_name|default:"-" }}</span>
-    <b>Colour</b><span><i class="swatch" style="background:{{ label.receipt.color.hex_code|default:'#ddd' }}"></i>{{ label.receipt.color.name|default:"-" }}</span>
-    <b>Receipt</b><span>{{ label.receipt.receipt_no }}</span>
-    <b>Date</b><span>{{ label.receipt.received_date|date:"d M Y" }}</span>
+    <b>{% ui "Supplier" %}</b><span>{{ label.receipt.supplier|default:"-" }}</span>
+    <b>{% ui "Fabric" %}</b><span>{{ label.receipt.fabric_name|default:"-" }}</span>
+    <b>{% ui "Colour" %}</b><span><i class="swatch" style="background:{{ label.receipt.color.hex_code|default:'#ddd' }}"></i>{{ label.receipt.color.name|default:"-" }}</span>
+    <b>{% ui "Receipt" %}</b><span>{{ label.receipt.receipt_no }}</span>
+    <b>{% ui "Date" %}</b><span>{{ label.receipt.received_date|date:"d M Y" }}</span>
   </div>
-  {% if label.planned %}<div class="planned">Planned label — physical roll will be created when purchase is confirmed received.</div>{% endif %}
-  <div class="kg"><span>PHYSICAL ROLL WEIGHT</span><strong>{{ label.kg|floatformat:2 }} KG</strong></div>
+  {% if label.planned %}<div class="planned">{% ui "Planned label — physical roll will be created when purchase is confirmed received." %}</div>{% endif %}
+  <div class="kg"><span>{% ui "PHYSICAL ROLL WEIGHT" %}</span><strong>{{ label.kg|floatformat:2 }} {% ui "KG" %}</strong></div>
 </section>
 {% empty %}
-<p>No fabric roll labels found.</p>
+<p>{% ui "No fabric roll labels found." %}</p>
 {% endfor %}
 <script>window.addEventListener('load',()=>setTimeout(()=>window.print(),250));</script>
 </body>
