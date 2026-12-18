@@ -417,6 +417,7 @@ class CuttingBoribUsage(models.Model):
 
 
 class SewingPartner(models.Model):
+    is_default = models.BooleanField(default=False)
     name = models.CharField(max_length=150, unique=True)
     phone = models.CharField(max_length=50, blank=True, default="")
     location = models.CharField(max_length=255, blank=True, default="")
@@ -431,6 +432,7 @@ class SewingPartner(models.Model):
 
 
 class ProductionProject(models.Model):
+    cutting_is_complete = models.BooleanField(default=False)
     STATUS_DRAFT = "DRAFT"
     STATUS_CUTTING = "CUTTING"
     STATUS_CUT_COMPLETE = "CUT_COMPLETE"
@@ -515,7 +517,7 @@ class ProductionProject(models.Model):
     @property
     def fabric_cost(self):
         total = ZERO
-        for usage in self.roll_usages.select_related("roll__receipt").all():
+        for usage in self.roll_usages.filter(applied=True).select_related("roll__receipt"):
             total += usage.consumed_qty * usage.roll.unit_cost
         return total
 
@@ -651,7 +653,7 @@ class CuttingRollUsage(models.Model):
     class Meta:
         ordering = ["id"]
         constraints = [
-            models.UniqueConstraint(fields=["project_color", "roll"], name="uniq_project_color_fabric_roll"),
+            models.UniqueConstraint(fields=["project_color","roll"], condition=models.Q(applied=False), name="unique_pending_cut_roll"),
         ]
 
     def __str__(self):

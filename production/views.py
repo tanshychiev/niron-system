@@ -14,6 +14,7 @@ from django.utils import timezone
 
 from inventory.models import Size
 
+from .workflow import kg, save_counts, require_fabric, recalculate as _recalculate_project_status
 from .forms import (
     CuttingRollUsageForm,
     FabricReceiptForm,
@@ -144,15 +145,7 @@ def _refresh_job_and_project_status(job):
         job.status = status
         job.save(update_fields=["status"])
 
-    project = job.project
-    project_accounted = int(project.returned_good_total or 0) + int(project.damaged_total or 0) + int(project.missing_total or 0)
-    if int(project.still_with_sewer or 0) <= 0 and int(project.sent_total or 0) > 0:
-        project.status = ProductionProject.STATUS_COMPLETED
-    elif project_accounted > 0:
-        project.status = ProductionProject.STATUS_PARTIAL_RETURN
-    else:
-        project.status = ProductionProject.STATUS_SENT
-    project.save(update_fields=["status", "updated_at"])
+    _recalculate_project_status(job.project)
 
 
 def _validate_borib_required_for_cut(color_name, cut_qty, borib_kg):
@@ -164,130 +157,7 @@ def _validate_borib_required_for_cut(color_name, cut_qty, borib_kg):
 
 
 def _cutting_is_complete(project):
-    """
-    Cutting is complete when it was explicitly finished OR when the production
-    data proves no more planned cloth is waiting to be cut.
-
-    This also repairs older projects that still show "Cutting Open" even though
-    every planned/cut piece has already been sent and accounted for.
-    """
-    if project.status == ProductionProject.STATUS_CANCELLED:
-        return False
-
-    explicit_flag = bool(getattr(project, "cutting_is_complete", False))
-    if explicit_flag:
-        return True
-
-    if project.roll_usages.filter(applied=False).exists():
-        return False
-
-    cut_total = int(project.cut_total or 0)
-    expected_total = int(getattr(project, "expected_qty", 0) or 0)
-
-    if cut_total <= 0:
-        return False
-
-    # Normal explicit-status path.
-    if project.status in {
-        ProductionProject.STATUS_CUT_COMPLETE,
-        ProductionProject.STATUS_SENT,
-        ProductionProject.STATUS_PARTIAL_RETURN,
-        ProductionProject.STATUS_COMPLETED,
-    }:
-        return True
-
-    # Safe inferred path for older records:
-    # if the planned quantity is already fully cut, cutting is effectively done.
-    if expected_total > 0 and cut_total >= expected_total:
-        return True
-
-    return False
-
-
-def _recalculate_project_status(project):
-    """
-    Rebuild production status from actual production movement.
-
-    ACCOUNTED = good + damaged + missing.
-
-    Good pieces go to inventory.
-    Damaged/missing pieces do NOT go to inventory, but they still close the
-    production quantity.
-
-    Example:
-        Plan/Cut/Sent = 294
-        Good = 289
-        Missing = 5
-        Accounted = 294
-        Remaining with sewer = 0
-        => Production COMPLETED
-        => Sewing payment quantity = 289 good pcs only
-    """
-    project.refresh_from_db()
-
-    cut_total = int(project.cut_total or 0)
-    sent_total = int(project.sent_total or 0)
-    expected_total = int(getattr(project, "expected_qty", 0) or 0)
-
-    stocked_totals = SewingReturnLine.objects.filter(
-        sewing_return__job__project=project,
-        sewing_return__status=SewingReturn.STATUS_STOCKED,
-    ).aggregate(
-        good=Sum("good_qty"),
-        damaged=Sum("damaged_qty"),
-        missing=Sum("missing_qty"),
-    )
-
-    good_total = int(stocked_totals["good"] or 0)
-    damaged_total = int(stocked_totals["damaged"] or 0)
-    missing_total = int(stocked_totals["missing"] or 0)
-    accounted_total = good_total + damaged_total + missing_total
-
-    remaining_to_send = max(cut_total - sent_total, 0)
-    still_with_sewer = max(sent_total - accounted_total, 0)
-
-    planned_cut_done = bool(
-        cut_total > 0
-        and (
-            _cutting_is_complete(project)
-            or expected_total <= 0
-            or cut_total >= expected_total
-        )
-    )
-
-    fully_accounted = bool(
-        planned_cut_done
-        and sent_total >= cut_total
-        and remaining_to_send == 0
-        and still_with_sewer == 0
-        and accounted_total >= sent_total
-    )
-
-    if fully_accounted:
-        status = ProductionProject.STATUS_COMPLETED
-    elif accounted_total > 0:
-        status = ProductionProject.STATUS_PARTIAL_RETURN
-    elif still_with_sewer > 0 or sent_total > 0:
-        status = ProductionProject.STATUS_SENT
-    elif planned_cut_done:
-        status = ProductionProject.STATUS_CUT_COMPLETE
-    elif cut_total > 0 or project.roll_usages.exists():
-        status = ProductionProject.STATUS_CUTTING
-    else:
-        status = ProductionProject.STATUS_DRAFT
-
-    update_fields = ["status", "updated_at"]
-    project.status = status
-
-    # When the data proves production is finished, also close the explicit
-    # cutting flag when this model version has that field.
-    if fully_accounted and hasattr(project, "cutting_is_complete"):
-        if not project.cutting_is_complete:
-            project.cutting_is_complete = True
-            update_fields.append("cutting_is_complete")
-
-    project.save(update_fields=update_fields)
-    return project
+    return project.cutting_is_complete
 
 
 @login_required
@@ -940,7 +810,7 @@ def project_detail(request, pk):
             rows.append({
                 "size": size,
                 "planned": planned,
-                "cut": saved_cut if saved_cut else planned,
+                "cut": saved_cut,
                 "variance": saved_cut - planned,
                 "saved_cut": saved_cut,
                 "sent": sent_qty,
@@ -981,6 +851,7 @@ def project_detail(request, pk):
             borib_usage = None
 
         color_rows.append({
+            "borib_limit": (borib_stock.quantity_kg if borib_stock else Decimal(0)) + (borib_usage.quantity_kg if borib_usage else Decimal(0)),
             "pc": pc,
             "borib_stock_kg": Decimal(borib_stock.quantity_kg or 0) if borib_stock else Decimal("0"),
             "borib_used_kg": Decimal(borib_usage.quantity_kg or 0) if borib_usage else Decimal("0"),
@@ -1016,6 +887,11 @@ def project_detail(request, pk):
     )
     job_rows = [{"job": job, "sizes": job_size_summary(job)} for job in jobs]
 
+    last_partner = project.sewing_jobs.order_by("-id").first()
+    suggested = (last_partner.partner if last_partner and last_partner.partner_id and last_partner.partner.is_active
+                 else SewingPartner.objects.filter(is_active=True, is_default=True).first())
+    job_rows = sorted((r for r in job_rows if r["job"].pending_total > 0),
+                      key=lambda r: (r["job"].payee_name, r["job"].partner_id or 0))
     history = []
     history.append({
         "at": project.created_at,
@@ -1148,9 +1024,7 @@ def project_detail(request, pk):
         "partners": SewingPartner.objects.filter(
             is_active=True
         ).order_by("name"),
-        "default_partner": SewingPartner.objects.filter(
-            is_active=True,
-        ).order_by("name").first(),
+        "default_partner": suggested,
         "today": timezone.localdate(),
         "history": history,
         "project_plan_total": project_plan_total,
@@ -1179,7 +1053,7 @@ def project_add_roll(request, pk):
     if request.method != "POST":
         return redirect("production_project_detail", pk=pk)
 
-    if _cutting_is_complete(project):
+    if _cutting_is_complete(project) or project.status == ProductionProject.STATUS_CANCELLED:
         messages.error(
             request,
             "Cutting is already finished. Reopen cutting before adding more fabric.",
@@ -1201,8 +1075,11 @@ def project_add_roll(request, pk):
 
     try:
         with transaction.atomic():
+            project = ProductionProject.objects.select_for_update().get(pk=pk)
+            if project.cutting_is_complete or project.status == ProductionProject.STATUS_CANCELLED:
+                raise ValidationError("Cutting is closed.")
             qs = (
-                FabricRoll.objects.select_for_update()
+                FabricRoll.objects.select_for_update(of=("self",))
                 .select_related("receipt", "receipt__color", "receipt__fabric_type", "receipt__supplier_ref")
                 .filter(
                     receipt__color_id=pc.color_id,
@@ -1293,10 +1170,15 @@ def project_add_roll(request, pk):
 
 @login_required
 @permission_required("production.delete_cuttingrollusage", raise_exception=True)
+@transaction.atomic
 def project_remove_roll(request, pk, usage_id):
-    project = get_object_or_404(ProductionProject, pk=pk)
+    project = get_object_or_404(ProductionProject.objects.select_for_update(), pk=pk)
     usage = get_object_or_404(CuttingRollUsage, pk=usage_id, project=project)
     if request.method == "POST" and not usage.applied:
+        if project.cutting_is_complete or project.status == ProductionProject.STATUS_CANCELLED or (
+                usage.project_color and (usage.project_color.cut_total or usage.project_color.sent_total)):
+            messages.error(request, "This colour already has cut or sent pieces. Return unused rolls in full at Finish Cutting.")
+            return redirect("production_project_detail", pk=pk)
         usage.delete()
         messages.success(request, "Fabric roll removed.")
     return redirect("production_project_detail", pk=pk)
@@ -1329,115 +1211,12 @@ def project_save_cut_sizes(request, pk):
     if request.method != "POST":
         return redirect("production_project_detail", pk=pk)
 
-    if _cutting_is_complete(project):
-        messages.error(
-            request,
-            "Cutting is already finished. Reopen it before recording more cutting.",
-        )
-        return redirect("production_project_detail", pk=pk)
-
-    if project.status in [
-        ProductionProject.STATUS_COMPLETED,
-        ProductionProject.STATUS_CANCELLED,
-    ]:
-        messages.error(
-            request,
-            "Completed or cancelled production cannot be changed.",
-        )
-        return redirect("production_project_detail", pk=pk)
-
     try:
         with transaction.atomic():
-            old_total = int(project.cut_total or 0)
-            new_total = 0
-
-            for pc in project.project_colors.select_related("color").all():
-                for size in _active_sizes():
-                    raw = request.POST.get(f"cut_{pc.id}_{size.id}")
-
-                    try:
-                        qty = max(int(raw or 0), 0)
-                    except (TypeError, ValueError):
-                        raise ValidationError(
-                            f"Enter a valid cut quantity for "
-                            f"{pc.color.name} / {size.name}."
-                        )
-
-                    existing = CuttingSizeLine.objects.filter(
-                        project=project,
-                        project_color=pc,
-                        size=size,
-                    ).first()
-
-                    old_qty = int(existing.cut_qty or 0) if existing else 0
-
-                    # Once pieces were sent, total cut cannot go below sent.
-                    sent_qty = int(
-                        SewingJobLine.objects.filter(
-                            job__project_color=pc,
-                            size=size,
-                        ).aggregate(total=Sum("sent_qty"))["total"]
-                        or 0
-                    )
-
-                    if qty < sent_qty:
-                        raise ValidationError(
-                            f"{pc.color.name} / {size.name}: actual cut "
-                            f"cannot be less than {sent_qty}, because those "
-                            "pieces were already sent to the sewer."
-                        )
-
-                    if qty > 0:
-                        if existing:
-                            existing.cut_qty = qty
-                            existing.save(update_fields=["cut_qty"])
-                        else:
-                            CuttingSizeLine.objects.create(
-                                project=project,
-                                project_color=pc,
-                                size=size,
-                                cut_qty=qty,
-                            )
-                    elif existing:
-                        existing.delete()
-
-                    new_total += qty
-
-            if new_total <= 0:
-                raise ValidationError(
-                    "Enter at least one partial cutting quantity."
-                )
-
-            if new_total == old_total:
-                raise ValidationError(
-                    "No cutting quantity changed."
-                )
-
-            # Partial cutting stays open. Reserved rolls are not consumed yet.
-            # This allows staff to cut some, send some, then continue cutting.
-            if project.sewing_jobs.exists():
-                if project.status != ProductionProject.STATUS_PARTIAL_RETURN:
-                    project.status = ProductionProject.STATUS_SENT
-            else:
-                project.status = ProductionProject.STATUS_CUTTING
-
-            project.save(update_fields=["status", "updated_at"])
-
-        difference = new_total - old_total
-
-        if difference > 0:
-            messages.success(
-                request,
-                f"Partial cutting saved: +{difference} pcs. "
-                "The cut total may be below or above the original plan. "
-                "The newly cut pieces can now be sent to the sewer.",
-            )
-        else:
-            messages.success(
-                request,
-                "Partial cutting quantities updated.",
-            )
-
+            project = ProductionProject.objects.select_for_update().get(pk=pk)
+            save_counts(project, request.POST)
+            _recalculate_project_status(project)
+        messages.success(request, f"Cut saved / រក្សាទុកការកាត់ {project.cut_total} pcs.")
     except ValidationError as exc:
         messages.error(request, " ".join(exc.messages))
 
@@ -1452,226 +1231,10 @@ def project_confirm_cutting(request, pk):
     if request.method != "POST":
         return redirect("production_project_detail", pk=pk)
 
-    if _cutting_is_complete(project):
-        messages.error(request, "Cutting is already finished.")
-        return redirect("production_project_detail", pk=pk)
-
-    if project.status in [
-        ProductionProject.STATUS_COMPLETED,
-        ProductionProject.STATUS_CANCELLED,
-    ]:
-        messages.error(
-            request,
-            "Completed or cancelled production cannot be changed.",
-        )
-        return redirect("production_project_detail", pk=pk)
-
     try:
         with transaction.atomic():
-            project = ProductionProject.objects.select_for_update().get(
-                pk=project.pk
-            )
-
-            if int(project.cut_total or 0) <= 0:
-                raise ValidationError(
-                    "Save at least one partial cutting quantity first."
-                )
-
-            usages = list(
-                CuttingRollUsage.objects.select_for_update()
-                .select_related(
-                    "roll",
-                    "roll__receipt",
-                    "project_color__color",
-                )
-                .filter(
-                    project=project,
-                    applied=False,
-                )
-                .order_by("id")
-            )
-
-            if not usages:
-                raise ValidationError(
-                    "No new fabric roll usage to deduct. Cutting may already have been confirmed; "
-                    "use the existing correction workflow instead."
-                )
-
-            usages_by_color = {}
-            for usage in usages:
-                usages_by_color.setdefault(
-                    usage.project_color_id,
-                    [],
-                ).append(usage)
-
-            for pc in project.project_colors.select_related("color").all():
-                color_usages = usages_by_color.get(pc.id, [])
-                if not color_usages:
-                    continue
-
-                raw_remaining = request.POST.get(
-                    f"returned_total_{pc.id}",
-                    "0",
-                )
-
-                try:
-                    total_remaining = Decimal(
-                        str(raw_remaining or "0")
-                    )
-                except (InvalidOperation, TypeError, ValueError):
-                    raise ValidationError(
-                        f"Enter a valid total remaining fabric for "
-                        f"{pc.color.name}."
-                    )
-
-                total_issued = sum(
-                    (
-                        Decimal(usage.issued_qty or 0)
-                        for usage in color_usages
-                    ),
-                    Decimal("0"),
-                )
-
-                if (
-                    total_remaining < 0
-                    or total_remaining > total_issued
-                ):
-                    raise ValidationError(
-                        f"{pc.color.name}: remaining fabric must be "
-                        f"between 0 and {total_issued.normalize()}."
-                    )
-
-                # One total remaining amount across all selected rolls.
-                amount_left = total_remaining
-
-                for usage in reversed(color_usages):
-                    issued = Decimal(usage.issued_qty or 0)
-                    returned = min(issued, amount_left)
-                    usage.returned_qty = returned
-                    usage.save(update_fields=["returned_qty"])
-                    amount_left -= returned
-
-            # STRICT MATERIAL CHECK: every colour with cut pieces must consume
-            # a positive quantity of its own fabric before Finish Cutting.
-            # Runs in the existing transaction; failure does not deduct stock.
-            for pc in project.project_colors.select_related("color").all():
-                cut_qty_for_color = int(
-                    project.cut_sizes.filter(project_color=pc)
-                    .aggregate(total=Sum("cut_qty"))["total"] or 0
-                )
-                if cut_qty_for_color <= 0:
-                    continue
-                fabric_consumed = sum(
-                    (
-                        Decimal(usage.issued_qty or 0)
-                        - Decimal(usage.returned_qty or 0)
-                        for usage in CuttingRollUsage.objects.filter(
-                            project=project, project_color=pc
-                        )
-                    ),
-                    Decimal("0"),
-                )
-                if fabric_consumed <= 0:
-                    raise ValidationError(
-                        f"{pc.color.name}: {cut_qty_for_color} pcs were cut, "
-                        "but no consumed fabric is recorded. Select the fabric "
-                        "rolls and enter the actual remaining quantity before "
-                        "finishing cutting."
-                    )
-
-            # Deduct Borib by the exact production colour. If cutting was reopened,
-            # only apply the difference from the previously confirmed Borib usage.
-            # Any colour that actually produced cut pieces MUST consume Borib too.
-            for pc in project.project_colors.select_related("color").all():
-                raw_borib = request.POST.get(f"borib_kg_{pc.id}", "0")
-                try:
-                    new_borib = Decimal(str(raw_borib or "0")).quantize(Decimal("0.001"))
-                except (InvalidOperation, TypeError, ValueError):
-                    raise ValidationError(f"Enter a valid Borib KG for {pc.color.name}.")
-                if new_borib < 0:
-                    raise ValidationError(f"{pc.color.name}: Borib KG cannot be negative.")
-
-                cut_qty_for_color = int(
-                    project.cut_sizes.filter(project_color=pc).aggregate(total=Sum("cut_qty"))["total"] or 0
-                )
-                _validate_borib_required_for_cut(pc.color.name, cut_qty_for_color, new_borib)
-
-                existing = CuttingBoribUsage.objects.select_for_update().filter(project_color=pc).first()
-                old_borib = Decimal(existing.quantity_kg or 0) if existing else Decimal("0")
-                delta = new_borib - old_borib
-                stock, _ = BoribStock.objects.select_for_update().get_or_create(
-                    color=pc.color, defaults={"quantity_kg": Decimal("0")}
-                )
-                before = Decimal(stock.quantity_kg or 0)
-                after = before - delta
-                if after < 0:
-                    raise ValidationError(
-                        f"Not enough {pc.color.name} Borib. Available {before.normalize()} KG; "
-                        f"additional required {delta.normalize()} KG."
-                    )
-                stock.quantity_kg = after
-                stock.save(update_fields=["quantity_kg", "updated_at"])
-                if existing:
-                    existing.quantity_kg = new_borib
-                    existing.stock_qty_before = before
-                    existing.stock_qty_after = after
-                    existing.save(update_fields=["quantity_kg", "stock_qty_before", "stock_qty_after", "updated_at"])
-                elif new_borib > 0:
-                    CuttingBoribUsage.objects.create(
-                        project=project, project_color=pc, quantity_kg=new_borib,
-                        stock_qty_before=before, stock_qty_after=after,
-                    )
-
-            for usage in usages:
-                roll = FabricRoll.objects.select_for_update().get(
-                    pk=usage.roll_id
-                )
-                issued = Decimal(usage.issued_qty or 0)
-                returned = Decimal(usage.returned_qty or 0)
-                before = Decimal(roll.remaining_qty or 0)
-
-                if issued > before:
-                    raise ValidationError(
-                        f"{roll.roll_code} does not have enough fabric."
-                    )
-
-                after = before - issued + returned
-                roll.remaining_qty = after
-                roll.save(update_fields=["remaining_qty", "status"])
-
-                usage.roll_qty_before = before
-                usage.roll_qty_after = after
-                usage.applied = True
-                usage.save(
-                    update_fields=[
-                        "roll_qty_before",
-                        "roll_qty_after",
-                        "applied",
-                    ]
-                )
-
-            # Keep sewing status if partial pieces were already sent.
-            if project.status == ProductionProject.STATUS_PARTIAL_RETURN:
-                new_status = ProductionProject.STATUS_PARTIAL_RETURN
-            elif project.sewing_jobs.exists():
-                new_status = ProductionProject.STATUS_SENT
-            else:
-                new_status = ProductionProject.STATUS_CUT_COMPLETE
-
-            project.status = new_status
-            project.save(
-                update_fields=[
-                    "status",
-                    "updated_at",
-                ]
-            )
-
-        messages.success(
-            request,
-            "Cutting finished. The final cut can be below or above the "
-            "plan, and the remaining fabric was returned to stock.",
-        )
-
+            confirm_cutting(project, request.user, data=request.POST)
+        messages.success(request, "Cutting finished / កាត់រួចរាល់")
     except ValidationError as exc:
         messages.error(request, " ".join(exc.messages))
 
@@ -1693,25 +1256,10 @@ def project_send_sewing_inline(request, pk):
         )
         return redirect("production_project_detail", pk=pk)
 
-    partner_id = request.POST.get("partner_id")
-    partner = None
-
-    if partner_id:
-        partner = get_object_or_404(
-            SewingPartner,
-            pk=partner_id,
-            is_active=True,
-        )
-    else:
-        partner = SewingPartner.objects.filter(
-            is_active=True,
-        ).order_by("name").first()
-
-    if partner is None:
-        messages.error(
-            request,
-            "Create a sewing partner and mark it as the default sewer first.",
-        )
+    partner_id = request.POST.get("partner_id", "")
+    partner = SewingPartner.objects.filter(pk=partner_id, is_active=True).first() if partner_id.isascii() and partner_id.isdecimal() and len(partner_id) <= 18 else None
+    if not partner:
+        messages.error(request, "Choose an active sewer / សូមជ្រើសរើសជាងដេរ")
         return redirect("production_project_detail", pk=pk)
 
     sent_date = request.POST.get("sent_date") or timezone.localdate()
@@ -1719,6 +1267,9 @@ def project_send_sewing_inline(request, pk):
 
     try:
         with transaction.atomic():
+            project = ProductionProject.objects.select_for_update().get(pk=pk)
+            if project.status in (ProductionProject.STATUS_CANCELLED, ProductionProject.STATUS_COMPLETED):
+                raise ValidationError("This project is closed.")
             grand_total = 0
             created_jobs = 0
 
@@ -1771,6 +1322,7 @@ def project_send_sewing_inline(request, pk):
                 if color_total <= 0:
                     continue
 
+                require_fabric(pc)
                 job = SewingJob(
                     project=project,
                     project_color=pc,
@@ -1801,8 +1353,7 @@ def project_send_sewing_inline(request, pk):
                     "Enter at least one piece to send."
                 )
 
-            project.status = ProductionProject.STATUS_SENT
-            project.save(update_fields=["status", "updated_at"])
+            _recalculate_project_status(project)
 
         messages.success(
             request,
@@ -1810,60 +1361,6 @@ def project_send_sewing_inline(request, pk):
             f"{'s' if created_jobs != 1 else ''} sent to {partner.name}.",
         )
 
-    except ValidationError as exc:
-        messages.error(request, " ".join(exc.messages))
-
-    return redirect("production_project_detail", pk=pk)
-    if project.status not in [ProductionProject.STATUS_CUT_COMPLETE, ProductionProject.STATUS_SENT, ProductionProject.STATUS_PARTIAL_RETURN]:
-        messages.error(request, "Finish cutting before sending to sewer.")
-        return redirect("production_project_detail", pk=pk)
-
-    pc = get_object_or_404(ProductionProjectColor, pk=request.POST.get("project_color_id"), project=project)
-    partner = get_object_or_404(SewingPartner, pk=request.POST.get("partner_id"), is_active=True)
-
-    try:
-        with transaction.atomic():
-            values = {}
-            total = 0
-            cut = {x.size_id: int(x.cut_qty or 0) for x in pc.cut_sizes.all()}
-            already_sent = {
-                x["size_id"]: int(x["total"] or 0)
-                for x in SewingJobLine.objects.filter(job__project_color=pc)
-                .values("size_id").annotate(total=Sum("sent_qty"))
-            }
-            for size in _active_sizes():
-                available = max(cut.get(size.id, 0) - already_sent.get(size.id, 0), 0)
-                try:
-                    qty = max(int(request.POST.get(f"send_{size.id}") or 0), 0)
-                except ValueError:
-                    raise ValidationError(f"Enter a valid send quantity for {size.name}.")
-                if qty > available:
-                    raise ValidationError(f"{size.name}: only {available} cut pieces are available.")
-                values[size.id] = qty
-                total += qty
-            if total <= 0:
-                raise ValidationError("Enter at least one piece to send.")
-
-            job = SewingJob(
-                project=project,
-                project_color=pc,
-                worker_type=SewingJob.WORKER_PARTNER,
-                partner=partner,
-                sent_date=request.POST.get("sent_date") or timezone.localdate(),
-                expected_return_date=request.POST.get("expected_return_date") or None,
-                price_per_piece=_decimal(request.POST.get("price_per_piece")),
-                note=(request.POST.get("note") or "").strip(),
-                created_by=request.user,
-            )
-            job.save()
-            for size_id, qty in values.items():
-                if qty:
-                    SewingJobLine.objects.create(job=job, size_id=size_id, sent_qty=qty)
-
-            project.status = ProductionProject.STATUS_SENT
-            project.save(update_fields=["status", "updated_at"])
-
-        messages.success(request, f"{total} pieces sent to {partner.name}.")
     except ValidationError as exc:
         messages.error(request, " ".join(exc.messages))
 
@@ -2120,68 +1617,15 @@ def project_update_fabric_remaining(request, pk):
     )
 
     try:
-        requested_total = Decimal(
-            str(
-                request.POST.get(
-                    f"correct_returned_total_{pc.id}",
-                    "0",
-                )
-                or "0"
-            )
-        )
-    except (InvalidOperation, TypeError, ValueError):
-        messages.error(
-            request,
-            f"Enter a valid remaining fabric quantity for {pc.color.name}.",
-        )
-        return redirect("production_project_detail", pk=pk)
-
-    try:
         with transaction.atomic():
-            usages = list(
-                CuttingRollUsage.objects.select_for_update()
-                .select_related("roll")
-                .filter(
-                    project=project,
-                    project_color=pc,
-                    applied=True,
-                )
-                .order_by("id")
-            )
-
-            if not usages:
-                raise ValidationError(
-                    f"{pc.color.name}: cutting has not been confirmed yet."
-                )
-
-            total_issued = sum(
-                (Decimal(usage.issued_qty or 0) for usage in usages),
-                Decimal("0"),
-            )
-
-            if requested_total < 0 or requested_total > total_issued:
-                raise ValidationError(
-                    f"{pc.color.name}: remaining fabric must be between "
-                    f"0 and {total_issued.normalize()}."
-                )
-
-            # Put the total remaining fabric into the last selected rolls.
-            # Example: 5 rolls and total remaining 0.5 means only one roll
-            # becomes a 0.5 partial roll.
-            new_returns = {}
-            amount_left = requested_total
-
-            for usage in reversed(usages):
-                issued = Decimal(usage.issued_qty or 0)
-                returned = min(issued, amount_left)
-                new_returns[usage.id] = returned
-                amount_left -= returned
-
-            if amount_left > 0:
-                raise ValidationError(
-                    "The entered remaining quantity is larger than "
-                    "the selected fabric."
-                )
+            project = ProductionProject.objects.select_for_update().get(pk=pk)
+            if not project.cutting_is_complete or project.status == ProductionProject.STATUS_CANCELLED:
+                raise ValidationError("Only finished cuts can be corrected.")
+            usages = list(pc.roll_usages.select_for_update().filter(applied=True).order_by("roll_id"))
+            new_returns = {u.pk: kg(request.POST.get(f"correct_remaining_{u.pk}"), u.roll.roll_code) for u in usages}
+            requested_total = sum(new_returns.values())
+            if any(new_returns[u.pk] > u.issued_qty for u in usages) or requested_total >= sum(u.issued_qty for u in usages):
+                raise ValidationError("Check remaining KG and fabric consumed.")
 
             for usage in usages:
                 old_returned = Decimal(usage.returned_qty or 0)
@@ -2197,7 +1641,9 @@ def project_update_fabric_remaining(request, pk):
                 current_remaining = Decimal(roll.remaining_qty or 0)
                 new_roll_remaining = current_remaining + delta
 
-                if new_roll_remaining < 0:
+                if roll.cutting_usages.filter(applied=True, pk__gt=usage.pk).exists():
+                    raise ValidationError(f"{roll.roll_code} — a later cut has already used this roll.")
+                if new_roll_remaining < roll.reserved_qty or new_roll_remaining > roll.original_qty:
                     raise ValidationError(
                         f"{roll.roll_code} no longer has enough fabric "
                         "to reduce the returned quantity."
@@ -2208,7 +1654,7 @@ def project_update_fabric_remaining(request, pk):
 
                 usage.returned_qty = new_returned
                 usage.roll_qty_after = (
-                    Decimal(usage.roll_qty_after or current_remaining)
+                    Decimal(usage.roll_qty_after)
                     + delta
                 )
                 usage.save(
@@ -2218,10 +1664,11 @@ def project_update_fabric_remaining(request, pk):
                     ]
                 )
 
+            sync_project_finished_goods_cost(project)
         messages.success(
             request,
             f"{pc.color.name} remaining fabric updated to "
-            f"{requested_total.normalize()} roll. Fabric stock was adjusted.",
+            f"{requested_total.normalize()} KG. Fabric stock was adjusted.",
         )
 
     except ValidationError as exc:
@@ -2235,18 +1682,20 @@ def project_update_fabric_remaining(request, pk):
     "production.change_productionproject",
     raise_exception=True,
 )
+@transaction.atomic
 def project_reopen_cutting(request, pk):
-    project = get_object_or_404(ProductionProject, pk=pk)
+    project = get_object_or_404(ProductionProject.objects.select_for_update(), pk=pk)
 
     if request.method != "POST":
         return redirect("production_project_detail", pk=pk)
 
-    if not _cutting_is_complete(project):
+    if not _cutting_is_complete(project) or project.status == ProductionProject.STATUS_CANCELLED:
         messages.info(request, "Cutting is already open.")
         return redirect("production_project_detail", pk=pk)
 
-    project.status = ProductionProject.STATUS_CUTTING
-    project.save(update_fields=["status", "updated_at"])
+    project.cutting_is_complete = False
+    project.save(update_fields=["cutting_is_complete", "updated_at"])
+    _recalculate_project_status(project)
 
     messages.success(
         request,
@@ -2462,13 +1911,24 @@ def project_undo_latest_sewing_receive(request, pk):
 @login_required
 @permission_required("production.view_sewingpartner", raise_exception=True)
 def partner_list(request):
+    if request.method == "POST" and request.user.has_perm("production.change_sewingpartner"):
+        with transaction.atomic():
+            list(SewingPartner.objects.select_for_update().order_by("pk").values_list("pk",flat=True))
+            chosen = get_object_or_404(SewingPartner, pk=request.POST.get("default_id"), is_active=True)
+            SewingPartner.objects.filter(is_default=True).update(is_default=False)
+            chosen.is_default = True
+            chosen.save(update_fields=["is_default"])
+        return redirect("production_partner_list")
     partners = SewingPartner.objects.prefetch_related("sewing_jobs", "expenses").all()
     rows = []
     for partner in partners:
         sent = partner.sewing_jobs.aggregate(total=Sum("lines__sent_qty"))["total"] or 0
-        returned = SewingReturnLine.objects.filter(sewing_return__job__partner=partner).aggregate(total=Sum("good_qty"))["total"] or 0
+        counts = SewingReturnLine.objects.filter(sewing_return__job__partner=partner,
+            sewing_return__status=SewingReturn.STATUS_STOCKED).aggregate(g=Sum("good_qty"),d=Sum("damaged_qty"),m=Sum("missing_qty"))
+        returned = counts["g"] or 0
+        accounted = sum(n or 0 for n in counts.values())
         expense_total = partner.expenses.aggregate(total=Sum("amount"))["total"] or Decimal("0")
-        rows.append({"partner": partner, "sent": sent, "returned": returned, "pending": max(sent-returned, 0), "expense_total": expense_total})
+        rows.append({"partner": partner, "sent": sent, "returned": returned, "pending": max(sent-accounted, 0), "expense_total": expense_total})
     return render(request, "production/partner_list.html", {"rows": rows, "form": SewingPartnerForm()})
 
 
@@ -2477,7 +1937,10 @@ def partner_list(request):
 def partner_create(request):
     form = SewingPartnerForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        obj = form.save()
+        with transaction.atomic():
+            if form.cleaned_data.get("is_default"):
+                SewingPartner.objects.filter(is_default=True).update(is_default=False)
+            obj = form.save()
         if request.headers.get("x-requested-with") == "XMLHttpRequest":
             return JsonResponse({"ok": True, "message": "Sewing partner saved successfully.", "partner": {"id": obj.id, "name": obj.name, "phone": obj.phone, "location": obj.location}})
         messages.success(request, "Sewing partner created.")
@@ -2570,8 +2033,9 @@ def production_expense_create(request):
 
 @login_required
 @permission_required("production.add_sewingjob", raise_exception=True)
+@transaction.atomic
 def sewing_job_create(request, project_id):
-    project=get_object_or_404(ProductionProject,pk=project_id)
+    project=get_object_or_404(ProductionProject.objects.select_for_update(),pk=project_id)
     if project.status not in [ProductionProject.STATUS_CUT_COMPLETE,ProductionProject.STATUS_SENT,ProductionProject.STATUS_PARTIAL_RETURN]:
         messages.error(request,"Confirm cutting before sending pieces to sewing.")
         return redirect("production_project_detail",pk=project_id)
@@ -2593,6 +2057,7 @@ def sewing_job_create(request, project_id):
         cut={x.size_id:int(x.cut_qty or 0) for x in pc.cut_sizes.all()}
         sent={x["size_id"]:int(x["total"] or 0) for x in SewingJobLine.objects.filter(job__project_color=pc).values("size_id").annotate(total=Sum("sent_qty"))}
         errors=[]; total=0; values={}
+        if not pc.roll_usages.exists(): errors.append("Select fabric first.")
         for size in _active_sizes():
             try: qty=max(int(request.POST.get(f"sent_{size.id}") or 0),0)
             except ValueError: qty=0
@@ -2608,7 +2073,7 @@ def sewing_job_create(request, project_id):
                 for sid,qty in values.items():
                     if qty: SewingJobLine.objects.create(job=job,size_id=sid,sent_qty=qty)
                 _record_sewing_job_history(job, request.user, SewingJobHistory.ACTION_CREATE)
-                project.status=ProductionProject.STATUS_SENT; project.save(update_fields=["status","updated_at"])
+                _recalculate_project_status(project)
             messages.success(request,"Pieces sent to sewing.")
             return redirect("production_project_detail",pk=project.pk)
         for e in errors: messages.error(request,e)
@@ -2616,12 +2081,13 @@ def sewing_job_create(request, project_id):
 
 @login_required
 @permission_required("production.change_sewingjob", raise_exception=True)
+@transaction.atomic
 def sewing_job_edit(request, pk):
     job = get_object_or_404(
         SewingJob.objects.select_related("project", "project_color__color", "partner").prefetch_related("lines__size"),
         pk=pk,
     )
-    project = job.project
+    project = ProductionProject.objects.select_for_update().get(pk=job.project_id)
     before = _sewing_job_snapshot(job)
     form = SewingJobForm(request.POST or None, instance=job, user=request.user, project=project)
 
@@ -2667,6 +2133,10 @@ def sewing_job_edit(request, pk):
         selected_pc = form.cleaned_data.get("project_color")
         rows = build_rows(selected_pc)
         errors = []
+        if job.payables.filter(paid_amount__gt=0).exists() and form.has_changed():
+            errors.append("Paid sewing batches cannot be reassigned or repriced.")
+        if not selected_pc or not selected_pc.roll_usages.exists():
+            errors.append("Select fabric first.")
         values = {}
         total = 0
         for row in rows:

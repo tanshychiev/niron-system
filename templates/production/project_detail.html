@@ -28,6 +28,7 @@ function changeRollCount(button, delta){
 
 {% endblock %}
 {% block content %}
+{% load i18n %}{% get_current_language as lang %}
 
 <style>
 /* Compact fabric selection */
@@ -761,7 +762,7 @@ function changeRollCount(button, delta){
         <div class="project-status-card status-{{ project.status|lower }}">
           <span class="project-status-label">{% ui "Current status" %}</span>
           <strong>
-            {% if not project.cutting_is_complete %}{% ui "Cutting Open" %}
+            {% if project.status == 'CANCELLED' %}{{ project.get_status_display|ui }}{% elif not project.cutting_is_complete %}{% ui "Cutting Open" %}
             {% else %}{{ project.get_status_display|ui }}{% endif %}
           </strong>
           <small>
@@ -868,8 +869,8 @@ function changeRollCount(button, delta){
                 type="number"
                 step="0.001"
                 min="0"
-                max="{{ row.borib_stock_kg|add:row.borib_used_kg }}"
-                name="borib_kg_{{ row.pc.id }}"
+                max="{{ row.borib_limit|floatformat:"-3u" }}"
+                name="borib_kg_{{ row.pc.id }}" data-rib-color="{{ row.pc.id }}"
                 value="{{ row.borib_used_kg|floatformat:'-3' }}"
                 placeholder="0.000"
                 {% if project.cutting_is_complete %}readonly{% endif %}
@@ -884,7 +885,7 @@ function changeRollCount(button, delta){
           {% for usage in row.rolls %}
           <span class="selected-roll">
             <span>{{ usage.roll.roll_code }}</span>
-            {% if not usage.applied %}
+            {% if not usage.applied and not row.cut_total and not row.sent_total %}
             <form method="post"
                   action="{% url 'production_project_remove_roll' project.id usage.id %}"
                   class="remove-roll-form"
@@ -1075,9 +1076,12 @@ function changeRollCount(button, delta){
     </span>
   </div>
 
-  <form id="cuttingForm" method="post" action="{% url 'production_project_confirm_cutting' project.id %}">
+  <form id="cuttingForm" method="post" action="{% url 'production_project_save_cut_sizes' project.id %}">
     {% csrf_token %}
 
+    {% if not project.cutting_is_complete %}
+    <p>{% if lang == 'km' %}បញ្ចូលចំនួនកាត់សរុបតាមទំហំ។ បញ្ចូលក្រណាត់នៅសល់ និងបូរីបប្រើសរុបពេលបញ្ចប់ការកាត់។{% else %}Enter cumulative cut totals by size. Enter remaining fabric and total Borib used when finishing. Partial saves store piece counts only.{% endif %}</p>
+    {% endif %}
     {% for row in color_rows %}
     <div class="cut-color-card color-work-card" style="--work-color:{{ row.pc.color.hex_code }};">
       <div class="cut-color-head">
@@ -1116,7 +1120,7 @@ function changeRollCount(button, delta){
             <input
               type="number"
               min="0"
-              name="cut_{{ row.pc.id }}_{{ x.size.id }}"
+              name="cut_{{ row.pc.id }}_{{ x.size.id }}" data-cut-color="{{ row.pc.id }}"
               value="{{ x.cut }}"
               {% if project.cutting_is_complete %}readonly{% endif %}
             >
@@ -1141,63 +1145,26 @@ function changeRollCount(button, delta){
       </div>
 
       {% if row.reserved_count %}
-        {% if not project.cutting_is_complete %}
-        <div class="fabric-return-card total-return-card">
-          <div>
-            <strong>{% ui "Total" %} {{ row.pc.color.name }} {% ui "fabric remaining" %}</strong>
-            <div class="sub">
-              {% ui "Enter one total for all" %} {{ row.reserved_count }} {% ui "selected roll" %}{{ row.reserved_count|pluralize }}{% ui ". Example: 0.5 means only half a roll returns to fabric stock in total." %}
-            </div>
-          </div>
-          <div class="field">
-            <label>{% ui "Total remaining" %}</label>
-            <input
-              type="number"
-              step="0.001"
-              min="0"
-              max="{{ row.reserved_total }}"
-              name="returned_total_{{ row.pc.id }}"
-              value="{{ row.returned_total|floatformat:'-3' }}"
-            >
-          </div>
-        </div>
-        {% else %}
-        <div class="fabric-return-card total-return-card confirmed-fabric-card">
-          <div>
-            <strong>{{ row.pc.color.name }} {% ui "fabric already confirmed" %}</strong>
-            <div class="sub">
-              {% ui "Current fabric returned to stock:" %}
-              <strong>{{ row.returned_total|floatformat:'-3' }} {% ui "roll" %}</strong>{% ui ". Change the amount below only when the original remaining quantity was entered incorrectly." %}
-            </div>
-          </div>
-
-          <div class="fabric-correction-form">
+        {% for usage in row.rolls %}
+          {% if not usage.applied or project.cutting_is_complete %}
+          <div class="fabric-return-card total-return-card">
+            <label for="left{{ usage.pk }}"><b>{{ usage.roll.roll_code }}</b> · {{ usage.issued_qty|floatformat:"-3" }} KG
+            <br>{% if lang == 'km' %}ក្រណាត់នៅសល់ (គីឡូក្រាម) · អស់ដាក់ 0{% else %}Remaining KG · enter 0 if fully used{% endif %}</label>
             <div class="field">
-              <label>{% ui "Correct total remaining" %}</label>
-              <input
-                type="number"
-                step="0.001"
-                min="0"
-                max="{{ row.reserved_total }}"
-                name="correct_returned_total_{{ row.pc.id }}"
-                value="{{ row.returned_total|floatformat:'-3' }}"
-                required
-              >
+              <input type="number" step="0.001" min="0" max="{{ usage.issued_qty|floatformat:'-3u' }}"
+                id="left{{ usage.pk }}" data-left-color="{{ row.pc.id }}"
+                {% if usage.applied %}name="correct_remaining_{{ usage.pk }}" value="{{ usage.returned_qty|floatformat:'-3u' }}" required
+                {% else %}name="remaining_{{ usage.pk }}" placeholder="KG"{% endif %}>
             </div>
-
-            <button
-              type="submit"
-              class="btn btn-primary"
-              name="project_color_id"
-              value="{{ row.pc.id }}"
-              formaction="{% url 'production_project_update_fabric_remaining' project.id %}"
-              formmethod="post"
-              onclick="return confirm('{% ui "Update the confirmed fabric remaining and adjust fabric stock?" %}');"
-            >
-              {% ui "Update Remaining" %}
-            </button>
           </div>
-        </div>
+          {% else %}
+          <p>{{ usage.roll.roll_code }} · {% ui "Current fabric returned to stock:" %} {{ usage.returned_qty|floatformat:"-3" }} KG</p>
+          {% endif %}
+        {% endfor %}
+        {% if project.cutting_is_complete %}
+        <button type="submit" class="btn btn-primary" name="project_color_id" value="{{ row.pc.id }}"
+          formaction="{% url 'production_project_update_fabric_remaining' project.id %}"
+          onclick="return confirm('{% ui_js "Update the confirmed fabric remaining and adjust fabric stock?" %}');">{% ui "Update Remaining" %}</button>
         {% endif %}
       {% endif %}
     </div>
@@ -1265,7 +1232,7 @@ function changeRollCount(button, delta){
     </div>
 
     <div class="finish-modal-warning">
-      {% ui "Before finishing, record the fabric rolls used, the total fabric remaining, and Borib used (KG) for every colour with cut pieces. Remaining fabric will return to stock and cutting inputs will lock." %}
+      {% if lang == 'km' %}ផ្ទៀងផ្ទាត់ក្រណាត់នៅសល់តាមរមូរ និងបូរីបប្រើសរុបជាគីឡូក្រាម។{% else %}Check remaining KG per roll and cumulative Borib KG per colour. Uncut colours will be released in full.{% endif %}
     </div>
 
     <div class="finish-modal-actions">
@@ -1293,13 +1260,13 @@ function changeRollCount(button, delta){
       <div>
         <h2>{% ui "Send to sewer" %}</h2>
         <div class="sub">
-          {% ui "Choose the sewer only once. Later partial sends use the same sewer and the same colour batch." %}
+          {% if lang == 'km' %}ជ្រើសរើសជាងដេរសម្រាប់ការផ្ញើលើកនេះ។{% else %}Choose one sewer for this send. Each colour gets a separate batch record.{% endif %}
         </div>
       </div>
     </div>
   </div>
 
-  {% if project_cut_total > 0 %}
+  {% if remaining_to_send > 0 and project.status != 'CANCELLED' %}
   <form class="sewing-form shared-sewer-form"
         method="post"
         action="{% url 'production_project_send_sewing_inline' project.id %}">
@@ -1307,36 +1274,14 @@ function changeRollCount(button, delta){
 
     <div class="shared-sewer-header">
       <div class="field">
-        {% if project_sewer %}
-          <label>{% ui "Sewer for this project" %}</label>
-          <div class="fixed-project-sewer">
-            <span class="fixed-project-sewer-icon">✓</span>
-            <span>
-              <strong>{{ project_sewer.name }}</strong>
-              <small>{% ui "Same sewer for every partial send" %}</small>
-            </span>
-          </div>
-          <input type="hidden"
-                 name="partner_id"
-                 value="{{ project_sewer.id }}">
-        {% else %}
-          <label>{% ui "Choose sewer once" %}</label>
-          <select name="partner_id" required>
-            {% for p in partners %}
-              <option
-                value="{{ p.id }}"
-                {% if p.is_default %}selected{% endif %}
-              >
-                {{ p.name }}{% if p.is_default %} {% ui "· Default" %}{% endif %}
-              </option>
-            {% empty %}
-              <option value="">{% ui "Create a sewer first" %}</option>
-            {% endfor %}
-          </select>
-          <div class="default-sewer-help">
-            {% ui "This sewer will stay fixed for this project." %}
-          </div>
-        {% endif %}
+        <label for="sendPartner">{% if lang == 'km' %}ជាងដេរ{% else %}Sewer{% endif %}</label>
+        <select name="partner_id" id="sendPartner" required>
+          <option value="">{% if lang == 'km' %}ជ្រើសរើសជាងដេរ{% else %}Choose sewer{% endif %}</option>
+          {% for p in partners %}
+          <option value="{{ p.pk }}" {% if default_partner.pk == p.pk %}selected{% endif %}>{{ p.name }}{% if p.is_default %} {% ui "· Default" %}{% endif %}</option>
+          {% endfor %}
+        </select>
+        {% if not partners %}<small>{% ui "Create a sewer first" %}</small>{% endif %}
       </div>
 
       <div class="field">
@@ -1345,10 +1290,6 @@ function changeRollCount(button, delta){
                name="sent_date"
                value="{{ today|date:'Y-m-d' }}">
       </div>
-    </div>
-
-    <div class="single-batch-notice">
-      {% ui "More pieces sent later are added to the same colour batch. The system will not create another separate receive card." %}
     </div>
 
     <div class="shared-colour-list">
@@ -1414,7 +1355,7 @@ function changeRollCount(button, delta){
     </div>
   </form>
   {% else %}
-    <div class="sub">{% ui "Save a partial cutting quantity first." %}</div>
+    <div class="sub">{% ui "Ready to send" %} · 0</div>
   {% endif %}
 </section>
 
@@ -1426,7 +1367,7 @@ function changeRollCount(button, delta){
       <div>
         <h2>{% ui "Receive from sewer" %}</h2>
         <div class="sub">
-          {% ui "All colours from the same sewer are combined below. Confirm them together with one button." %}
+          {% if lang == 'km' %}ជ្រើសតែកញ្ចប់ដែលបានទទួល។{% else %}Select only the batches received.{% endif %}
         </div>
       </div>
     </div>
@@ -1471,25 +1412,16 @@ function changeRollCount(button, delta){
       </div>
     </div>
 
+    {% regroup job_rows by job.payee_name as groups %}
+    {% for group in groups %}
     <div class="combined-receive-card" data-combined-receive>
       <div class="combined-receive-head">
-        <label class="combined-receive-check">
-          <input type="checkbox" id="combinedReceiveAll">
-          <span>
-            <strong>{{ project_sewer.name|default:"Sewer" }}</strong>
-            <small>{% ui "Receive all colours together in one confirmation" %}</small>
-          </span>
+        <label class="combined-receive-check"><input type="checkbox" data-group-check>
+          <strong>{{ group.grouper }}</strong> · {{ group.list|length }} {% if lang == 'km' %}កញ្ចប់{% else %}batches{% endif %}
         </label>
-
-        <div class="combined-pending-pill">
-          <span>{% ui "Total pending" %}</span>
-          <strong id="combinedPendingTotal">0</strong>
-          <small>{% ui "pcs" %}</small>
-        </div>
       </div>
-
       <div class="combined-colour-list">
-        {% for item in job_rows %}
+        {% for item in group.list %}
           {% if item.job.pending_total > 0 %}
           <section class="combined-colour-section"
                    data-receive-card
@@ -1498,12 +1430,13 @@ function changeRollCount(button, delta){
 
             <input
               type="checkbox"
-              class="receive-job-checkbox combined-hidden-job-check"
+              class="receive-job-checkbox"
               name="selected_jobs"
               value="{{ item.job.id }}"
               id="receive_job_{{ item.job.id }}"
             >
 
+            <label for="receive_job_{{ item.job.id }}"><b>{{ item.job.payee_name }} · {{ item.job.job_no }}</b> · {{ item.job.sent_date|date:"d M Y" }}</label>
             <div class="combined-colour-head">
               <div>
                 <div class="receive-color-label combined-color-label">
@@ -1511,7 +1444,7 @@ function changeRollCount(button, delta){
                   {{ item.job.project_color.color.name }}
                 </div>
                 <div class="sub">
-                  {% ui "Sent" %} {{ item.job.sent_total }} {% ui "· Received" %} {{ item.job.received_good_total }} {% ui "· Pending" %} {{ item.job.pending_total }}
+                  {% ui "Sent" %} {{ item.job.sent_total }} {% ui "· Received" %} {{ item.job.good_returned_total }} {% ui "· Pending" %} {{ item.job.pending_total }}
                 </div>
               </div>
 
@@ -1625,12 +1558,13 @@ function changeRollCount(button, delta){
       </div>
     </div>
 
+    {% endfor %}
     <div class="receive-sticky-action">
       <div>
         <strong>{% ui "Confirm selected sewing returns" %}</strong>
         <div class="sub">
           <b id="receiveStickyTotal">0</b> {% ui "pieces from" %}
-          <b id="receiveStickyJobs">0</b> {% ui "selected colours will be added to stock." %}
+          <b id="receiveStickyJobs">0</b> {% if lang == 'km' %}កញ្ចប់ដែលបានជ្រើសរើស{% else %}selected batches will be added to stock.{% endif %}
         </div>
       </div>
 
@@ -1642,7 +1576,7 @@ function changeRollCount(button, delta){
     </div>
   </form>
   {% else %}
-    <div class="sub">{% ui "No sewing jobs yet." %}</div>
+    <div class="sub">{% ui "Total Pending" %} · 0</div>
   {% endif %}
 </section>
 
@@ -2812,7 +2746,7 @@ function changeRollCount(button, delta){
     if(button){
       button.disabled = selected === 0 || receiveNow <= 0;
       button.textContent = receiveNow > 0
-        ? '{% ui_js "Confirm" %} ' + receiveNow + ' pcs & Add Stock'
+        ? '{% ui_js "Confirm" %} ' + receiveNow + "{% if lang == 'km' %} អាវ និងបញ្ចូលស្តុក{% else %} pcs & Add Stock{% endif %}"
         : '{% ui_js "Confirm Selected & Add Stock" %}';
     }
 
@@ -3329,6 +3263,28 @@ function changeRollCount(button, delta){
 
   function openModal(){
     if(!modal)return;
+    const form=document.getElementById('cuttingForm');
+    const byColor={};
+    let total=0;
+    form.querySelectorAll('[data-cut-color]').forEach(input=>{
+      const id=input.dataset.cutColor;
+      const n=Number(input.value)||0;
+      total+=n;
+      byColor[id]=(byColor[id]||0)+n;
+    });
+    const fields=form.querySelectorAll('[data-left-color]');
+    fields.forEach(x=>x.required=Boolean(byColor[x.dataset.leftColor]));
+    const ribs=Array.from(form.elements).filter(x=>x.dataset.ribColor);
+    ribs.forEach(x=>{
+      if(byColor[x.dataset.ribColor]){x.required=true;x.min="0.001";}
+    });
+    const ok=form.reportValidity();
+    ribs.forEach(x=>{x.required=false;x.min="0";});
+    fields.forEach(x=>x.required=false);
+    if(!ok)return;
+    const values=modal.querySelectorAll('.finish-modal-summary strong');
+    values[1].textContent=total;
+    values[2].textContent=total-{{ project_plan_total }};
     modal.hidden=false;
     document.body.style.overflow='hidden';
     setTimeout(function(){if(cancelButton)cancelButton.focus();},0);
@@ -4016,41 +3972,22 @@ function changeRollCount(button, delta){
 
 <script>
 (function(){
-  const combinedAll = document.getElementById('combinedReceiveAll');
-  const hiddenChecks = Array.from(
-    document.querySelectorAll('.combined-hidden-job-check')
-  );
-  const combinedPending = document.getElementById('combinedPendingTotal');
-
-  function totalPending(){
-    return Array.from(
-      document.querySelectorAll('[data-receive-card]')
-    ).reduce(function(total, card){
-      return total + Number(card.dataset.pendingTotal || 0);
-    }, 0);
-  }
-
-  if(combinedPending){
-    combinedPending.textContent = String(totalPending());
-  }
-
-  if(combinedAll){
-    combinedAll.addEventListener('change', function(){
-      hiddenChecks.forEach(function(check){
-        check.checked = combinedAll.checked;
-        check.dispatchEvent(new Event('change', {bubbles:true}));
-      });
+  document.querySelectorAll('[data-combined-receive]').forEach(group=>{
+    const master=group.querySelector('[data-group-check]');
+    const jobs=Array.from(group.querySelectorAll('.receive-job-checkbox'));
+    function update(){
+      const count=jobs.filter(j=>j.checked).length;
+      master.checked=count===jobs.length;
+      master.indeterminate=count>0 && count<jobs.length;
+    }
+    master.addEventListener('change',()=>{
+      const state=master.checked;
+      jobs.forEach(j=>{j.checked=state;j.dispatchEvent(new Event('change',{bubbles:true}));});
     });
-  }
-
-  // Default: all colours selected together.
-  if(hiddenChecks.length){
-    hiddenChecks.forEach(function(check){
-      check.checked = true;
-      check.dispatchEvent(new Event('change', {bubbles:true}));
-    });
-    if(combinedAll) combinedAll.checked = true;
-  }
+    jobs.forEach(j=>j.addEventListener('change',update));
+    document.getElementById('selectAllReceiveJobs').addEventListener('change',update);
+    update();
+  });
 })();
 </script>
 
@@ -4322,7 +4259,7 @@ function changeRollCount(button, delta){
         button.textContent =
           issueTotal > 0
             ? '{% ui_js "Complete" %} ' + accountedTotal + ' pcs (' + goodTotal + ' good, ' + issueTotal + ' issue)'
-            : '{% ui_js "Confirm" %} ' + goodTotal + ' pcs & Add Stock';
+            : '{% ui_js "Confirm" %} ' + goodTotal + "{% if lang == 'km' %} អាវ និងបញ្ចូលស្តុក{% else %} pcs & Add Stock{% endif %}";
       }else{
         button.textContent = '{% ui_js "Confirm Selected & Add Stock" %}';
       }

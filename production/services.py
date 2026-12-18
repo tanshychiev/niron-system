@@ -77,62 +77,11 @@ def create_fabric_rolls(receipt, roll_weights=None):
     return rolls
 
 
-@transaction.atomic
-def confirm_cutting(project, user=None):
-    project = ProductionProject.objects.select_for_update().prefetch_related("project_colors").get(pk=project.pk)
-    if project.status in [ProductionProject.STATUS_SENT, ProductionProject.STATUS_PARTIAL_RETURN, ProductionProject.STATUS_COMPLETED]:
-        raise ValidationError("Cutting is already confirmed for this project.")
-
-    colors = list(project.project_colors.select_related("color").all())
-    if not colors:
-        raise ValidationError("Add at least one colour to the project.")
-    if project.cut_total <= 0:
-        raise ValidationError("Enter the actual cut quantity by colour and size first.")
-
-    usages = list(
-        project.roll_usages.select_related(
-            "project_color__color", "roll__receipt", "roll__receipt__color", "roll__receipt__fabric_type"
-        ).select_for_update()
-    )
-    if not usages:
-        raise ValidationError("Reserve at least one fabric roll before confirming cutting.")
-
-    usage_color_ids = {u.project_color_id for u in usages if u.project_color_id}
-    cut_color_ids = set(project.cut_sizes.filter(cut_qty__gt=0).values_list("project_color_id", flat=True))
-    missing = cut_color_ids - usage_color_ids
-    if missing:
-        names = list(project.project_colors.filter(id__in=missing).values_list("color__name", flat=True))
-        raise ValidationError("Reserve fabric rolls for: " + ", ".join(names))
-
-    for usage in usages:
-        if usage.applied:
-            continue
-        if not usage.project_color_id:
-            raise ValidationError("A reserved roll is missing its project colour.")
-        roll = FabricRoll.objects.select_for_update().select_related("receipt").get(pk=usage.roll_id)
-        issued = Decimal(usage.issued_qty or 0)
-        returned = Decimal(usage.returned_qty or 0)
-        if roll.receipt.color_id != usage.project_color.color_id:
-            raise ValidationError(f"{roll.roll_code} has the wrong colour.")
-        if project.fabric_type_id and roll.receipt.fabric_type_id != project.fabric_type_id:
-            raise ValidationError(f"{roll.roll_code} has the wrong fabric type.")
-        if issued > Decimal(roll.remaining_qty or 0):
-            raise ValidationError(f"{roll.roll_code} does not have enough remaining quantity.")
-        if returned > issued:
-            raise ValidationError(f"Returned quantity is invalid for {roll.roll_code}.")
-
-        before = Decimal(roll.remaining_qty or 0)
-        after = before - issued + returned
-        roll.remaining_qty = after
-        roll.save(update_fields=["remaining_qty", "status"])
-        usage.roll_qty_before = before
-        usage.roll_qty_after = after
-        usage.applied = True
-        usage.save(update_fields=["roll_qty_before", "roll_qty_after", "applied"])
-
-    project.status = ProductionProject.STATUS_CUT_COMPLETE
-    project.save(update_fields=["status", "updated_at"])
-    return project
+def confirm_cutting(project, user=None, *, data=None):
+    from .workflow import finish
+    if data is None:
+        raise ValidationError("Provide remaining KG and Borib for Finish Cutting.")
+    return finish(project, data)
 
 
 def job_size_summary(job):
@@ -227,7 +176,7 @@ def _project_color_cost(project, project_color):
     Damaged/missing pieces do not enter finished inventory. Their consumed fabric cost
     therefore stays inside the good pieces instead of disappearing from COGS.
     """
-    color_usages = project.roll_usages.filter(project_color=project_color).select_related("roll__receipt")
+    color_usages = project.roll_usages.filter(project_color=project_color, applied=True).select_related("roll__receipt")
     fabric_cost = sum(
         (Decimal(u.consumed_qty or 0) * Decimal(u.roll.unit_cost or 0) for u in color_usages),
         ZERO,
@@ -445,9 +394,8 @@ def confirm_sewing_return(sewing_return, user=None):
     job.status = SewingJob.STATUS_COMPLETED if pending <= 0 else SewingJob.STATUS_PARTIAL
     job.save(update_fields=["status"])
 
-    project = job.project
-    project.status = ProductionProject.STATUS_COMPLETED if project.still_with_sewer <= 0 else ProductionProject.STATUS_PARTIAL_RETURN
-    project.save(update_fields=["status", "updated_at"])
+    from .workflow import recalculate
+    recalculate(job.project)
     return sewing_return
 
 

@@ -336,13 +336,14 @@ class CuttingRollUsageForm(forms.ModelForm):
 
 
 class SewingPartnerForm(forms.ModelForm):
+    is_default = forms.BooleanField(required=False, label="Default sewer / ជាងដេរគោល")
     class Meta:
         model = SewingPartner
         fields = [
             "name",
             "phone",
             "location",
-            "is_active",
+            "is_active", "is_default",
             "note",
         ]
         widgets = {
